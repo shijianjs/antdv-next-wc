@@ -161,6 +161,38 @@ try {
   if (flex.demos !== 5) throw new Error(`expected 5 flex demos, got ${flex.demos}`)
   if (flex.errors.length) throw new Error(`flex demos do not parse:\n${flex.errors.join('\n')}`)
 
+  await page.goto(`${base}#/components/alert`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const alert = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('alert', JSON.stringify(alert))
+  await page.screenshot({path: 'docs/build/site-alert-top.png', fullPage: false})
+  const alertRunErrors = []
+  for (let index = 0; index < alert.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) alertRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('alert run', JSON.stringify({errors: alertRunErrors}))
+  if (alertRunErrors.length) throw new Error(`alert playground failed:\n${alertRunErrors.join('\n')}`)
+  await page.locator('.demo-group').first().scrollIntoViewIfNeeded()
+  await page.waitForTimeout(300)
+  await page.screenshot({path: 'docs/build/site-alert.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
@@ -188,6 +220,9 @@ try {
     throw new Error(`playground did not update preview: ${JSON.stringify(playground)}`)
   }
   if (input.demos !== 24) throw new Error(`expected 24 input demos, got ${input.demos}`)
+  if (alert.demos !== 14) throw new Error(`expected 14 alert demos, got ${alert.demos}`)
+  if (alert.errors.length) throw new Error(`alert demos do not parse:\n${alert.errors.join('\n')}`)
+  if (alert.styles) throw new Error(`alert demos leave light-DOM inline styles: ${alert.styles}`)
   if (input.errors.length) throw new Error(`input demos do not parse:\n${input.errors.join('\n')}`)
   if (!input.hash.includes('/components/input')) throw new Error(`menu navigation failed: ${input.hash}`)
   if (filtered !== 1) throw new Error(`expected one Table menu item, got ${filtered}`)
@@ -197,3 +232,4 @@ try {
 } finally {
   await browser.close()
 }
+

@@ -31,7 +31,7 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [x] Divider 全量：9/9（补完 `_semantic`）
 - [x] Button 全量：15/15（图标用 CSS 绘制代替图标包）
 - [x] Flex 全量：5/5（对齐方式、嵌套组合）
-- [ ] 其余 894 个官方 demo 分批迁移为纯 WC 实现
+- [ ] 其余 880 个官方 demo 分批迁移为纯 WC 实现
 - [ ] 非组件文档页（`/docs/vue/...`）接入站点
 - [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做
 
@@ -40,8 +40,8 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - 上游 `docs/src/pages`：1301 个文件已复制到 `site/reference/upstream/pages`
 - 组件目录：72 个（7 个分组）
 - `<demo>` 条目：947 个
-- 已迁移：53 个（Button 15 / Divider 9 / Flex 5 / Input 24）
-- 未迁移：894 个，页面里折叠列出并链接到上游 `.vue` 源码
+- 已迁移：67 个（Alert 14 / Button 15 / Divider 9 / Flex 5 / Input 24）
+- 未迁移：880 个，页面里折叠列出并链接到上游 `.vue` 源码
 
 ### 注意事项
 

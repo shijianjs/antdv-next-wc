@@ -27,7 +27,13 @@
     "style-calss",
     "_semantic"
   ],
-  "flex": ["basic", "align", "gap", "wrap", "combination"],
+  "flex": [
+    "basic",
+    "align",
+    "gap",
+    "wrap",
+    "combination"
+  ],
   "input": [
     "basic",
     "size",
@@ -53,5 +59,21 @@
     "_semantic-search",
     "_semantic-password",
     "_semantic-otp"
+  ],
+  "alert": [
+    "basic",
+    "style",
+    "filled",
+    "closable",
+    "description",
+    "icon",
+    "banner",
+    "loop-banner",
+    "smooth-closed",
+    "custom-icon",
+    "action",
+    "component-token",
+    "style-class",
+    "_semantic"
   ]
 }

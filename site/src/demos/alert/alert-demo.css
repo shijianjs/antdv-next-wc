@@ -1,0 +1,129 @@
+.alert-demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.alert-demo-holder {
+  width: 100%;
+}
+
+.alert-demo-actions {
+  min-width: 80px;
+}
+
+.alert-demo-smiley {
+  position: relative;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #faad14;
+  vertical-align: middle;
+}
+
+.alert-demo-smiley::before {
+  content: "";
+  position: absolute;
+  top: 33%;
+  left: 50%;
+  width: 0.16em;
+  height: 0.16em;
+  border-radius: 50%;
+  background: #1f1f1f;
+  box-shadow: -0.22em 0 0 #1f1f1f, 0.22em 0 0 #1f1f1f;
+  transform: translateX(-50%);
+}
+
+.alert-demo-smiley::after {
+  content: "";
+  position: absolute;
+  bottom: 26%;
+  left: 50%;
+  width: 0.5em;
+  height: 0.3em;
+  border-bottom: 0.1em solid #1f1f1f;
+  border-radius: 0 0 50% 50%;
+  transform: translateX(-50%);
+}
+
+.alert-demo-marquee {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.alert-demo-marquee-content {
+  display: inline-block;
+  min-width: 100%;
+  animation: alert-demo-marquee 12s linear infinite;
+}
+
+.alert-demo-marquee:hover .alert-demo-marquee-content {
+  animation-play-state: paused;
+}
+
+@keyframes alert-demo-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.alert-demo-semantic {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.alert-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: #595959;
+}
+
+.alert-demo-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.alert-demo-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.alert-demo-swatch-root {
+  background: rgba(22, 119, 255, 0.08);
+}
+
+.alert-demo-swatch-icon {
+  background: rgba(250, 173, 20, 0.28);
+}
+
+.alert-demo-swatch-section {
+  background: rgba(82, 196, 26, 0.22);
+}
+
+.alert-demo-swatch-title {
+  background: rgba(114, 46, 209, 0.24);
+}
+
+.alert-demo-swatch-description {
+  background: rgba(19, 194, 194, 0.26);
+}
+
+.alert-demo-swatch-actions {
+  background: rgba(235, 47, 150, 0.2);
+}
+
+.alert-demo-swatch-close {
+  background: rgba(255, 77, 79, 0.26);
+}
