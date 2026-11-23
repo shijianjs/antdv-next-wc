@@ -73,6 +73,20 @@ try {
   }
   console.log('button run', JSON.stringify({errors: buttonRunErrors}))
   if (buttonRunErrors.length) throw new Error(`button playground failed:\n${buttonRunErrors.join('\n')}`)
+  const sizePanel = page.locator('antdwc-card.demo-panel').nth(7)
+  await sizePanel.evaluate(panel => {
+    const group = panel.querySelector('antdwc-radio-group')
+    group.shadowRoot.querySelector('input[value="small"]').click()
+  })
+  await page.waitForTimeout(120)
+  const buttonSizes = await sizePanel.evaluate(panel => {
+    const preview = panel.querySelector('antdwc-flex').querySelector('antdwc-flex')
+    return [...preview.querySelectorAll('antdwc-button')].map(host => host.size)
+  })
+  console.log('button size radio', JSON.stringify(buttonSizes))
+  if (!buttonSizes.length || buttonSizes.some(size => size !== 'small')) {
+    throw new Error(`button size demo did not follow RadioGroup: ${JSON.stringify(buttonSizes)}`)
+  }
   await page.reload({waitUntil: 'networkidle'})
   await page.waitForTimeout(500)
   await page.locator('.demo-group').first().scrollIntoViewIfNeeded()
@@ -1517,6 +1531,127 @@ try {
   }
   await dotDurationCarouselPanel.screenshot({path: 'docs/build/carousel-dot-duration.png'})
   await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/carousel-basic.png'})
+
+  await page.goto(`${base}#/components/statistic`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const statistic = await page.evaluate(() => {
+    const panels = [...document.querySelectorAll('antdwc-card.demo-panel')]
+    const stats = panels.map(panel => panel.querySelectorAll('antdwc-statistic').length)
+    const timers = panels.map(panel => panel.querySelectorAll('antdwc-statistic-timer').length)
+    const basicHosts = [...panels[0].querySelectorAll('antdwc-statistic')]
+    const basic = basicHosts.map(host => ({
+      title: host.shadowRoot?.querySelector('.ant-statistic-title')?.textContent,
+      value: host.shadowRoot?.querySelector('.ant-statistic-content')?.textContent.trim(),
+      loading: Boolean(host.shadowRoot?.querySelector('.ant-skeleton')),
+    }))
+    const unit = panels[1].querySelector('antdwc-statistic').shadowRoot
+    const prefix = unit?.querySelector('.ant-statistic-content-prefix slot')?.assignedNodes()[0]?.textContent
+    const suffix = panels[1].querySelectorAll('antdwc-statistic')[1].shadowRoot
+      ?.querySelector('.ant-statistic-content-suffix')?.textContent
+    const cardColors = [...panels[2].querySelectorAll('antdwc-statistic')].map(host =>
+      getComputedStyle(host.shadowRoot.querySelector('.ant-statistic-content')).color)
+    const timerTypes = [...panels[3].querySelectorAll('antdwc-statistic-timer')].map(host => host.type)
+    const timerFormats = [...panels[3].querySelectorAll('antdwc-statistic-timer')].map(host => ({
+      type: host.type,
+      format: host.format ?? '',
+      title: host.title ?? '',
+    }))
+    const styleHosts = [...panels[4].querySelectorAll('antdwc-statistic')].map(host => host.shadowRoot)
+    const styleBorders = styleHosts.map(root => getComputedStyle(root.querySelector('.ant-statistic')).borderTopStyle)
+    const styleTitle = getComputedStyle(styleHosts[1].querySelector('.ant-statistic-title')).color
+    const semanticRoot = panels[5].querySelector('antdwc-statistic').shadowRoot
+    return {
+      demos: panels.length,
+      styles: document.querySelectorAll('#root [style]').length,
+      stats,
+      timers,
+      basic,
+      prefix,
+      suffix,
+      cardColors,
+      timerTypes,
+      timerFormats,
+      styleBorders,
+      styleTitle,
+      semanticColor: getComputedStyle(semanticRoot.querySelector('.ant-statistic-content')).color,
+      semanticClasses: semanticRoot.querySelector('.ant-statistic').className,
+    }
+  })
+  console.log('statistic', JSON.stringify({
+    demos: statistic.demos,
+    styles: statistic.styles,
+    stats: statistic.stats,
+    timers: statistic.timers,
+    prefix: statistic.prefix,
+    suffix: statistic.suffix,
+    cardColors: statistic.cardColors,
+    timerTypes: statistic.timerTypes,
+    styleBorders: statistic.styleBorders,
+    semanticColor: statistic.semanticColor,
+  }))
+  if (statistic.demos !== 6) throw new Error(`expected 6 statistic demos, got ${statistic.demos}`)
+  if (statistic.styles !== 0) throw new Error(`statistic demos use host styles: ${statistic.styles}`)
+  if (JSON.stringify(statistic.stats) !== JSON.stringify([3, 2, 2, 0, 2, 1])) {
+    throw new Error(`unexpected statistic counts: ${JSON.stringify(statistic.stats)}`)
+  }
+  if (JSON.stringify(statistic.timers) !== JSON.stringify([0, 0, 0, 6, 0, 0])) {
+    throw new Error(`unexpected statistic timers: ${JSON.stringify(statistic.timers)}`)
+  }
+  if (statistic.basic[1].value !== '112,893.00') throw new Error(`statistic precision is wrong: ${statistic.basic[1].value}`)
+  if (!statistic.basic[2].loading) throw new Error('statistic loading demo does not render a skeleton')
+  if (statistic.prefix !== '👍' || statistic.suffix !== '/ 100') {
+    throw new Error(`statistic prefix/suffix is wrong: ${JSON.stringify({prefix: statistic.prefix, suffix: statistic.suffix})}`)
+  }
+  if (JSON.stringify(statistic.cardColors) !== JSON.stringify(['rgb(63, 134, 0)', 'rgb(207, 19, 34)'])) {
+    throw new Error(`statistic card colors are wrong: ${JSON.stringify(statistic.cardColors)}`)
+  }
+  if (JSON.stringify(statistic.timerTypes) !== JSON.stringify(['countdown', 'countdown', 'countdown', 'countup', 'countdown', 'countup'])) {
+    throw new Error(`statistic timer types are wrong: ${JSON.stringify(statistic.timerTypes)}`)
+  }
+  if (!statistic.timerFormats[1].format.includes('SSS') || !statistic.timerFormats[4].format.includes('天')) {
+    throw new Error(`statistic timer formats are wrong: ${JSON.stringify(statistic.timerFormats)}`)
+  }
+  if (JSON.stringify(statistic.styleBorders) !== JSON.stringify(['dashed', 'dashed']) || statistic.styleTitle !== 'rgb(255, 77, 79)') {
+    throw new Error(`statistic style function is wrong: ${JSON.stringify({borders: statistic.styleBorders, title: statistic.styleTitle})}`)
+  }
+  if (statistic.semanticColor !== 'rgb(63, 134, 0)' || !statistic.semanticClasses.includes('demo-statistic-root')) {
+    throw new Error(`statistic semantic styles/classes are wrong: ${JSON.stringify({color: statistic.semanticColor, classes: statistic.semanticClasses})}`)
+  }
+  await page.waitForTimeout(1300)
+  const timerLive = await page.evaluate(() => {
+    const panel = document.querySelectorAll('antdwc-card.demo-panel')[3]
+    return {
+      status: panel.querySelector('.statistic-timer-status').textContent,
+      first: panel.querySelector('antdwc-statistic-timer').shadowRoot.querySelector('.ant-statistic-content-value').textContent,
+    }
+  })
+  console.log('statistic timer live', JSON.stringify(timerLive))
+  if (!timerLive.status.startsWith('change:') || !/\d{2}:\d{2}:\d{2}/.test(timerLive.first)) {
+    throw new Error(`statistic timer is not live: ${JSON.stringify(timerLive)}`)
+  }
+  const statisticCodeErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (statisticCodeErrors.length) throw new Error(`statistic demos do not parse:\n${statisticCodeErrors.join('\n')}`)
+  const statisticRunErrors = []
+  for (let index = 0; index < statistic.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) statisticRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('statistic run', JSON.stringify({errors: statisticRunErrors}))
+  if (statisticRunErrors.length) throw new Error(`statistic playground failed:\n${statisticRunErrors.join('\n')}`)
+  await page.screenshot({path: 'docs/build/site-statistic.png', fullPage: true})
 
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)

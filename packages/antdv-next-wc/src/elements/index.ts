@@ -60,7 +60,7 @@ export {AntdwcSkeleton} from './skeleton';
 export {AntdwcSlider} from './slider';
 export {AntdwcSpin} from './spin';
 export {AntdwcSplitter} from './splitter';
-export {AntdwcStatistic} from './statistic';
+export {AntdwcStatistic, AntdwcStatisticTimer} from './statistic';
 export {AntdwcSteps} from './steps';
 export {AntdwcSwitch} from './switch';
 export {AntdwcTable} from './table';
@@ -130,7 +130,7 @@ import {AntdwcSkeleton} from './skeleton';
 import {AntdwcSlider} from './slider';
 import {AntdwcSpin} from './spin';
 import {AntdwcSplitter} from './splitter';
-import {AntdwcStatistic} from './statistic';
+import {AntdwcStatistic, AntdwcStatisticTimer} from './statistic';
 import {AntdwcSteps} from './steps';
 import {AntdwcSwitch} from './switch';
 import {AntdwcTable} from './table';
@@ -221,6 +221,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-spin': AntdwcSpin,
   'antdwc-splitter': AntdwcSplitter,
   'antdwc-statistic': AntdwcStatistic,
+  'antdwc-statistic-timer': AntdwcStatisticTimer,
   'antdwc-steps': AntdwcSteps,
   'antdwc-switch': AntdwcSwitch,
   'antdwc-table': AntdwcTable,
@@ -320,6 +321,7 @@ declare global {
     'antdwc-spin': InstanceType<typeof AntdwcSpin>;
     'antdwc-splitter': InstanceType<typeof AntdwcSplitter>;
     'antdwc-statistic': InstanceType<typeof AntdwcStatistic>;
+    'antdwc-statistic-timer': InstanceType<typeof AntdwcStatisticTimer>;
     'antdwc-steps': InstanceType<typeof AntdwcSteps>;
     'antdwc-switch': InstanceType<typeof AntdwcSwitch>;
     'antdwc-table': InstanceType<typeof AntdwcTable>;
@@ -413,6 +415,7 @@ declare module 'vue' {
     'antdwc-spin': typeof AntdwcSpin;
     'antdwc-splitter': typeof AntdwcSplitter;
     'antdwc-statistic': typeof AntdwcStatistic;
+    'antdwc-statistic-timer': typeof AntdwcStatisticTimer;
     'antdwc-steps': typeof AntdwcSteps;
     'antdwc-switch': typeof AntdwcSwitch;
     'antdwc-table': typeof AntdwcTable;

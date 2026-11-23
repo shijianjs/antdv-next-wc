@@ -17,6 +17,7 @@ import { layoutDemos } from './layout'
 import { popoverDemos } from './popover'
 import { progressDemos } from './progress'
 import { rateDemos } from './rate'
+import { statisticDemos } from './statistic'
 import { spinDemos } from './spin'
 import { switchDemos } from './switch'
 import { tagDemos } from './tag'
@@ -46,6 +47,7 @@ const demos = [
   ...popoverDemos,
   ...progressDemos,
   ...rateDemos,
+  ...statisticDemos,
   ...spinDemos,
   ...switchDemos,
   ...tagDemos,

@@ -179,6 +179,10 @@ flowchart LR
    `onUpdate:value` prop，不产生 `update:value` emit；真正冒泡的 detail 是
    `{target: {value}}`（`RadioChangeEvent`）。写成 `antdwc-update-value` 会让单选组点了没反应。
    Segmented 才是 `antdwc-update-value`，两者不要混用。
+7.15 **StatisticTimer 已包装成 `antdwc-statistic-timer`。** 它的根节点仍是 `.ant-statistic`（不是
+   `.ant-statistic-timer`），数值在 `.ant-statistic-content-value`；`type`/`format`/`value` 是
+   prop，`title`/`prefix`/`suffix` 仍是 slot。`classes` 落在 shadow 内，prefix 的文字要读
+   `shadowRoot.querySelector('slot[name="prefix"]').assignedNodes()`，不能直接读 shadow 文本。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。
