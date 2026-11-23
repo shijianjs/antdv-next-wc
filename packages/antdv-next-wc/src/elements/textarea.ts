@@ -1,7 +1,7 @@
 import {TextArea} from 'antdv-next/dist/input/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcTextarea = element('antdwc-textarea', TextArea, {
+export const AntdwcTextarea: AntdwcElement<typeof TextArea> = element('antdwc-textarea', TextArea, {
   expose: ['focus', 'blur'],
 });

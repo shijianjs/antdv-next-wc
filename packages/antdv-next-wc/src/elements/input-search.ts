@@ -1,8 +1,8 @@
 import {InputSearch} from 'antdv-next/dist/input/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcInputSearch = element('antdwc-input-search', InputSearch, {
+export const AntdwcInputSearch: AntdwcElement<typeof InputSearch> = element('antdwc-input-search', InputSearch, {
   slots: ['prefix', 'suffix', 'addonBefore', 'addonAfter', 'clearIcon'],
   expose: ['focus', 'blur', 'select'],
 });

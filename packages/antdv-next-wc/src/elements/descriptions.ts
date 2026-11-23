@@ -1,7 +1,7 @@
 import Descriptions from 'antdv-next/dist/descriptions/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcDescriptions = element('antdwc-descriptions', Descriptions, {
+export const AntdwcDescriptions: AntdwcElement<typeof Descriptions> = element('antdwc-descriptions', Descriptions, {
   slots: ['title', 'extra'],
 });

@@ -1,8 +1,8 @@
 import {InputPassword} from 'antdv-next/dist/input/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcInputPassword = element('antdwc-input-password', InputPassword, {
+export const AntdwcInputPassword: AntdwcElement<typeof InputPassword> = element('antdwc-input-password', InputPassword, {
   slots: ['prefix', 'suffix', 'addonBefore', 'addonAfter', 'clearIcon'],
   expose: ['focus', 'blur', 'select'],
 });

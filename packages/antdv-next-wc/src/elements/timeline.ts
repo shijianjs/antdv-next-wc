@@ -1,7 +1,7 @@
 import Timeline from 'antdv-next/dist/timeline/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcTimeline = element('antdwc-timeline', Timeline, {
+export const AntdwcTimeline: AntdwcElement<typeof Timeline> = element('antdwc-timeline', Timeline, {
   slots: ['pending', 'pendingDot'],
 });

@@ -101,6 +101,10 @@ slot(name: string, ...children: ChildNode[]): HTMLSpanElement
 这类赋值由 TS 检查，不靠字符串 props 对象。站点 `tsconfig.json` 用 `paths` 指向库源码，
 否则本地看不到这份全局映射。
 
+元素类自身由 `AntdwcElement<typeof Component>` 显式收口；这个类型从 Vue 实例 `$props` 取
+props，并 `Omit` 掉 `HTMLElement` 同名成员，避免 `VueElementConstructor` 交叉成 `never`。
+所有 83 个导出都带这行标注，声明产物不会引用 pnpm 内部路径。
+
 ## 代码面板
 
 `src/docs/demo/` 下三件事分开：

@@ -1,7 +1,7 @@
 import { create } from '../../dom'
 import type { DemoDefinition } from '../../docs/demo/types'
 
-const sizes = ['large', 'medium', 'small'] as const
+const sizes = ['large', 'middle', 'small'] as const
 
 const code = `const buttons = [
   ['primary', 'Primary'],
@@ -20,7 +20,7 @@ const group = create('antdwc-radio-group', element => {
   element.value = 'large'
   element.options = [
     { value: 'large', label: 'Large' },
-    { value: 'medium', label: 'Default' },
+    { value: 'middle', label: 'Default' },
     { value: 'small', label: 'Small' },
   ]
 })
@@ -75,12 +75,14 @@ export const sizeDemo: DemoDefinition = {
       element.value = 'large'
       element.options = sizes.map((size) => ({
         value: size,
-        label: size === 'medium' ? 'Default' : size,
+        label: size === 'middle' ? 'Default' : size,
       }))
     })
     group.addEventListener('antdwc-update-value', (event) => {
       const size = (event as CustomEvent<string>).detail
-      for (const button of buttons) button.size = size
+      if (size === 'large' || size === 'middle' || size === 'small') {
+        for (const button of buttons) button.size = size
+      }
     })
     return create('antdwc-flex', (element) => {
       element.vertical = true

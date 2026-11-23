@@ -1,7 +1,7 @@
 import Drawer from 'antdv-next/dist/drawer/index';
 import Modal from 'antdv-next/dist/modal/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
 /**
  * Modal/Drawer are portal components. The factory fills their `getContainer`
@@ -9,9 +9,9 @@ import {element} from './_define';
  * its trigger and the adopted static CSS applies. Open state is a prop; close
  * actions arrive as `antdwc-update-open` / `antdwc-cancel` / `antdwc-close`.
  */
-export const AntdwcModal = element('antdwc-modal', Modal, {
+export const AntdwcModal: AntdwcElement<typeof Modal> = element('antdwc-modal', Modal, {
   slots: ['title', 'footer', 'closeIcon', 'okText', 'cancelText'],
 });
-export const AntdwcDrawer = element('antdwc-drawer', Drawer, {
+export const AntdwcDrawer: AntdwcElement<typeof Drawer> = element('antdwc-drawer', Drawer, {
   slots: ['title', 'footer', 'extra', 'closeIcon'],
 });

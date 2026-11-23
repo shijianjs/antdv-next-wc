@@ -98,6 +98,11 @@ flowchart LR
    嵌套的 CE 会没样式。
 3. **props 表来自上游运行时。** 上游源码只有类型层 props，构建产物才带运行时表；
    包装层直接读 `component.props`。新增组件不要复制 props 定义。
+3.1 **元素类型必须从组件推导并显式标注。** 每个 `export const AntdwcX` 都写
+   `AntdwcElement<typeof Component>`（= `VueElementConstructor<AntdwcComponentProps<C>>`），
+   不要退回 `Record<string, unknown>`。`AntdwcComponentProps` 从实例 `$props` 取类型，并
+   `Omit` 掉与 `HTMLElement` 同名的成员，否则 `VueElementConstructor` 的交叉类型会变成 `never`。
+   显式标注同时避免 `tsc` 生成声明时引用 pnpm 内部路径（TS2742）；不标的话 40+ 组件会 build 失败。
 4. **事件统一 `antdwc-` 前缀。** emit 名 `:` 归一为 `-`（`update:value` → `antdwc-update-value`），
    `detail` 单参数直接值 / 多参数数组，`bubbles` + `composed` 穿出 shadow。原生事件继续冒泡，两套并存。
 5. **插槽只提供「有内容」的出口。** antd 普遍用 `slots.default?.()` 判断 slot 是否存在；

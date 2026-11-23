@@ -1,5 +1,5 @@
 import Divider from 'antdv-next/dist/divider/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcDivider = element('antdwc-divider', Divider, {slots: []});
+export const AntdwcDivider: AntdwcElement<typeof Divider> = element('antdwc-divider', Divider, {slots: []});

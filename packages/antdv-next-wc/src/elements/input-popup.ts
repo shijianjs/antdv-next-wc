@@ -3,19 +3,19 @@ import Cascader from 'antdv-next/dist/cascader/index';
 import ColorPicker from 'antdv-next/dist/color-picker/index';
 import Mentions from 'antdv-next/dist/mentions/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
 /** All four render their panel through a portal, handled by the shadow popup container. */
-export const AntdwcAutoComplete = element('antdwc-auto-complete', AutoComplete, {
+export const AntdwcAutoComplete: AntdwcElement<typeof AutoComplete> = element('antdwc-auto-complete', AutoComplete, {
   slots: ['suffix', 'suffixIcon', 'prefix', 'tagRender'],
 });
 
-export const AntdwcCascader = element('antdwc-cascader', Cascader, {
+export const AntdwcCascader: AntdwcElement<typeof Cascader> = element('antdwc-cascader', Cascader, {
   slots: ['suffix', 'suffixIcon', 'notFoundContent', 'popupRender', 'displayRender'],
 });
 
-export const AntdwcMentions = element('antdwc-mentions', Mentions, {
+export const AntdwcMentions: AntdwcElement<typeof Mentions> = element('antdwc-mentions', Mentions, {
   slots: ['suffix', 'labelRender', 'popupRender'],
 });
 
-export const AntdwcColorPicker = element('antdwc-color-picker', ColorPicker);
+export const AntdwcColorPicker: AntdwcElement<typeof ColorPicker> = element('antdwc-color-picker', ColorPicker);

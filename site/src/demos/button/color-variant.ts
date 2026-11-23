@@ -3,7 +3,7 @@ import type { DemoDefinition } from '../../docs/demo/types'
 
 const variants = ['solid', 'outlined', 'dashed', 'filled', 'text', 'link'] as const
 
-function variantRow(color: string): HTMLElement {
+function variantRow(color: 'default' | 'primary' | 'danger'): HTMLElement {
   return create('antdwc-flex', (element) => {
     element.gap = 'small'
     element.wrap = true

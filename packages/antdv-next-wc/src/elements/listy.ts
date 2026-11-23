@@ -1,6 +1,6 @@
 import Listy from 'antdv-next/dist/listy/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
 /**
  * Listy is driven by `items`. `itemRender` is exposed as a scoped slot.
@@ -8,7 +8,7 @@ import {element} from './_define';
  * content cannot supply functions across the CE boundary, so plain `items`
  * get identity functions here. Pass an `itemRender` slot to override rendering.
  */
-export const AntdwcListy = element('antdwc-listy', Listy, {
+export const AntdwcListy: AntdwcElement<typeof Listy> = element('antdwc-listy', Listy, {
   slots: ['itemRender'],
   deriveProps: () => ({
     rowKey: (item: unknown) => item,

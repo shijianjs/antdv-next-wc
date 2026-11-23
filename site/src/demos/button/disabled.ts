@@ -10,7 +10,11 @@ const groups = [
   { type: 'primary', label: 'Danger', danger: true },
 ] as const
 
-function disabledRow(type: string, label: string, danger = false): HTMLElement {
+function disabledRow(
+  type: 'primary' | 'default' | 'dashed' | 'text' | 'link',
+  label: string,
+  danger = false,
+): HTMLElement {
   return create('antdwc-flex', (element) => {
     element.gap = 'small'
     element.wrap = true

@@ -1,6 +1,6 @@
 import Checkbox, {CheckboxGroup} from 'antdv-next/dist/checkbox/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcCheckbox = element('antdwc-checkbox', Checkbox);
-export const AntdwcCheckboxGroup = element('antdwc-checkbox-group', CheckboxGroup);
+export const AntdwcCheckbox: AntdwcElement<typeof Checkbox> = element('antdwc-checkbox', Checkbox);
+export const AntdwcCheckboxGroup: AntdwcElement<typeof CheckboxGroup> = element('antdwc-checkbox-group', CheckboxGroup);

@@ -1,7 +1,7 @@
 import Pagination from 'antdv-next/dist/pagination/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcPagination = element('antdwc-pagination', Pagination, {
+export const AntdwcPagination: AntdwcElement<typeof Pagination> = element('antdwc-pagination', Pagination, {
   slots: ['prevIcon', 'nextIcon', 'jumpPrevIcon', 'jumpNextIcon'],
 });

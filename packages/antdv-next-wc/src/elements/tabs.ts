@@ -1,7 +1,7 @@
 import Tabs from 'antdv-next/dist/tabs/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcTabs = element('antdwc-tabs', Tabs, {
+export const AntdwcTabs: AntdwcElement<typeof Tabs> = element('antdwc-tabs', Tabs, {
   slots: ['tabBarExtraContent'],
 });

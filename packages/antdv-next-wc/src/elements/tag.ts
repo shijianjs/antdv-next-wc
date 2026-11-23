@@ -1,7 +1,7 @@
 import Tag from 'antdv-next/dist/tag/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcTag = element('antdwc-tag', Tag, {
+export const AntdwcTag: AntdwcElement<typeof Tag> = element('antdwc-tag', Tag, {
   slots: ['icon', 'closeIcon'],
 });

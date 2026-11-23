@@ -1,5 +1,5 @@
 import Segmented from 'antdv-next/dist/segmented/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcSegmented = element('antdwc-segmented', Segmented, {slots: []});
+export const AntdwcSegmented: AntdwcElement<typeof Segmented> = element('antdwc-segmented', Segmented, {slots: []});

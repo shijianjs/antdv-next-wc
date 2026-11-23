@@ -1,7 +1,7 @@
 import Avatar from 'antdv-next/dist/avatar/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcAvatar = element('antdwc-avatar', Avatar, {
+export const AntdwcAvatar: AntdwcElement<typeof Avatar> = element('antdwc-avatar', Avatar, {
   slots: ['icon', 'src'],
 });

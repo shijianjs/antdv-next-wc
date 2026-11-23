@@ -1,7 +1,7 @@
 import Menu from 'antdv-next/dist/menu/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcMenu = element('antdwc-menu', Menu, {
+export const AntdwcMenu: AntdwcElement<typeof Menu> = element('antdwc-menu', Menu, {
   slots: ['expandIcon'],
 });

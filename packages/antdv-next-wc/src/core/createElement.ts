@@ -1,4 +1,4 @@
-import type {Component, ComponentPublicInstance, PropType, VNode, VueElementConstructor} from 'vue';
+import type {Component, PropType, VNode, VueElementConstructor} from 'vue';
 import {defineComponent, defineCustomElement, h, mergeProps, useHost} from 'vue';
 
 import {StyleProvider, createCache} from '@antdv-next/cssinjs';
@@ -408,9 +408,23 @@ function toEventName(prefix: string | false, name: string): string {
 }
 
 /** Props a Vue component exposes on its public instance; used for element typing. */
-export type AntdwcComponentProps<C> = C extends abstract new (...args: never[]) => ComponentPublicInstance<infer P>
-  ? P
-  : Record<string, unknown>;
+type ComponentInstanceProps<C> = C extends abstract new (...args: never[]) => infer Instance
+  ? Instance extends {$props: infer Props}
+    ? Props
+    : never
+  : C extends (props: infer Props, ...args: never[]) => unknown
+    ? Props
+    : never
+
+/**
+ * `VueElementConstructor<P>` intersects `VueElement` with `P`. Any prop that
+ * shares a name with an `HTMLElement` member (for example `autocorrect` or
+ * `ariaRequired`) would otherwise narrow that intersection to `never`, so the
+ * native members win and only component-only props remain on the element.
+ */
+export type AntdwcComponentProps<C> = [ComponentInstanceProps<C>] extends [never]
+  ? Record<never, never>
+  : Omit<ComponentInstanceProps<C>, keyof HTMLElement>;
 
 /**
  * Turn an antdv-next Vue component into a shadow-DOM custom element.

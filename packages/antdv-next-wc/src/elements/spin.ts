@@ -1,7 +1,7 @@
 import Spin from 'antdv-next/dist/spin/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcSpin = element('antdwc-spin', Spin, {
+export const AntdwcSpin: AntdwcElement<typeof Spin> = element('antdwc-spin', Spin, {
   slots: ['indicator', 'description'],
 });

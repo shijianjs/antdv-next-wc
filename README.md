@@ -160,6 +160,24 @@ create<K extends keyof HTMLElementTagNameMap>(
 `antdwc-*` 标签做全局增补，元素实例属性带真实 props 类型；没有 `el(tag: string, ...)` 这类
 字符串重载，也没有一堆 `setXxx` 小方法。槽位只用 `slot(name, ...children)`。
 
+元素类型从 Vue 组件推导，不再落到 `Record<string, unknown>`：
+
+```ts
+/**
+ * 三件事一起做：
+ * 1. C 的实例 $props 取出真实 props；
+ * 2. Omit 掉与 HTMLElement 同名的成员，避免 VueElementConstructor 的交叉类型变成 never；
+ * 3. 每个导出都显式写 AntdwcElement<typeof Component>，避免 tsc 生成声明时引用 pnpm 内部路径（TS2742）。
+ */
+export const AntdwcSwitch: AntdwcElement<typeof Switch> = element('antdwc-switch', Switch, {
+  slots: ['checkedChildren', 'unCheckedChildren'],
+});
+```
+
+`AntdwcComponentProps<C>` / `AntdwcElement<C>` 从包入口导出；推导不出来时不要写宽泛的
+`Record<string, unknown>` 兜底，显式写 `VueElementConstructor<Record<string, unknown>>` 说明该组件
+确实没有可用 props 类型。
+
 当前已迁移 Button / Divider / Flex / Input 的 19 个官方 demo，其余在上游清单里带「尚未迁移」
 标记并链到 Vue 源码。迁移方式与目录约定见 [site/README.md](site/README.md)。
 

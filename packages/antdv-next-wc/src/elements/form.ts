@@ -13,7 +13,7 @@ import {
   type PropType,
 } from 'vue';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
 export type AntdwcFormName = string | ReadonlyArray<string | number>;
 export type AntdwcFormRule = Record<string, any>;
@@ -445,10 +445,10 @@ const FormItemBridge = defineComponent({
 });
 
 /** Controller holder and optional layout shell; it never owns field state. */
-export const AntdwcForm = element('antdwc-form', FormBridge, {hostProp: 'antdwcHost'});
+export const AntdwcForm: AntdwcElement<typeof FormBridge> = element('antdwc-form', FormBridge, {hostProp: 'antdwcHost'});
 
 /** Self-contained field. Works with or without an explicit controller. */
-export const AntdwcFormItem = element('antdwc-form-item', FormItemBridge, {
+export const AntdwcFormItem: AntdwcElement<typeof FormItemBridge> = element('antdwc-form-item', FormItemBridge, {
   hostProp: 'antdwcHost',
   slots: ['extra', 'tooltip', 'label', 'help'],
 });

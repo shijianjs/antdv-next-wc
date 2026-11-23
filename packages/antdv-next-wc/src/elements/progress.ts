@@ -1,5 +1,5 @@
 import Progress from 'antdv-next/dist/progress/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcProgress = element('antdwc-progress', Progress);
+export const AntdwcProgress: AntdwcElement<typeof Progress> = element('antdwc-progress', Progress);

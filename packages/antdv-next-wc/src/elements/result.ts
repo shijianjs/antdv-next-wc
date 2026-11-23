@@ -1,7 +1,7 @@
 import Result from 'antdv-next/dist/result/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcResult = element('antdwc-result', Result, {
+export const AntdwcResult: AntdwcElement<typeof Result> = element('antdwc-result', Result, {
   slots: ['icon', 'title', 'subTitle', 'extra'],
 });

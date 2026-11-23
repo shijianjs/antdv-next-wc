@@ -1,7 +1,7 @@
 import Statistic from 'antdv-next/dist/statistic/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
-export const AntdwcStatistic = element('antdwc-statistic', Statistic, {
+export const AntdwcStatistic: AntdwcElement<typeof Statistic> = element('antdwc-statistic', Statistic, {
   slots: ['title', 'prefix', 'suffix'],
 });

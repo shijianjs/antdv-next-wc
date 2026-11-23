@@ -1,6 +1,6 @@
 import Select from 'antdv-next/dist/select/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
 /**
  * Options are passed as a DOM property (`el.options = [...]`), not as child
@@ -8,6 +8,6 @@ import {element} from './_define';
  * DOM children cannot be turned back into vnodes. `update:value` is forwarded
  * as `antdwc-update-value`.
  */
-export const AntdwcSelect = element('antdwc-select', Select, {
+export const AntdwcSelect: AntdwcElement<typeof Select> = element('antdwc-select', Select, {
   slots: ['prefix', 'suffix'],
 });

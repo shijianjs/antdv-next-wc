@@ -6,6 +6,9 @@ import {
   type AntdwcElementOptions,
 } from '../core/createElement';
 
+/** Public element type for a wrapped component, with props derived from Vue. */
+export type AntdwcElement<C> = VueElementConstructor<AntdwcComponentProps<C>>;
+
 function pascalCase(tag: string): string {
   return tag
     .split('-')
