@@ -3,7 +3,7 @@ import type {VueElementConstructor} from 'vue';
 export {AntdwcAffix} from './affix';
 export {AntdwcAlert} from './alert';
 export {AntdwcAvatar, AntdwcAvatarGroup} from './avatar';
-export {AntdwcBadge} from './badge';
+export {AntdwcBadge, AntdwcBadgeRibbon} from './badge';
 export {AntdwcBreadcrumb} from './breadcrumb';
 export {AntdwcButton} from './button';
 export {AntdwcCard} from './card';
@@ -83,7 +83,7 @@ export {AntdwcUpload} from './upload';
 import {AntdwcAffix} from './affix';
 import {AntdwcAlert} from './alert';
 import {AntdwcAvatar, AntdwcAvatarGroup} from './avatar';
-import {AntdwcBadge} from './badge';
+import {AntdwcBadge, AntdwcBadgeRibbon} from './badge';
 import {AntdwcBreadcrumb} from './breadcrumb';
 import {AntdwcButton} from './button';
 import {AntdwcCard} from './card';
@@ -160,6 +160,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-avatar': AntdwcAvatar,
   'antdwc-avatar-group': AntdwcAvatarGroup,
   'antdwc-badge': AntdwcBadge,
+  'antdwc-badge-ribbon': AntdwcBadgeRibbon,
   'antdwc-border-beam': AntdwcBorderBeam,
   'antdwc-breadcrumb': AntdwcBreadcrumb,
   'antdwc-button': AntdwcButton,
@@ -260,6 +261,7 @@ declare global {
     'antdwc-avatar': InstanceType<typeof AntdwcAvatar>;
     'antdwc-avatar-group': InstanceType<typeof AntdwcAvatarGroup>;
     'antdwc-badge': InstanceType<typeof AntdwcBadge>;
+    'antdwc-badge-ribbon': InstanceType<typeof AntdwcBadgeRibbon>;
     'antdwc-border-beam': InstanceType<typeof AntdwcBorderBeam>;
     'antdwc-breadcrumb': InstanceType<typeof AntdwcBreadcrumb>;
     'antdwc-button': InstanceType<typeof AntdwcButton>;
@@ -352,6 +354,7 @@ declare module 'vue' {
     'antdwc-avatar': typeof AntdwcAvatar;
     'antdwc-avatar-group': typeof AntdwcAvatarGroup;
     'antdwc-badge': typeof AntdwcBadge;
+    'antdwc-badge-ribbon': typeof AntdwcBadgeRibbon;
     'antdwc-border-beam': typeof AntdwcBorderBeam;
     'antdwc-breadcrumb': typeof AntdwcBreadcrumb;
     'antdwc-button': typeof AntdwcButton;

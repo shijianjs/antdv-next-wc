@@ -1,0 +1,61 @@
+.badge-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.badge-ribbon-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.badge-ribbon-stack > antdwc-badge-ribbon {
+  width: 100%;
+}
+
+.badge-inline-link {
+  color: rgb(0 0 0 / 0.65);
+  text-decoration: none;
+}
+
+.badge-icon-placeholder {
+  font-size: 16px;
+}
+
+.badge-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge-controls antdwc-button {
+  min-width: 32px;
+}
+
+.badge-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.badge-card {
+  width: 100%;
+}
+
+.badge-semantic {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}

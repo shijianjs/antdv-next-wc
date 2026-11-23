@@ -220,6 +220,23 @@
     "max-count",
     "responsive"
   ],
+  "badge": [
+    "basic",
+    "change",
+    "colorful",
+    "dot",
+    "link",
+    "no-wrapper",
+    "offset",
+    "overflow",
+    "ribbon",
+    "size",
+    "status",
+    "style-class",
+    "title",
+    "_semantic",
+    "_semantic_ribbon"
+  ],
   "typography": [
     "basic",
     "copyable",

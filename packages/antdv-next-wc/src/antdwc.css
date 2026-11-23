@@ -22,6 +22,10 @@ antdwc-pagination {
   display: inline-block;
 }
 
+antdwc-badge-ribbon {
+  display: block;
+}
+
 antdwc-flex,
 antdwc-row,
 antdwc-card,

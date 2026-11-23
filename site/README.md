@@ -103,7 +103,7 @@ slot(name: string, ...children: ChildNode[]): HTMLSpanElement
 
 元素类自身由 `AntdwcElement<typeof Component>` 显式收口；这个类型从 Vue 实例 `$props` 取
 props，并 `Omit` 掉 `HTMLElement` 同名成员，避免 `VueElementConstructor` 交叉成 `never`。
-所有 87 个导出都带这行标注，声明产物不会引用 pnpm 内部路径。
+所有 88 个导出都带这行标注，声明产物不会引用 pnpm 内部路径。
 
 ## 代码面板
 
@@ -119,13 +119,14 @@ props，并 `Omit` 掉 `HTMLElement` 同名成员，避免 `VueElementConstructo
 
 ## 当前迁移进度
 
-上游 72 个组件、947 条 `<demo>`。已登记 **196** 条：
+上游 72 个组件、947 条 `<demo>`。已登记 **211** 条：
 
 | 组件 | 已迁移 | 上游总数 |
 | --- | --- | --- |
 | Affix | 3 | 3 |
 | Alert | 14 | 14 |
 | Avatar | 7 | 7 |
+| Badge | 15 | 15 |
 | Breadcrumb | 9 | 9 |
 | Button | 15 | 15 |
 | Checkbox | 9 | 9 |
@@ -143,7 +144,7 @@ props，并 `Omit` 掉 `HTMLElement` 同名成员，避免 `VueElementConstructo
 | Timeline | 14 | 14 |
 | Typography | 11 | 11 |
 
-剩余 751 条按组件批次推进：每批先补 `<demo>` 的 `render` + `code`，再更新 `migrated.json`，
+剩余 736 条按组件批次推进：每批先补 `<demo>` 的 `render` + `code`，再更新 `migrated.json`，
 最后跑 `typecheck` / `build` / `verify-site`。完整清单在 `src/docs/catalog.json`。
 
 ## 命令

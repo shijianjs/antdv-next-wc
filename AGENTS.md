@@ -135,6 +135,14 @@ flowchart LR
 7.5 **flex 行里的自定义元素没有默认宽度。** 把 `antdwc-slider` 放进 `display:flex` 工具条时，
    `ant-*` 的宽度在 shadow 内算不出来，宿主会塌成 10px 左右并让父容器拦截点击。要给宿主写
    `flex: 1 1 220px; min-width: 180px`，而不是给 inner `.ant-slider` 加宽度。
+7.6 **Badge 的 `count` 是 prop 不是命名插槽。** `count` 走 `slots.count` 时，自定义内容会被渲染到
+   徽标气泡**外面**（落在头像旁边），而不是替换气泡里的数字；自定义字符请用 `count='★'` 这类字符串
+   prop。`count=0` 默认不渲染，`showZero` 才显示 0。`antdwc-badge` 宿主是 inline-block，
+   `antdwc-badge-ribbon` 是 block（ribbon 页面要整行排卡片）。
+7.7 **BadgeRibbon 是独立标签，不通过 Badge 的 prop 开关。** `antdwc-badge-ribbon` 包一个子元素，
+   `text` 走命名插槽（`slot('text', 'Hippies')`）或 `text` prop，`color` 为 `pink` / `red` / `cyan` /
+   `green` / `purple` / `orange` 等预设色，`placement` 缺省 `end`。宿主块级宽度由外层容器决定，
+   验收要同时读 ribbon host、`.ant-ribbon-wrapper` 与内部 card 的宽度，三者一致才说明没有断链。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

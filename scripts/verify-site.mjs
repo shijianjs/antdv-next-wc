@@ -911,6 +911,54 @@ try {
     throw new Error(`typography controlled ellipsis is wrong: ${JSON.stringify(typographyControlled)}`)
   }
 
+  await page.goto(`${base}#/components/badge`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(700)
+  const badges = await page.evaluate(() => ({
+    demos: document.querySelectorAll('antdwc-card.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    ribbons: document.querySelectorAll('antdwc-badge-ribbon').length,
+    errors: [...document.querySelectorAll('.demo-code-editor')].flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('badge', JSON.stringify(badges))
+  await page.screenshot({path: 'docs/build/site-badge.png', fullPage: false})
+  if (badges.demos !== 15) throw new Error(`expected 15 badge demos, got ${badges.demos}`)
+  if (badges.styles) throw new Error(`badge demos leave light-DOM inline styles: ${badges.styles}`)
+  if (badges.errors.length) throw new Error(`badge demos do not parse:\n${badges.errors.join('\n')}`)
+  if (badges.ribbons < 11) throw new Error(`expected at least 11 badge ribbons, got ${badges.ribbons}`)
+  await page.locator('antdwc-card.demo-panel').nth(10).screenshot({path: 'docs/build/badge-ribbon.png'})
+
+  const badgeRunErrors = []
+  for (let index = 0; index < badges.demos; index += 1) {
+    const panel = page.locator('antdwc-card.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) badgeRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('badge run', JSON.stringify({errors: badgeRunErrors}))
+  if (badgeRunErrors.length) throw new Error(`badge playground failed:\n${badgeRunErrors.join('\n')}`)
+
+  const badgeChangePanel = page.locator('antdwc-card.demo-panel').nth(4)
+  const badgeChangeTarget = badgeChangePanel.locator('antdwc-badge').first()
+  const badgeCountBefore = await badgeChangeTarget.evaluate(host => host.count)
+  await badgeChangePanel.locator('antdwc-button').nth(1).click({force: true})
+  await page.waitForTimeout(200)
+  const badgeCountAfter = await badgeChangeTarget.evaluate(host => host.count)
+  console.log('badge change', JSON.stringify({before: badgeCountBefore, after: badgeCountAfter}))
+  if (badgeCountAfter !== badgeCountBefore + 1) {
+    throw new Error(`badge change button did not increment count: ${JSON.stringify({before: badgeCountBefore, after: badgeCountAfter})}`)
+  }
+  await badgeChangePanel.screenshot({path: 'docs/build/badge-change.png'})
+  await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/badge-basic.png'})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
