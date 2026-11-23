@@ -10,6 +10,7 @@ export {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
 export {AntdwcCollapse} from './collapse';
 export {AntdwcDescriptions} from './descriptions';
 export {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
+export {AntdwcBorderBeam, AntdwcMasonry} from './effects';
 export {AntdwcAnchor, AntdwcFloatButton, AntdwcFloatButtonBackTop, AntdwcTransfer} from './navigation';
 export {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
 export {AntdwcAutoComplete, AntdwcCascader, AntdwcColorPicker, AntdwcMentions} from './input-popup';
@@ -73,6 +74,7 @@ import {AntdwcCollapse} from './collapse';
 import {AntdwcDescriptions} from './descriptions';
 import {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
 import {AntdwcDivider} from './divider';
+import {AntdwcBorderBeam, AntdwcMasonry} from './effects';
 import {AntdwcAnchor, AntdwcFloatButton, AntdwcFloatButtonBackTop, AntdwcTransfer} from './navigation';
 import {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
 import {AntdwcAutoComplete, AntdwcCascader, AntdwcColorPicker, AntdwcMentions} from './input-popup';
@@ -130,6 +132,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-auto-complete': AntdwcAutoComplete,
   'antdwc-avatar': AntdwcAvatar,
   'antdwc-badge': AntdwcBadge,
+  'antdwc-border-beam': AntdwcBorderBeam,
   'antdwc-breadcrumb': AntdwcBreadcrumb,
   'antdwc-button': AntdwcButton,
   'antdwc-calendar': AntdwcCalendar,
@@ -159,6 +162,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-layout-footer': AntdwcLayoutFooter,
   'antdwc-layout-header': AntdwcLayoutHeader,
   'antdwc-layout-sider': AntdwcLayoutSider,
+  'antdwc-masonry': AntdwcMasonry,
   'antdwc-menu': AntdwcMenu,
   'antdwc-mentions': AntdwcMentions,
   'antdwc-modal': AntdwcModal,
@@ -216,6 +220,7 @@ declare module 'vue' {
     'antdwc-auto-complete': typeof AntdwcAutoComplete;
     'antdwc-avatar': typeof AntdwcAvatar;
     'antdwc-badge': typeof AntdwcBadge;
+    'antdwc-border-beam': typeof AntdwcBorderBeam;
     'antdwc-breadcrumb': typeof AntdwcBreadcrumb;
     'antdwc-button': typeof AntdwcButton;
     'antdwc-calendar': typeof AntdwcCalendar;
@@ -245,6 +250,7 @@ declare module 'vue' {
     'antdwc-layout-footer': typeof AntdwcLayoutFooter;
     'antdwc-layout-header': typeof AntdwcLayoutHeader;
     'antdwc-layout-sider': typeof AntdwcLayoutSider;
+    'antdwc-masonry': typeof AntdwcMasonry;
     'antdwc-menu': typeof AntdwcMenu;
     'antdwc-mentions': typeof AntdwcMentions;
     'antdwc-modal': typeof AntdwcModal;

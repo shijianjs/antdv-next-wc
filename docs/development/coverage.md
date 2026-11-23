@@ -16,24 +16,24 @@
 | 状态 | 数量 |
 |---|---:|
 | 总计 | 70 |
-| 已完成 | 58 |
+| 已完成 | 60 |
 | 明确不做 | 3 |
-| 待完成 | 9 |
+| 待完成 | 7 |
 
-`58 + 3 + 9 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
+`60 + 3 + 7 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
 `antdwcMessage` / `antdwcNotification`。
 
-## 已完成（58）
+## 已完成（60）
 
-标签形态（56 个目录 / 73 个标签）：
+标签形态（58 个目录 / 75 个标签）：
 
-`alert` `anchor` `auto-complete` `avatar` `badge` `breadcrumb` `button` `calendar` `card` `cascader`
-`checkbox` `collapse` `color-picker` `date-picker` `descriptions` `divider` `drawer` `dropdown`
-`empty` `flex` `float-button` `grid` `image` `input` `input-number` `layout` `menu` `mentions`
-`modal` `pagination` `popconfirm` `popover` `progress` `qrcode` `radio` `range-picker` `rate`
-`result` `segmented` `select` `skeleton` `slider` `spin` `statistic` `steps` `switch` `table`
-`tabs` `tag` `time-picker` `time-range-picker` `timeline` `tooltip` `transfer` `tree` `tree-select`
-`typography` `watermark`
+`alert` `anchor` `auto-complete` `avatar` `badge` `border-beam` `breadcrumb` `button` `calendar`
+`card` `cascader` `checkbox` `collapse` `color-picker` `date-picker` `descriptions` `divider`
+`drawer` `dropdown` `empty` `flex` `float-button` `grid` `image` `input` `input-number` `layout`
+`masonry` `menu` `mentions` `modal` `pagination` `popconfirm` `popover` `progress` `qrcode`
+`radio` `range-picker` `rate` `result` `segmented` `select` `skeleton` `slider` `spin` `statistic`
+`steps` `switch` `table` `tabs` `tag` `time-picker` `time-range-picker` `timeline` `tooltip`
+`transfer` `tree` `tree-select` `typography` `watermark`
 
 服务形态（2 个目录）：
 
@@ -49,7 +49,7 @@ holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调�
 | `app` | `App` 的价值在 `useApp()` 提供的 message/notification/modal 上下文，跨 CE 边界取不到；服务 API 直接走 `antdwcMessage` / `antdwcNotification` |
 | `space` | 间距实现是「把每个 child 包进 `.ant-space-item`」。每个元素只有一个经 slot 投影的 child，间距语义无法还原；等价能力由 `antdwc-flex`（`gap` 生效）承担 |
 
-## 待完成（9）
+## 待完成（7）
 
 ### 弹层 / 浮层
 
@@ -69,8 +69,6 @@ holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调�
 
 - [ ] `affix`
 - [ ] `listy`
-- [ ] `masonry`
-- [ ] `border-beam`
 
 阻塞说明：`form` 与 `form-item` 需要跨 CE 传递 antd 的 Form context（wrapper 实例与内部组件实例的
 `provides` 桥接），尚未验证；其余项主要是尚未实现，不是技术阻塞。

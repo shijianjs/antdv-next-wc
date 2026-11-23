@@ -300,6 +300,18 @@ const navigation = {
   })),
 }
 
+const effects = {
+  masonry: await page.locator('antdwc-masonry').first().evaluate((el) => ({
+    items: el.shadowRoot?.querySelectorAll('.ant-masonry-item').length ?? 0,
+    height: el.shadowRoot?.querySelector('.ant-masonry')?.getBoundingClientRect().height ?? 0,
+  })),
+  borderBeam: await page.locator('antdwc-border-beam').first().evaluate((el) => ({
+    root: el.shadowRoot?.querySelectorAll('.ant-border-beam').length ?? 0,
+    // The beam is a sibling of the slot; content stays in the host's light DOM.
+    text: el.textContent?.includes('BorderBeam content') ?? false,
+  })),
+}
+
 console.log(
   JSON.stringify(
     {
@@ -315,6 +327,7 @@ console.log(
       pickers,
       inputPopups,
       navigation,
+      effects,
     },
     null,
     2,
@@ -376,7 +389,10 @@ if (
   navigation.floatButton.background === 'rgba(0, 0, 0, 0)' ||
   navigation.anchor.links !== 2 ||
   navigation.transfer.lists !== 2 ||
-  navigation.transfer.items < 3
+  navigation.transfer.items < 3 ||
+  effects.masonry.items < 3 ||
+  effects.borderBeam.root === 0 ||
+  !effects.borderBeam.text
 ) {
   process.exitCode = 1
 }

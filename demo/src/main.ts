@@ -614,6 +614,24 @@ const navigationSection = section(
   anchorTargetB,
 );
 
+// ---------------------------------------------------------------- effects
+const masonry = el<HTMLElement & {items: unknown[]; columns: number; gutter: number}>('antdwc-masonry');
+masonry.columns = 2;
+masonry.gutter = 12;
+masonry.items = [
+  {key: 'a', data: {}, height: 96, children: 'Masonry A'},
+  {key: 'b', data: {}, height: 140, children: 'Masonry B'},
+  {key: 'c', data: {}, height: 72, children: 'Masonry C'},
+];
+
+const borderBeam = el('antdwc-border-beam', {style: 'width: 240px'}, 'BorderBeam content');
+
+const effectsSection = section(
+  '16 · Masonry / BorderBeam',
+  'Masonry 用 items（含 children / height）排版；BorderBeam 用默认插槽包住内容并绘制动画边框。',
+  row(masonry, borderBeam),
+);
+
 // ---------------------------------------------------------------- services
 const messageButton = el('antdwc-button', {type: 'primary'}, 'message.success');
 messageButton.addEventListener('antdwc-click', () => {
@@ -633,12 +651,12 @@ notifyButton.addEventListener('antdwc-click', () => {
 });
 
 const services = section(
-  '16 · Message / Notification（服务 API）',
+  '17 · Message / Notification（服务 API）',
   '这两个不是标签，而是全局服务：holder 自动挂到 document.body，任何框架都能直接调用。',
   row(messageButton, notificationButton, notifyButton),
 );
 
 // ---------------------------------------------------------------- assemble
-const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, pickerSection, inputPopupSection, navigationSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
+const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, pickerSection, inputPopupSection, navigationSection, effectsSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
 page.append(logBox);
 root.append(page);
