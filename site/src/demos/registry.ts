@@ -4,6 +4,7 @@ import { checkboxDemos } from './checkbox'
 import { dividerDemos } from './divider'
 import { flexDemos } from './flex'
 import { inputDemos } from './input'
+import { rateDemos } from './rate'
 import { switchDemos } from './switch'
 import { timelineDemos } from './timeline'
 import type { CatalogDemo, CatalogEntry } from '../docs/catalog'
@@ -16,6 +17,7 @@ const demos = [
   ...dividerDemos,
   ...flexDemos,
   ...inputDemos,
+  ...rateDemos,
   ...switchDemos,
   ...timelineDemos,
 ]

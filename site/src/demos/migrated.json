@@ -112,5 +112,16 @@
     "style-class",
     "_semantic",
     "_semantic_group"
+  ],
+  "rate": [
+    "basic",
+    "character-function",
+    "character",
+    "clear",
+    "component-token",
+    "disabled",
+    "half",
+    "size",
+    "text"
   ]
 }

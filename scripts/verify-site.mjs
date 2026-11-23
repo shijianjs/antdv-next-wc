@@ -279,6 +279,34 @@ try {
   console.log('checkbox run', JSON.stringify({errors: checkboxRunErrors}))
   if (checkboxRunErrors.length) throw new Error(`checkbox playground failed:\n${checkboxRunErrors.join('\n')}`)
 
+  await page.goto(`${base}#/components/rate`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const rates = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('rate', JSON.stringify(rates))
+  await page.screenshot({path: 'docs/build/site-rate.png', fullPage: false})
+  const rateRunErrors = []
+  for (let index = 0; index < rates.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) rateRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('rate run', JSON.stringify({errors: rateRunErrors}))
+  if (rateRunErrors.length) throw new Error(`rate playground failed:\n${rateRunErrors.join('\n')}`)
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
@@ -318,6 +346,9 @@ try {
   if (checkboxes.demos !== 9) throw new Error(`expected 9 checkbox demos, got ${checkboxes.demos}`)
   if (checkboxes.errors.length) throw new Error(`checkbox demos do not parse:\n${checkboxes.errors.join('\n')}`)
   if (checkboxes.styles) throw new Error(`checkbox demos leave light-DOM inline styles: ${checkboxes.styles}`)
+  if (rates.demos !== 9) throw new Error(`expected 9 rate demos, got ${rates.demos}`)
+  if (rates.errors.length) throw new Error(`rate demos do not parse:\n${rates.errors.join('\n')}`)
+  if (rates.styles) throw new Error(`rate demos leave light-DOM inline styles: ${rates.styles}`)
   if (input.errors.length) throw new Error(`input demos do not parse:\n${input.errors.join('\n')}`)
   if (!input.hash.includes('/components/input')) throw new Error(`menu navigation failed: ${input.hash}`)
   if (filtered !== 1) throw new Error(`expected one Table menu item, got ${filtered}`)
