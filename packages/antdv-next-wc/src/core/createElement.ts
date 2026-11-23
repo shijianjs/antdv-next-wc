@@ -113,11 +113,16 @@ const RESERVED_PROP_NAMES: Set<string> = (() => {
  */
 const NON_DECLARABLE_PROP_NAMES = new Set(['children']);
 
+/** ARIA reflection props (`ariaLabel`, `ariaLive`…) are native, never element props. */
+function isAriaProp(name: string): boolean {
+  return /^aria[A-Z]/.test(name) || name.startsWith('aria-');
+}
+
 function declarableProps(comp: Component, extra: Record<string, unknown>): Record<string, unknown> {
   const merged = {...normalizeProps(comp), ...extra};
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(merged)) {
-    if (RESERVED_PROP_NAMES.has(key) || NON_DECLARABLE_PROP_NAMES.has(key)) continue;
+    if (RESERVED_PROP_NAMES.has(key) || NON_DECLARABLE_PROP_NAMES.has(key) || isAriaProp(key)) continue;
     out[key] = value;
   }
   return out;

@@ -72,8 +72,9 @@ node scripts/verify-demo.mjs http://localhost:4173/antdv-next-wc/demo/
    裸 `<slot>` 不行，这四个标签必须设 `wrapDefaultSlot: true`，让 slot 出口包一层 `span.antdwc-slot-trigger`。
    验收用 Playwright 真实鼠标点击（先滚进视口），不要用 `page.evaluate` 里的 `.click()`。
 10. **原生成员冲突。** 与 `HTMLElement` / `Element` / `Node` 原型同名的 prop（`id` / `title` / `scrollWidth`、
-    方法 `scroll`）一律从 props 表剔除，避免把原生成员换成属性访问器；`children` 同样剔除，子内容走原生 slot。
-    唯一例外是只读的 `prefix`：Input/Select/Statistic 需要它，保留声明并在 dev 下产生一条已知 conflict 警告。
+    方法 `scroll`）一律从 props 表剔除，避免把原生成员换成属性访问器；`ariaLabel` 这类 ARIA 反射 prop 同样剔除
+    （它们本来就是原生属性），`children` 也剔除、子内容走原生 slot。唯一例外是只读的 `prefix`：
+    Input/Select/Statistic 需要它，保留声明并在 dev 下产生一条已知 conflict 警告。
 11. **数字属性要自己转。** 属性永远是字符串，Vue 只对 `type: Number` 精确匹配做转换；
     `gutter` / `column` / slider `value` 通过 `coerceNumbers` 在 setup 转。
 12. **全局配置不新增状态。** `configureAntdwc()` 记录配置，并在每个 shadow 内用 `ConfigProvider`

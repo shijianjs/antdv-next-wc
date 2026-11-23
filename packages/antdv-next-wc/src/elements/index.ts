@@ -10,6 +10,7 @@ export {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
 export {AntdwcCollapse} from './collapse';
 export {AntdwcDescriptions} from './descriptions';
 export {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
+export {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
 export {AntdwcDivider} from './divider';
 export {AntdwcDropdown} from './popup';
 export {AntdwcEmpty} from './empty';
@@ -70,6 +71,7 @@ import {AntdwcCollapse} from './collapse';
 import {AntdwcDescriptions} from './descriptions';
 import {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
 import {AntdwcDivider} from './divider';
+import {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
 import {AntdwcEmpty} from './empty';
 import {AntdwcFlex} from './flex';
 import {AntdwcCol, AntdwcRow} from './grid';
@@ -130,6 +132,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-checkbox-group': AntdwcCheckboxGroup,
   'antdwc-col': AntdwcCol,
   'antdwc-collapse': AntdwcCollapse,
+  'antdwc-date-picker': AntdwcDatePicker,
   'antdwc-descriptions': AntdwcDescriptions,
   'antdwc-divider': AntdwcDivider,
   'antdwc-drawer': AntdwcDrawer,
@@ -156,6 +159,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-radio': AntdwcRadio,
   'antdwc-radio-button': AntdwcRadioButton,
   'antdwc-radio-group': AntdwcRadioGroup,
+  'antdwc-range-picker': AntdwcRangePicker,
   'antdwc-rate': AntdwcRate,
   'antdwc-result': AntdwcResult,
   'antdwc-row': AntdwcRow,
@@ -171,6 +175,8 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-tabs': AntdwcTabs,
   'antdwc-tag': AntdwcTag,
   'antdwc-textarea': AntdwcTextarea,
+  'antdwc-time-picker': AntdwcTimePicker,
+  'antdwc-time-range-picker': AntdwcTimeRangePicker,
   'antdwc-timeline': AntdwcTimeline,
   'antdwc-tooltip': AntdwcTooltip,
   'antdwc-tree': AntdwcTree,
@@ -204,6 +210,7 @@ declare module 'vue' {
     'antdwc-checkbox-group': typeof AntdwcCheckboxGroup;
     'antdwc-col': typeof AntdwcCol;
     'antdwc-collapse': typeof AntdwcCollapse;
+    'antdwc-date-picker': typeof AntdwcDatePicker;
     'antdwc-descriptions': typeof AntdwcDescriptions;
     'antdwc-divider': typeof AntdwcDivider;
     'antdwc-drawer': typeof AntdwcDrawer;
@@ -230,6 +237,7 @@ declare module 'vue' {
     'antdwc-radio': typeof AntdwcRadio;
     'antdwc-radio-button': typeof AntdwcRadioButton;
     'antdwc-radio-group': typeof AntdwcRadioGroup;
+    'antdwc-range-picker': typeof AntdwcRangePicker;
     'antdwc-rate': typeof AntdwcRate;
     'antdwc-result': typeof AntdwcResult;
     'antdwc-row': typeof AntdwcRow;
@@ -245,6 +253,8 @@ declare module 'vue' {
     'antdwc-tabs': typeof AntdwcTabs;
     'antdwc-tag': typeof AntdwcTag;
     'antdwc-textarea': typeof AntdwcTextarea;
+    'antdwc-time-picker': typeof AntdwcTimePicker;
+    'antdwc-time-range-picker': typeof AntdwcTimeRangePicker;
     'antdwc-timeline': typeof AntdwcTimeline;
     'antdwc-tooltip': typeof AntdwcTooltip;
     'antdwc-tree': typeof AntdwcTree;

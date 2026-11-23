@@ -217,7 +217,34 @@ const treeSelect = await treeSelectHost.evaluate((el) => ({
 }))
 await page.keyboard.press('Escape')
 
-console.log(JSON.stringify({ ...report, services, outerShadow, popups, overlays, table, display, tree, treeSelect }, null, 2))
+const pickers = []
+{
+  for (const tag of ['antdwc-date-picker', 'antdwc-range-picker', 'antdwc-time-picker', 'antdwc-time-range-picker']) {
+    const host = page.locator(tag).first()
+    await host.scrollIntoViewIfNeeded()
+    const box = await host.boundingBox()
+    if (box) await page.mouse.click(box.x + 40, box.y + box.height / 2)
+    await page.waitForTimeout(400)
+    pickers.push(
+      await host.evaluate((el) => ({
+        tag: el.tagName.toLowerCase(),
+        popup: Boolean(el.shadowRoot?.querySelector('.ant-picker-dropdown')),
+        popupContainer: Boolean(el.shadowRoot?.querySelector('div[data-antdwc-popup]')),
+        panel: Boolean(el.shadowRoot?.querySelector('.ant-picker-panel')),
+      })),
+    )
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(200)
+  }
+}
+
+console.log(
+  JSON.stringify(
+    { ...report, services, outerShadow, popups, overlays, table, display, tree, treeSelect, pickers },
+    null,
+    2,
+  ),
+)
 if (problems.length) {
   console.log('--- console problems ---')
   console.log([...new Set(problems)].slice(0, 30).join('\n'))
@@ -264,7 +291,9 @@ if (
   tree.expanded === 0 ||
   !treeSelect.popup ||
   !treeSelect.popupContainer ||
-  treeSelect.nodes < 3
+  treeSelect.nodes < 3 ||
+  pickers.length < 4 ||
+  pickers.some((picker) => !picker.popup || !picker.popupContainer || !picker.panel)
 ) {
   process.exitCode = 1
 }

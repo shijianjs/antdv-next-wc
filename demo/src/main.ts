@@ -527,6 +527,18 @@ const treeSection = section(
   row(tree, treeSelect),
 );
 
+// ---------------------------------------------------------------- pickers
+const datePicker = el('antdwc-date-picker', {style: 'width: 180px', placeholder: 'Date'});
+const rangePicker = el('antdwc-range-picker', {style: 'width: 260px'});
+const timePicker = el('antdwc-time-picker', {style: 'width: 160px', placeholder: 'Time'});
+const timeRangePicker = el('antdwc-time-range-picker', {style: 'width: 220px'});
+
+const pickerSection = section(
+  '13 · DatePicker / RangePicker / TimePicker',
+  '面板统一挂到宿主 shadow 内的 popup 容器；输入框仍是 antd 原生结构，日期值需要 DOM property 传 dayjs。',
+  row(datePicker, rangePicker, timePicker, timeRangePicker),
+);
+
 // ---------------------------------------------------------------- services
 const messageButton = el('antdwc-button', {type: 'primary'}, 'message.success');
 messageButton.addEventListener('antdwc-click', () => {
@@ -546,12 +558,12 @@ notifyButton.addEventListener('antdwc-click', () => {
 });
 
 const services = section(
-  '13 · Message / Notification（服务 API）',
+  '14 · Message / Notification（服务 API）',
   '这两个不是标签，而是全局服务：holder 自动挂到 document.body，任何框架都能直接调用。',
   row(messageButton, notificationButton, notifyButton),
 );
 
 // ---------------------------------------------------------------- assemble
-const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
+const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, pickerSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
 page.append(logBox);
 root.append(page);
