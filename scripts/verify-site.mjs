@@ -1653,6 +1653,142 @@ try {
   if (statisticRunErrors.length) throw new Error(`statistic playground failed:\n${statisticRunErrors.join('\n')}`)
   await page.screenshot({path: 'docs/build/site-statistic.png', fullPage: true})
 
+  await page.goto(`${base}#/components/masonry`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(700)
+  const masonry = await page.evaluate(() => {
+    const panels = [...document.querySelectorAll('antdwc-card.demo-panel')]
+    const hosts = panels.map(panel => panel.querySelector('antdwc-masonry'))
+    const items = host => [...(host?.shadowRoot?.querySelectorAll('.ant-masonry-item') ?? [])]
+    const root = host => host?.shadowRoot?.querySelector('.ant-masonry')
+    return {
+      demos: panels.length,
+      styles: document.querySelectorAll('#root [style]').length,
+      counts: hosts.map(host => items(host).length),
+      texts: items(hosts[0]).slice(0, 5).map(node => node.textContent),
+      basicLefts: [...new Set(items(hosts[0]).map(node => getComputedStyle(node).insetInlineStart))],
+      basicHeight: getComputedStyle(root(hosts[0])).height,
+      responsiveLefts: [...new Set(items(hosts[1]).map(node => getComputedStyle(node).insetInlineStart))],
+      imageBackgrounds: items(hosts[2]).slice(0, 3).map(node => getComputedStyle(node).backgroundImage.slice(0, 30)),
+      dynamicStatus: panels[3].querySelector('.masonry-status')?.textContent,
+      styleRoots: [...panels[4].querySelectorAll('antdwc-masonry')].map(host => {
+        const element = root(host)
+        return {
+          height: getComputedStyle(element).height,
+          padding: getComputedStyle(element).padding,
+          radius: getComputedStyle(element).borderRadius,
+          border: `${getComputedStyle(element).borderTopWidth} ${getComputedStyle(element).borderTopColor}`,
+          items: items(host).length,
+        }
+      }),
+      semanticClasses: root(hosts[6])?.className,
+    }
+  })
+  console.log('masonry', JSON.stringify({
+    demos: masonry.demos,
+    styles: masonry.styles,
+    counts: masonry.counts,
+    basicLefts: masonry.basicLefts.length,
+    basicHeight: masonry.basicHeight,
+    responsiveLefts: masonry.responsiveLefts.length,
+    dynamicStatus: masonry.dynamicStatus,
+    styleRoots: masonry.styleRoots,
+  }))
+  if (masonry.demos !== 7) throw new Error(`expected 7 masonry demos, got ${masonry.demos}`)
+  if (masonry.styles !== 0) throw new Error(`masonry demos use host styles: ${masonry.styles}`)
+  if (JSON.stringify(masonry.counts) !== JSON.stringify([15, 15, 16, 12, 8, 15, 7])) {
+    throw new Error(`unexpected masonry counts: ${JSON.stringify(masonry.counts)}`)
+  }
+  if (masonry.texts[4] !== "I'm Special\nLet's have a meal") throw new Error(`masonry item children are wrong: ${JSON.stringify(masonry.texts)}`)
+  if (masonry.basicLefts.length !== 4 || masonry.responsiveLefts.length !== 4) {
+    throw new Error(`masonry did not lay out four columns: ${JSON.stringify({basic: masonry.basicLefts, responsive: masonry.responsiveLefts})}`)
+  }
+  if (parseFloat(masonry.basicHeight) < 400) throw new Error(`masonry root height is wrong: ${masonry.basicHeight}`)
+  if (masonry.imageBackgrounds.some(value => !value.includes('data:image/svg+xml'))) {
+    throw new Error(`masonry image backgrounds are wrong: ${JSON.stringify(masonry.imageBackgrounds)}`)
+  }
+  if (!masonry.dynamicStatus?.startsWith('layoutChange: 0, 1, 2, 3')) {
+    throw new Error(`masonry layoutChange is wrong: ${masonry.dynamicStatus}`)
+  }
+  if (JSON.stringify(masonry.styleRoots.map(item => [item.height, item.padding, item.items])) !== JSON.stringify([['260px', '20px', 8], ['280px', '20px', 6]])) {
+    throw new Error(`masonry root styles are wrong: ${JSON.stringify(masonry.styleRoots)}`)
+  }
+  if (!masonry.styleRoots[1].border.startsWith('2px')) throw new Error(`masonry function styles are wrong: ${JSON.stringify(masonry.styleRoots[1])}`)
+  if (!masonry.semanticClasses.includes('demo-masonry-root')) {
+    throw new Error(`masonry semantic classes are wrong: ${masonry.semanticClasses}`)
+  }
+
+  const dynamicPanel = page.locator('antdwc-card.demo-panel').nth(3)
+  await dynamicPanel.locator('antdwc-button').first().click()
+  await page.waitForTimeout(300)
+  const expanded = await dynamicPanel.locator('antdwc-masonry').evaluate(host => ({
+    items: host.items.length,
+    nodes: host.shadowRoot.querySelectorAll('.ant-masonry-item').length,
+  }))
+  await dynamicPanel.locator('antdwc-button').nth(1).click()
+  await page.waitForTimeout(300)
+  const shrunk = await dynamicPanel.locator('antdwc-masonry').evaluate(host => ({
+    items: host.items.length,
+    nodes: host.shadowRoot.querySelectorAll('.ant-masonry-item').length,
+  }))
+  console.log('masonry dynamic', JSON.stringify({expanded, shrunk}))
+  if (expanded.items !== 13 || expanded.nodes !== 13 || shrunk.items !== 12 || shrunk.nodes !== 12) {
+    throw new Error(`masonry add/remove failed: ${JSON.stringify({expanded, shrunk})}`)
+  }
+  await dynamicPanel.screenshot({path: 'docs/build/masonry-dynamic.png'})
+
+  const freshPanel = page.locator('antdwc-card.demo-panel').nth(5)
+  const freshBefore = await freshPanel.evaluate(panel => {
+    const host = panel.querySelector('antdwc-masonry')
+    return {
+      height: getComputedStyle(host.shadowRoot.querySelectorAll('.ant-masonry-item')[0]).height,
+      status: panel.querySelector('.masonry-status').textContent,
+    }
+  })
+  await freshPanel.evaluate(panel => {
+    const host = panel.querySelector('antdwc-masonry')
+    host.shadowRoot.querySelectorAll('.ant-masonry-item')[0]
+      .dispatchEvent(new MouseEvent('click', {bubbles: true, composed: true}))
+  })
+  await page.waitForTimeout(600)
+  const freshAfter = await freshPanel.evaluate(panel => {
+    const host = panel.querySelector('antdwc-masonry')
+    return {
+      height: getComputedStyle(host.shadowRoot.querySelectorAll('.ant-masonry-item')[0]).height,
+      status: panel.querySelector('.masonry-status').textContent,
+      items: host.items.length,
+    }
+  })
+  console.log('masonry fresh', JSON.stringify({before: freshBefore, after: freshAfter}))
+  if (freshAfter.height === freshBefore.height || !freshAfter.status.includes('item 1 height') || freshAfter.items !== 15) {
+    throw new Error(`masonry fresh demo did not resize: ${JSON.stringify({before: freshBefore, after: freshAfter})}`)
+  }
+  await freshPanel.screenshot({path: 'docs/build/masonry-fresh.png'})
+
+  const masonryCodeErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (masonryCodeErrors.length) throw new Error(`masonry demos do not parse:\n${masonryCodeErrors.join('\n')}`)
+  const masonryRunErrors = []
+  for (let index = 0; index < masonry.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) masonryRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('masonry run', JSON.stringify({errors: masonryRunErrors}))
+  if (masonryRunErrors.length) throw new Error(`masonry playground failed:\n${masonryRunErrors.join('\n')}`)
+  await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/masonry-basic.png'})
+  await page.locator('antdwc-card.demo-panel').nth(4).screenshot({path: 'docs/build/masonry-style-class.png'})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

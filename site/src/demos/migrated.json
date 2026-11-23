@@ -316,5 +316,14 @@
     "timer",
     "style-class",
     "_semantic"
+  ],
+  "masonry": [
+    "basic",
+    "responsive",
+    "image",
+    "dynamic",
+    "style-class",
+    "fresh",
+    "_semantic"
   ]
 }

@@ -183,6 +183,12 @@ flowchart LR
    `.ant-statistic-timer`），数值在 `.ant-statistic-content-value`；`type`/`format`/`value` 是
    prop，`title`/`prefix`/`suffix` 仍是 slot。`classes` 落在 shadow 内，prefix 的文字要读
    `shadowRoot.querySelector('slot[name="prefix"]').assignedNodes()`，不能直接读 shadow 文本。
+7.16 **Masonry 的 `itemRender` 是 scoped slot，WC 下不可用；item 内容走 `items` 自带的
+   `children/style`。** `children` 可以是字符串，`style` 是 CSSProperties 对象，落在 shadow 的
+   `.ant-masonry-item` 上，所以 `#root [style]=0` 仍成立。卡片外观用 item `style`，不要传
+   原生 DOM 节点（Vue 会把非 VNode 归一成文本）。`styles.root` 里 `height`/`padding`/`borderRadius`
+   写**带 px 的字符串**，数字实测会被丢掉；`fresh` demo 的点击要用 `event.composedPath()` 找
+   shadow 内的 `.ant-masonry-item`，宿主上的 `event.target` 已经被重定向。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。
