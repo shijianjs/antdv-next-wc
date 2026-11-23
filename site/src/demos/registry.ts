@@ -11,6 +11,7 @@ import { inputDemos } from './input'
 import { popoverDemos } from './popover'
 import { rateDemos } from './rate'
 import { switchDemos } from './switch'
+import { tagDemos } from './tag'
 import { timelineDemos } from './timeline'
 import type { CatalogDemo, CatalogEntry } from '../docs/catalog'
 import type { DemoDefinition } from '../docs/demo/types'
@@ -29,6 +30,7 @@ const demos = [
   ...popoverDemos,
   ...rateDemos,
   ...switchDemos,
+  ...tagDemos,
   ...timelineDemos,
 ]
 

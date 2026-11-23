@@ -66,6 +66,7 @@ export {AntdwcSwitch} from './switch';
 export {AntdwcTable} from './table';
 export {AntdwcTabs} from './tabs';
 export {AntdwcTag} from './tag';
+export {AntdwcCheckableTag, AntdwcCheckableTagGroup} from './checkable-tag';
 export {AntdwcTooltip} from './popup';
 export {AntdwcTour} from './tour';
 export {AntdwcTextarea} from './textarea';
@@ -135,6 +136,7 @@ import {AntdwcSwitch} from './switch';
 import {AntdwcTable} from './table';
 import {AntdwcTabs} from './tabs';
 import {AntdwcTag} from './tag';
+import {AntdwcCheckableTag, AntdwcCheckableTagGroup} from './checkable-tag';
 import {AntdwcTextarea} from './textarea';
 import {AntdwcTimeline} from './timeline';
 import {AntdwcTree, AntdwcTreeSelect} from './tree';
@@ -166,6 +168,8 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-cascader': AntdwcCascader,
   'antdwc-checkbox': AntdwcCheckbox,
   'antdwc-checkbox-group': AntdwcCheckboxGroup,
+  'antdwc-checkable-tag': AntdwcCheckableTag,
+  'antdwc-checkable-tag-group': AntdwcCheckableTagGroup,
   'antdwc-col': AntdwcCol,
   'antdwc-collapse': AntdwcCollapse,
   'antdwc-color-picker': AntdwcColorPicker,
@@ -317,6 +321,8 @@ declare global {
     'antdwc-table': InstanceType<typeof AntdwcTable>;
     'antdwc-tabs': InstanceType<typeof AntdwcTabs>;
     'antdwc-tag': InstanceType<typeof AntdwcTag>;
+    'antdwc-checkable-tag': InstanceType<typeof AntdwcCheckableTag>;
+    'antdwc-checkable-tag-group': InstanceType<typeof AntdwcCheckableTagGroup>;
     'antdwc-textarea': InstanceType<typeof AntdwcTextarea>;
     'antdwc-time-picker': InstanceType<typeof AntdwcTimePicker>;
     'antdwc-time-range-picker': InstanceType<typeof AntdwcTimeRangePicker>;
@@ -406,6 +412,8 @@ declare module 'vue' {
     'antdwc-table': typeof AntdwcTable;
     'antdwc-tabs': typeof AntdwcTabs;
     'antdwc-tag': typeof AntdwcTag;
+    'antdwc-checkable-tag': typeof AntdwcCheckableTag;
+    'antdwc-checkable-tag-group': typeof AntdwcCheckableTagGroup;
     'antdwc-textarea': typeof AntdwcTextarea;
     'antdwc-time-picker': typeof AntdwcTimePicker;
     'antdwc-time-range-picker': typeof AntdwcTimeRangePicker;

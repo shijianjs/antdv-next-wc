@@ -1,0 +1,122 @@
+.tag-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tag-demo-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tag-demo-caption {
+  margin: 12px 0 8px;
+  color: rgb(0 0 0 / 0.65);
+  font-size: 13px;
+}
+
+.tag-demo-caption:first-child {
+  margin-top: 0;
+}
+
+.tag-demo-groups {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.02);
+}
+
+.tag-demo-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.tag-demo-control antdwc-input {
+  width: 120px;
+}
+
+.tag-demo-new-tag {
+  border-style: dashed;
+}
+
+.tag-demo-status {
+  margin-top: 8px;
+  color: rgb(0 0 0 / 0.45);
+  font-size: 12px;
+}
+
+.tag-demo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 520px;
+}
+
+.tag-demo-form-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.tag-demo-form-label {
+  flex: 0 0 88px;
+  padding-top: 3px;
+  color: rgb(0 0 0 / 0.85);
+  font-size: 14px;
+  text-align: right;
+}
+
+.tag-demo-form-control {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tag-demo-value {
+  color: rgb(0 0 0 / 0.45);
+  font-size: 12px;
+}
+
+.tag-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  color: rgb(0 0 0 / 0.65);
+  font-size: 12px;
+  list-style: none;
+}
+
+.tag-demo-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tag-semantic-root,
+.tag-semantic-icon,
+.tag-semantic-content,
+.tag-semantic-close {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgb(0 0 0 / 0.15);
+  border-radius: 2px;
+}
+
+.tag-semantic-root { background: #e6f4ff; }
+.tag-semantic-icon { background: #fff1f0; }
+.tag-semantic-content { background: #f6ffed; }
+.tag-semantic-close { background: #fffbe6; }

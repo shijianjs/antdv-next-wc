@@ -508,6 +508,79 @@ try {
   console.log('descriptions border toggle', JSON.stringify({bordered: borderedOn}))
   if (!borderedOn) throw new Error('semantic descriptions switch did not toggle bordered')
 
+  await page.goto(`${base}#/components/tag`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const tags = await page.evaluate(() => ({
+    demos: document.querySelectorAll('antdwc-card.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('tag', JSON.stringify(tags))
+  await page.screenshot({path: 'docs/build/site-tag.png', fullPage: false})
+  const tagRunErrors = []
+  for (let index = 0; index < tags.demos; index += 1) {
+    const panel = page.locator('antdwc-card.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) tagRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('tag run', JSON.stringify({errors: tagRunErrors}))
+  if (tagRunErrors.length) throw new Error(`tag playground failed:\n${tagRunErrors.join('\n')}`)
+
+  const basicTagPanel = page.locator('antdwc-card.demo-panel', {hasText: '基本'}).first()
+  const tagsBeforeBasic = await basicTagPanel.locator('antdwc-tag').count()
+  await basicTagPanel.locator('antdwc-tag', {hasText: 'Prevent Default'}).locator('.ant-tag-close-icon').click()
+  await page.waitForTimeout(200)
+  const tagsAfterPrevent = await basicTagPanel.locator('antdwc-tag').count()
+  const preventStatus = await basicTagPanel.locator('.tag-demo-status').textContent()
+  await basicTagPanel.locator('antdwc-tag', {hasText: 'Tag 2'}).locator('span[slot="closeIcon"]').click()
+  await page.waitForTimeout(250)
+  const tagsAfterClose = await basicTagPanel.locator('antdwc-tag').count()
+  const closeStatus = await basicTagPanel.locator('.tag-demo-status').textContent()
+  console.log('tag close', JSON.stringify({before: tagsBeforeBasic, prevented: tagsAfterPrevent, closed: tagsAfterClose, closeStatus}))
+  if (tagsBeforeBasic !== 5 || tagsAfterPrevent !== 5 || tagsAfterClose !== 4 || !closeStatus?.includes('Tag 2')) {
+    throw new Error(`tag close events did not behave: ${JSON.stringify({tagsBeforeBasic, tagsAfterPrevent, tagsAfterClose, preventStatus, closeStatus})}`)
+  }
+
+  const checkablePanel = page.locator('antdwc-card.demo-panel', {hasText: '可选择标签'}).first()
+  await checkablePanel.locator('antdwc-checkable-tag').first().click()
+  await page.waitForTimeout(200)
+  const checkableChecked = await checkablePanel.locator('antdwc-checkable-tag').first().evaluate((host) => host.checked)
+  const singleGroup = checkablePanel.locator('antdwc-checkable-tag-group').first()
+  await singleGroup.evaluate((host) => {
+    host.shadowRoot?.querySelectorAll('.ant-tag')[2]?.dispatchEvent(new MouseEvent('click', {bubbles: true}))
+  })
+  await page.waitForTimeout(300)
+  const singleValue = await singleGroup.evaluate((host) => host.value)
+  const singleLabel = await checkablePanel.locator('.tag-demo-value').first().textContent()
+  console.log('tag checkable', JSON.stringify({checked: checkableChecked, singleValue, singleLabel}))
+  if (checkableChecked !== false || singleValue !== 'Music' || !singleLabel?.includes('Music')) {
+    throw new Error(`checkable tag did not toggle: ${JSON.stringify({checkableChecked, singleValue, singleLabel})}`)
+  }
+
+  const controlTagPanel = page.locator('antdwc-card.demo-panel', {hasText: '动态编辑标签'}).first()
+  await controlTagPanel.locator('.tag-demo-new-tag').first().click()
+  await page.waitForTimeout(150)
+  const controlInput = controlTagPanel.locator('antdwc-input input').first()
+  await controlInput.fill('Research')
+  await controlInput.press('Enter')
+  await page.waitForTimeout(300)
+  const controlText = await controlTagPanel.locator('.tag-demo-control').textContent()
+  const controlInputs = await controlTagPanel.locator('antdwc-input').count()
+  console.log('tag control', JSON.stringify({added: controlText?.includes('Research'), inputs: controlInputs}))
+  if (!controlText?.includes('Research') || controlInputs !== 0) {
+    throw new Error(`control tag did not add a new tag: ${controlText}`)
+  }
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
@@ -565,6 +638,9 @@ try {
   if (descriptionSets.demos !== 10) throw new Error(`expected 10 descriptions demos, got ${descriptionSets.demos}`)
   if (descriptionSets.errors.length) throw new Error(`descriptions demos do not parse:\n${descriptionSets.errors.join('\n')}`)
   if (descriptionSets.styles) throw new Error(`descriptions demos leave light-DOM inline styles: ${descriptionSets.styles}`)
+  if (tags.demos !== 10) throw new Error(`expected 10 tag demos, got ${tags.demos}`)
+  if (tags.errors.length) throw new Error(`tag demos do not parse:\n${tags.errors.join('\n')}`)
+  if (tags.styles) throw new Error(`tag demos leave light-DOM inline styles: ${tags.styles}`)
   if (input.errors.length) throw new Error(`input demos do not parse:\n${input.errors.join('\n')}`)
   if (!input.hash.includes('/components/input')) throw new Error(`menu navigation failed: ${input.hash}`)
   if (filtered !== 1) throw new Error(`expected one Table menu item, got ${filtered}`)

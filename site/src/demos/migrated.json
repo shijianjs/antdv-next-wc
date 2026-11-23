@@ -171,5 +171,17 @@
     "style-class",
     "block",
     "_semantic"
+  ],
+  "tag": [
+    "basic",
+    "colorful",
+    "control",
+    "checkable",
+    "icon",
+    "status",
+    "customize",
+    "disabled",
+    "style-class",
+    "_semantic"
   ]
 }
