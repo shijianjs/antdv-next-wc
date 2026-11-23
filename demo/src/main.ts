@@ -1,10 +1,10 @@
 import 'antdv-next/dist/reset.css';
-import {antwcTheme, configureAntwc, registerAntwc} from 'antdv-next-wc';
+import {antdwcMessage, antdwcNotification, antdwcTheme, configureAntdwc, registerAntdwc} from 'antdv-next-wc';
 
 // Element modules register themselves on import, but a production bundle only
 // keeps the exports that are actually referenced; registering explicitly is
 // the documented entry point and survives tree-shaking.
-registerAntwc();
+registerAntdwc();
 
 import './style.css';
 
@@ -61,7 +61,7 @@ function row(...children: Array<Node | string>): HTMLElement {
   return el('div', {class: 'row'}, ...children);
 }
 
-const logBox = el('div', {class: 'log'}, '事件会出现在这里：@antwc-*');
+const logBox = el('div', {class: 'log'}, '事件会出现在这里：@antdwc-*');
 function logEvent(name: string, detail: unknown): void {
   const text = typeof detail === 'string' ? detail : JSON.stringify(detail);
   logBox.textContent = `${new Date().toLocaleTimeString()}  ${name}  ${text}\n${logBox.textContent}`;
@@ -69,12 +69,12 @@ function logEvent(name: string, detail: unknown): void {
 
 // ---------------------------------------------------------------- hero
 const isDark = {value: false};
-const themeButton = el('antwc-button', {type: 'primary'}, '切换暗色主题');
-themeButton.addEventListener('antwc-click', () => {
+const themeButton = el('antdwc-button', {type: 'primary'}, '切换暗色主题');
+themeButton.addEventListener('antdwc-click', () => {
   isDark.value = !isDark.value;
   document.body.style.background = isDark.value ? '#141414' : '#f5f6f8';
   document.body.style.color = isDark.value ? 'rgba(255,255,255,.85)' : 'rgba(0,0,0,.88)';
-  configureAntwc({theme: isDark.value ? {algorithm: antwcTheme.darkAlgorithm} : {}});
+  configureAntdwc({theme: isDark.value ? {algorithm: antdwcTheme.darkAlgorithm} : {}});
   themeButton.textContent = isDark.value ? '切换亮色主题' : '切换暗色主题';
 });
 
@@ -87,9 +87,9 @@ const hero = el(
     {},
     'Ant Design Vue（antdv-next）的组件，以原生 Web Components 使用：不需要 Vue，不需要框架，标签即组件。',
     el('br'),
-    '属性走 attribute，复杂数据走 DOM 字段，插槽走 slot="name"，事件统一 antwc- 前缀。',
+    '属性走 attribute，复杂数据走 DOM 字段，插槽走 slot="name"，事件统一 antdwc- 前缀。',
   ),
-  el('div', {class: 'toolbar'}, themeButton, el('antwc-tag', {color: 'blue'}, 'framework-agnostic'), el('antwc-tag', {color: 'green'}, 'light DOM')),
+  el('div', {class: 'toolbar'}, themeButton, el('antdwc-tag', {color: 'blue'}, 'framework-agnostic'), el('antdwc-tag', {color: 'green'}, 'shadow DOM')),
 );
 
 // ---------------------------------------------------------------- buttons
@@ -97,48 +97,48 @@ const buttons = section(
   '1 · Button / Tag / Badge / Avatar',
   '标量属性可直接写成 attribute（type、size、danger）；图标、加载图标这类插槽用 slot="icon"。',
   row(
-    el('antwc-button', {type: 'primary'}, 'Primary'),
-    el('antwc-button', {}, 'Default'),
-    el('antwc-button', {type: 'dashed'}, 'Dashed'),
-    el('antwc-button', {danger: true}, 'Danger'),
-    el('antwc-button', {type: 'primary', loading: true}, 'Loading'),
-    el('antwc-button', {shape: 'round'}, slot('icon', '★'), 'Round'),
-    el('antwc-button', {disabled: true}, 'Disabled'),
+    el('antdwc-button', {type: 'primary'}, 'Primary'),
+    el('antdwc-button', {}, 'Default'),
+    el('antdwc-button', {type: 'dashed'}, 'Dashed'),
+    el('antdwc-button', {danger: true}, 'Danger'),
+    el('antdwc-button', {type: 'primary', loading: true}, 'Loading'),
+    el('antdwc-button', {shape: 'round'}, slot('icon', '★'), 'Round'),
+    el('antdwc-button', {disabled: true}, 'Disabled'),
   ),
   row(
-    el('antwc-tag', {color: 'magenta'}, 'magenta'),
-    el('antwc-tag', {color: 'volcano', closable: true}, 'closable'),
-    el('antwc-badge', {count: 5}, el('antwc-avatar', {shape: 'square', size: 40}, 'A')),
-    el('antwc-badge', {dot: true}, 'dot'),
-    el('antwc-avatar', {size: 40, style: 'background:#1677ff'}, 'U'),
+    el('antdwc-tag', {color: 'magenta'}, 'magenta'),
+    el('antdwc-tag', {color: 'volcano', closable: true}, 'closable'),
+    el('antdwc-badge', {count: 5}, el('antdwc-avatar', {shape: 'square', size: 40}, 'A')),
+    el('antdwc-badge', {dot: true}, 'dot'),
+    el('antdwc-avatar', {size: 40, style: 'background:#1677ff'}, 'U'),
   ),
 );
 
-for (const button of buttons.querySelectorAll('antwc-button')) {
-  button.addEventListener('antwc-click', (event) => {
+for (const button of buttons.querySelectorAll('antdwc-button')) {
+  button.addEventListener('antdwc-click', (event) => {
     const detail = (event as CustomEvent).detail;
-    logEvent('antwc-click', detail instanceof MouseEvent ? detail.type : detail);
+    logEvent('antdwc-click', detail instanceof MouseEvent ? detail.type : detail);
   });
 }
 
 // ---------------------------------------------------------------- layout
 const flexDemo = section(
   '2 · Flex / Row / Col',
-  'antwc-flex 用 gap 属性和子元素组合；子元素保持原有身份，不会被重新创建。',
+  'antdwc-flex 用 gap 属性和子元素组合；子元素保持原有身份，不会被重新创建。',
   el(
-    'antwc-flex',
+    'antdwc-flex',
     {gap: 12, wrap: true},
-    el('antwc-button', {type: 'primary'}, 'gap=12'),
-    el('antwc-button', {}, 'wrap'),
-    el('antwc-tag', {}, 'third'),
-    el('antwc-avatar', {}, 'X'),
+    el('antdwc-button', {type: 'primary'}, 'gap=12'),
+    el('antdwc-button', {}, 'wrap'),
+    el('antdwc-tag', {}, 'third'),
+    el('antdwc-avatar', {}, 'X'),
   ),
   el(
-    'antwc-row',
+    'antdwc-row',
     {gutter: 12, style: 'margin-top:12px'},
-    el('antwc-col', {span: 8}, el('antwc-card', {}, 'span 8')),
-    el('antwc-col', {span: 8}, el('antwc-card', {}, 'span 8')),
-    el('antwc-col', {span: 8}, el('antwc-card', {}, 'span 8')),
+    el('antdwc-col', {span: 8}, el('antdwc-card', {}, 'span 8')),
+    el('antdwc-col', {span: 8}, el('antdwc-card', {}, 'span 8')),
+    el('antdwc-col', {span: 8}, el('antdwc-card', {}, 'span 8')),
   ),
 );
 
@@ -147,18 +147,18 @@ const alertDemo = section(
   '3 · Alert / Card / Descriptions / Empty / Result',
   'Alert 的 title 是插槽名；Card 的 title/extra/cover 也是具名插槽。',
   el(
-    'antwc-alert',
+    'antdwc-alert',
     {type: 'success', showIcon: true, message: 'Success', description: 'Descriptions 走 items 属性，适合程序化生成。'},
   ),
   el(
-    'antwc-card',
+    'antdwc-card',
     {style: 'margin-top:12px', hoverable: true},
     slot('title', 'Card title'),
-    slot('extra', el('antwc-typography-link', {href: '#data'}, 'more')),
+    slot('extra', el('antdwc-typography-link', {href: '#data'}, 'more')),
     'Card body：默认插槽仍然是 light DOM 内容。',
   ),
   el(
-    'antwc-descriptions',
+    'antdwc-descriptions',
     {
       style: 'margin-top:12px',
       bordered: true,
@@ -171,22 +171,22 @@ const alertDemo = section(
       ],
     },
   ),
-  row(el('antwc-empty', {description: 'Empty 的 description 是插槽'}), el('antwc-spin', {size: 'large'})),
+  row(el('antdwc-empty', {description: 'Empty 的 description 是插槽'}), el('antdwc-spin', {size: 'large'})),
 );
 
 // ---------------------------------------------------------------- inputs
 const inputs = section(
   '4 · 表单控件（属性 + DOM 字段）',
-  'v-model 在 WC 里对应「value 属性 + antwc-update-value 事件」；options/items 这类数组用 DOM 字段赋值。',
+  'v-model 在 WC 里对应「value 属性 + antdwc-update-value 事件」；options/items 这类数组用 DOM 字段赋值。',
   row(
-    el('antwc-input', {placeholder: 'basic input', style: 'width:220px'}),
-    el('antwc-input', {placeholder: 'with prefix', prefix: ''}),
-    el('antwc-input-search', {placeholder: 'search', enterButton: true, style: 'width:240px'}),
-    el('antwc-input-password', {placeholder: 'password'}),
+    el('antdwc-input', {placeholder: 'basic input', style: 'width:220px'}),
+    el('antdwc-input', {placeholder: 'with prefix', prefix: ''}),
+    el('antdwc-input-search', {placeholder: 'search', enterButton: true, style: 'width:240px'}),
+    el('antdwc-input-password', {placeholder: 'password'}),
   ),
   row(
-    el('antwc-input-number', {min: 0, max: 10, value: 3}),
-    el('antwc-select', {
+    el('antdwc-input-number', {min: 0, max: 10, value: 3}),
+    el('antdwc-select', {
       style: 'width:180px',
       value: 'bj',
       options: [
@@ -195,14 +195,14 @@ const inputs = section(
         {value: 'sh', label: 'Shanghai'},
       ],
     }),
-    el('antwc-segmented', {options: ['Daily', 'Weekly', 'Monthly'], value: 'Weekly'}),
-    el('antwc-switch', {checked: true, checkedChildren: 'on', unCheckedChildren: 'off'}),
+    el('antdwc-segmented', {options: ['Daily', 'Weekly', 'Monthly'], value: 'Weekly'}),
+    el('antdwc-switch', {checked: true, checkedChildren: 'on', unCheckedChildren: 'off'}),
   ),
   row(
-    el('antwc-checkbox', {checked: true}, 'Checked'),
-    el('antwc-checkbox', {}, 'Unchecked'),
-    el('antwc-radio', {checked: true}, 'Radio'),
-    el('antwc-radio-group', {
+    el('antdwc-checkbox', {checked: true}, 'Checked'),
+    el('antdwc-checkbox', {}, 'Unchecked'),
+    el('antdwc-radio', {checked: true}, 'Radio'),
+    el('antdwc-radio-group', {
       value: 'b',
       options: [
         {value: 'a', label: 'A'},
@@ -212,18 +212,18 @@ const inputs = section(
     }),
   ),
   row(
-    el('antwc-textarea', {rows: 2, placeholder: 'textarea', style: 'width:360px'}),
+    el('antdwc-textarea', {rows: 2, placeholder: 'textarea', style: 'width:360px'}),
   ),
 );
 
-for (const input of inputs.querySelectorAll('antwc-input, antwc-input-search, antwc-input-number')) {
-  input.addEventListener('antwc-update-value', (event) => logEvent('antwc-update-value', (event as CustomEvent).detail));
+for (const input of inputs.querySelectorAll('antdwc-input, antdwc-input-search, antdwc-input-number')) {
+  input.addEventListener('antdwc-update-value', (event) => logEvent('antdwc-update-value', (event as CustomEvent).detail));
 }
-for (const select of inputs.querySelectorAll('antwc-select')) {
-  select.addEventListener('antwc-update-value', (event) => logEvent('antwc-update-value', (event as CustomEvent).detail));
+for (const select of inputs.querySelectorAll('antdwc-select')) {
+  select.addEventListener('antdwc-update-value', (event) => logEvent('antdwc-update-value', (event as CustomEvent).detail));
 }
-for (const sw of inputs.querySelectorAll('antwc-switch, antwc-checkbox')) {
-  sw.addEventListener('antwc-change', (event) => logEvent('antwc-change', (event as CustomEvent).detail));
+for (const sw of inputs.querySelectorAll('antdwc-switch, antdwc-checkbox')) {
+  sw.addEventListener('antdwc-change', (event) => logEvent('antdwc-change', (event as CustomEvent).detail));
 }
 
 // ---------------------------------------------------------------- navigation
@@ -231,7 +231,7 @@ const navDemo = section(
   '5 · Tabs / Steps / Menu / Collapse / Timeline / Breadcrumb / Pagination',
   '这些组件靠子 vnode 收集内容（原生 slot 无法把 DOM 还原成 vnode），所以统一用 items 字段；按钮会改 items 验证响应性。',
   el(
-    'antwc-tabs',
+    'antdwc-tabs',
     {
       items: [
         {key: 'one', label: 'Tab 1', children: 'Content of tab 1'},
@@ -241,7 +241,7 @@ const navDemo = section(
     },
   ),
   el(
-    'antwc-steps',
+    'antdwc-steps',
     {
       style: 'margin-top:16px',
       current: 1,
@@ -253,7 +253,7 @@ const navDemo = section(
     },
   ),
   el(
-    'antwc-menu',
+    'antdwc-menu',
     {
       style: 'margin-top:16px;max-width:320px',
       mode: 'inline',
@@ -273,7 +273,7 @@ const navDemo = section(
     },
   ),
   el(
-    'antwc-collapse',
+    'antdwc-collapse',
     {
       style: 'margin-top:16px',
       defaultActiveKey: ['1'],
@@ -284,7 +284,7 @@ const navDemo = section(
     },
   ),
   el(
-    'antwc-timeline',
+    'antdwc-timeline',
     {
       style: 'margin-top:16px',
       items: [
@@ -295,27 +295,27 @@ const navDemo = section(
     },
   ),
   el(
-    'antwc-breadcrumb',
+    'antdwc-breadcrumb',
     {
       style: 'margin-top:16px',
       items: [{title: 'Home'}, {title: 'Application'}, {title: 'Detail'}],
     },
   ),
   row(
-    el('antwc-pagination', {total: 100, current: 2, pageSize: 10, showSizeChanger: true}),
+    el('antdwc-pagination', {total: 100, current: 2, pageSize: 10, showSizeChanger: true}),
   ),
 );
 
-for (const nav of navDemo.querySelectorAll('antwc-tabs, antwc-menu, antwc-collapse, antwc-pagination')) {
-  nav.addEventListener('antwc-change', (event) => logEvent('antwc-change', (event as CustomEvent).detail));
+for (const nav of navDemo.querySelectorAll('antdwc-tabs, antdwc-menu, antdwc-collapse, antdwc-pagination')) {
+  nav.addEventListener('antdwc-change', (event) => logEvent('antdwc-change', (event as CustomEvent).detail));
 }
-for (const tabs of navDemo.querySelectorAll('antwc-tabs')) {
-  tabs.addEventListener('antwc-update-active-key', (event) => logEvent('antwc-update-active-key', (event as CustomEvent).detail));
+for (const tabs of navDemo.querySelectorAll('antdwc-tabs')) {
+  tabs.addEventListener('antdwc-update-active-key', (event) => logEvent('antdwc-update-active-key', (event as CustomEvent).detail));
 }
 
-const mutate = el('antwc-button', {type: 'dashed'}, '给 Tabs 追加一项');
-mutate.addEventListener('antwc-click', () => {
-  const tabs = navDemo.querySelector('antwc-tabs') as any;
+const mutate = el('antdwc-button', {type: 'dashed'}, '给 Tabs 追加一项');
+mutate.addEventListener('antdwc-click', () => {
+  const tabs = navDemo.querySelector('antdwc-tabs') as any;
   tabs.items = [...tabs.items, {key: `t${tabs.items.length + 1}`, label: `Tab ${tabs.items.length + 1}`, children: 'added at runtime'}];
 });
 navDemo.append(row(mutate));
@@ -325,47 +325,71 @@ const feedback = section(
   '6 · Progress / Statistic / Rate / Slider / Skeleton / QRCode / Result',
   '反馈类组件大多是纯展示 + 少量事件；QRCode 的 value 是必填属性。',
   el(
-    'antwc-flex',
+    'antdwc-flex',
     {gap: 32, wrap: true},
-    el('antwc-progress', {percent: 68, style: 'width:220px'}),
-    el('antwc-progress', {type: 'circle', percent: 42, size: 120}),
-    el('antwc-statistic', {title: 'Active users', value: 112893, precision: 0}),
-    el('antwc-rate', {value: 3}),
-    el('antwc-slider', {value: 40, style: 'width:200px'}),
-    el('antwc-qrcode', {value: 'https://antdv-next.com', size: 120}),
+    el('antdwc-progress', {percent: 68, style: 'width:220px'}),
+    el('antdwc-progress', {type: 'circle', percent: 42, size: 120}),
+    el('antdwc-statistic', {title: 'Active users', value: 112893, precision: 0}),
+    el('antdwc-rate', {value: 3}),
+    el('antdwc-slider', {value: 40, style: 'width:200px'}),
+    el('antdwc-qrcode', {value: 'https://antdv-next.com', size: 120}),
   ),
   el(
-    'antwc-result',
+    'antdwc-result',
     {status: 'success', style: 'margin-top:16px'},
     slot('title', 'Successfully purchased'),
     slot('subTitle', 'Order: 20261123'),
-    slot('extra', el('antwc-button', {type: 'primary'}, 'Go console')),
+    slot('extra', el('antdwc-button', {type: 'primary'}, 'Go console')),
   ),
-  el('antwc-skeleton', {active: true, style: 'margin-top:16px'}),
+  el('antdwc-skeleton', {active: true, style: 'margin-top:16px'}),
 );
 
 // ---------------------------------------------------------------- typography
 const typography = section(
   '7 · Typography / Layout',
-  'Typography 的 variants 各自一个标签；Layout 家族同样是 elements，children 就是 light DOM 内容。',
-  el('antwc-typography-title', {level: 3}, 'h3. antdv-next-wc'),
-  el('antwc-typography-text', {type: 'secondary'}, 'secondary text'),
-  el('antwc-typography-paragraph', {copyable: true}, 'A paragraph with copyable support.'),
+  'Typography 的 variants 各自一个标签；Layout 家族同样是 elements，children 仍是宿主 light DOM，经 slot 投影进 shadow。',
+  el('antdwc-typography-title', {level: 3}, 'h3. antdv-next-wc'),
+  el('antdwc-typography-text', {type: 'secondary'}, 'secondary text'),
+  el('antdwc-typography-paragraph', {copyable: true}, 'A paragraph with copyable support.'),
   el(
-    'antwc-layout',
+    'antdwc-layout',
     {style: 'margin-top:16px;border-radius:8px;overflow:hidden'},
-    el('antwc-layout-header', {style: 'background:#1677ff;color:#fff'}, 'Header'),
+    el('antdwc-layout-header', {style: 'background:#1677ff;color:#fff'}, 'Header'),
     el(
-      'antwc-layout',
+      'antdwc-layout',
       {},
-      el('antwc-layout-sider', {width: 120, style: 'background:#001529;color:#fff'}, 'Sider'),
-      el('antwc-layout-content', {style: 'background:#fff;min-height:80px'}, 'Content'),
+      el('antdwc-layout-sider', {width: 120, style: 'background:#001529;color:#fff'}, 'Sider'),
+      el('antdwc-layout-content', {style: 'background:#fff;min-height:80px'}, 'Content'),
     ),
-    el('antwc-layout-footer', {style: 'text-align:center'}, 'Footer'),
+    el('antdwc-layout-footer', {style: 'text-align:center'}, 'Footer'),
   ),
 );
 
+// ---------------------------------------------------------------- services
+const messageButton = el('antdwc-button', {type: 'primary'}, 'message.success');
+messageButton.addEventListener('antdwc-click', () => {
+  antdwcMessage.success('来自非 Vue 页面的 message');
+});
+const notificationButton = el('antdwc-button', {}, 'notification.info');
+notificationButton.addEventListener('antdwc-click', () => {
+  antdwcNotification.open({
+    title: 'antdwc-notification',
+    description: '不依赖 Vue 应用，holder 挂到 document.body。',
+    placement: 'topRight',
+  });
+});
+const notifyButton = el('antdwc-button', {danger: true}, 'notification.error');
+notifyButton.addEventListener('antdwc-click', () => {
+  antdwcNotification.error({title: '出错了', description: '服务 API 同样支持 error。'});
+});
+
+const services = section(
+  '8 · Message / Notification（服务 API）',
+  '这两个不是标签，而是全局服务：holder 自动挂到 document.body，任何框架都能直接调用。',
+  row(messageButton, notificationButton, notifyButton),
+);
+
 // ---------------------------------------------------------------- assemble
-const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribut 只用于 string / number / boolean。'));
+const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
 page.append(logBox);
 root.append(page);

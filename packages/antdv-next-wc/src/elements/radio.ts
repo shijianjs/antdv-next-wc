@@ -2,6 +2,6 @@ import Radio, {RadioButton, RadioGroup} from 'antdv-next/dist/radio/index';
 
 import {element} from './_define';
 
-export const AntwcRadio = element('antwc-radio', Radio);
-export const AntwcRadioGroup = element('antwc-radio-group', RadioGroup);
-export const AntwcRadioButton = element('antwc-radio-button', RadioButton);
+export const AntdwcRadio = element('antdwc-radio', Radio);
+export const AntdwcRadioGroup = element('antdwc-radio-group', RadioGroup);
+export const AntdwcRadioButton = element('antdwc-radio-button', RadioButton);

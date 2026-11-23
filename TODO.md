@@ -2,12 +2,12 @@
 
 ## antdv-next → Web Components 包装
 
-把 `antdv-next`（Ant Design Vue）组件包装为框架无关的 `antwc-*` 自定义元素，
+把 `antdv-next`（Ant Design Vue）组件包装为框架无关的 `antdwc-*` 自定义元素，
 pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，暂不 push。
 
 - 总计：70
-- 已完成：35
-- 明确不做：5
+- 已完成：37（35 个标签族 + `message` / `notification` 服务）
+- 明确不做：3（`config-provider` / `app` / `space`）
 - 待完成：30
 
 详细清单与判据：[docs/development/coverage.md](docs/development/coverage.md)
@@ -27,6 +27,7 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 ### 注意事项
 
 - 统计单位是上游**组件目录**；子组件缺口单列，不重复计数。
-- 排除项理由必须具体（`config-provider` / `app` / `message` / `notification` / `space`）。
-- 本地验证优先：`pnpm test` + `pnpm typecheck` + `node scripts/verify-demo.mjs`。
+- `message` / `notification` 已完成，交付形态是 `antdwcMessage` / `antdwcNotification`，不是标签。
+- 排除项理由必须具体（`config-provider` / `app` / `space`）。
+- 本地验证优先：`pnpm test` + `pnpm typecheck` + `node scripts/verify-demo.mjs`；生产再跑 preview。
 - 不 push；提交按项目约定（当前为本地试验阶段）。

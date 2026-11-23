@@ -1,11 +1,11 @@
 # AGENTS.md — antdv-next-wc
 
-维护者向说明：这个仓库怎么组织、改组件时有哪些契约。使用者文档在 `README.md` 与后续的 `docs/`。
+维护者向说明：这个仓库怎么组织、改组件时有哪些契约。使用者文档在 `README.md` 与 `docs/`。
 
 ## 这个项目是什么
 
 把 [`antdv-next`](https://github.com/antdv-next/antdv-next)（Ant Design Vue）包装成一整套
-**框架无关的 Web Components**（`antwc-*`），基于 Vue 官方的
+**框架无关的 Web Components**（`antdwc-*`），基于 Vue 官方的
 [`defineCustomElement`](https://cn.vuejs.org/guide/extras/web-components.html)。
 动机：Vaadin 对 antd 的覆盖度与细节不足；Vue 版官方支持 CE，可以绕开 React 的侵入式编程模型，
 后续再做 Kotlin/JS wrapper。
@@ -33,68 +33,96 @@ pnpm site             # scripts/build-site.mjs：库 → demo
 node scripts/verify-demo.mjs   # Playwright 无头验证 demo（需先起 pnpm demo）
 ```
 
+生产产物验证：
+
+```powershell
+pnpm --filter @antdv-next-wc/demo exec vite preview --base /antdv-next-wc/demo/
+node scripts/verify-demo.mjs http://localhost:4173/antdv-next-wc/demo/
+```
+
 `scripts/verify-demo.mjs` 复用 `%LOCALAPPDATA%\ms-playwright` 里已缓存的 Chromium；版本不匹配时
-不会再下载，优先用缓存。截图写到 `docs/build/demo-verify.png`（已 gitignore）。
+不会再下载，优先用缓存。截图写到 `docs/build/demo-verify.png`（已 gitignore）。检查项包括：
+每个宿主都有 shadow root、shadow 内有内容与样式、Primary 按钮实际着色、message/notification
+服务能弹到 `document.body`。
 
 ## 核心契约（改工厂之前先读）
 
-1. **light DOM，不开 shadow root。** antd 样式注入 `document.head`、弹层 teleport 到 `body`；
-   shadow root 会把两者隔离。`src/core/createElement.ts` 固定 `{shadowRoot: false}`。
-2. **props 表来自上游运行时。** 上游源码只有类型层 props，构建产物才带运行时表；
-   包装层直接读 `component.props`，不手写。新增组件不要复制 props 定义。
-3. **事件统一 `antwc-` 前缀。** emit 名 `:` 归一为 `-`（`update:value` → `antwc-update-value`），
-   `detail` 单参数直接值 / 多参数数组。原生事件继续冒泡，两套并存。
-4. **插槽只提供「有内容」的出口。** antd 普遍用 `slots.default?.()` 判断 slot 是否存在；
-   工厂只在 light DOM 有对应内容时生成 `<slot>`。不要无条件塞空 slot。
-5. **复合组件用 DOM 字段，不跟 slot 死磕。** Tabs / Steps / Menu / Collapse / Descriptions /
+1. **每个元素自带 shadow root。** `defineCustomElement(Wrapper, {shadowRoot: true})`。外面只要有一层
+   shadow DOM，基于 light DOM 的查询/样式/事件假设就全废，所以不能依赖宿主页面是 light DOM。
+2. **组件样式走 zeroRuntime 静态表，token 走共享表。** `antdv-next/dist/antd.css` 编成一张
+   `CSSStyleSheet`，所有 shadow root 共享 adopt；`reset.css` 同理。设计 token 仍由
+   `StyleProvider container=shadowRoot` 生成，但 antd 只注入「第一处容器」，所以工厂用
+   `watchShadowRoot()` 把 `style[data-token-hash]` 收集成共享表再 adopt 到全部 root。
+   **不要退回每 root 自行注入组件样式**：cssinjs 的 cache 会把同组件样式只注册一次，后挂载 /
+   嵌套的 CE 会没样式。
+3. **props 表来自上游运行时。** 上游源码只有类型层 props，构建产物才带运行时表；
+   包装层直接读 `component.props`。新增组件不要复制 props 定义。
+4. **事件统一 `antdwc-` 前缀。** emit 名 `:` 归一为 `-`（`update:value` → `antdwc-update-value`），
+   `detail` 单参数直接值 / 多参数数组，`bubbles` + `composed` 穿出 shadow。原生事件继续冒泡，两套并存。
+5. **插槽只提供「有内容」的出口。** antd 普遍用 `slots.default?.()` 判断 slot 是否存在；
+   工厂扫描宿主 light DOM 的 childNodes，只在有对应内容时生成 `<slot>`。不要无条件塞空 slot。
+6. **复合组件用 DOM 字段，不跟 slot 死磕。** Tabs / Steps / Menu / Collapse / Descriptions /
    Timeline / Breadcrumb 走 `items`，Select 走 `options`；属性传数组不现实，用 property。
-6. **结构型组件注意宿主盒。** `antwc-col`、`antwc-layout-*` 在 `src/antwc.css` 里是
-   `display: contents`；`Layout` 通过 `deriveProps(host, slots)` 读直接子节点决定 `hasSider`。
-   新组件如果依赖「内部根是父容器直接 flex child」，先考虑同样处理。
-7. **原生属性冲突。** 有 setter 的原生名（`id` / `title` / `tabIndex`）从 props 表剔除；
+7. **结构型组件注意宿主盒。** `antdwc-col`、`antdwc-layout-*` 在 `src/antdwc.css` 里是
+   `display: contents`；`Layout` 通过 `deriveProps(host)` 读宿主直接子节点决定 `hasSider`。
+8. **弹层默认留在 shadow。** 对声明了 `getPopupContainer` 的组件，工厂注入 shadow 内
+   `div[data-antdwc-popup]`，否则弹层到 `body` 后没有 shadow 样式。
+9. **原生属性冲突。** 有 setter 的原生名（`id` / `title` / `tabIndex`）从 props 表剔除；
    只读的 `prefix` 保留声明（Input/Select/Statistic 需要它），dev 下有一条已知 conflict 警告，别去掉。
-8. **数字属性要自己转。** 属性永远是字符串，Vue 只对 `type: Number` 精确匹配做转换；
-   `gutter` / `column` / slider `value` 通过 `coerceNumbers` 在 setup 转。
-9. **不新增全局状态。** 配置统一走 `configureAntwc()`（转调 `ConfigProvider.config()`）。
-10. **不扩展任务范围。** 组件纳入/排除以 `docs/development/coverage.md` 为准，变更要先改文档。
+10. **数字属性要自己转。** 属性永远是字符串，Vue 只对 `type: Number` 精确匹配做转换；
+    `gutter` / `column` / slider `value` 通过 `coerceNumbers` 在 setup 转。
+11. **全局配置不新增状态。** `configureAntdwc()` 记录配置，并在每个 shadow 内用 `ConfigProvider`
+    应用（`theme.zeroRuntime` 强制 true）；命令式服务直接导出 `antdwcMessage` / `antdwcNotification`。
+12. **不扩展任务范围。** 组件纳入/排除以 `docs/development/coverage.md` 为准，变更要先改文档。
 
 ## 目录
 
 ```text
 packages/antdv-next-wc/src/
-├── core/createElement.ts   # 工厂：props 复用、slot 出口、事件、deriveProps、数字转换
-├── core/config.ts          # configureAntwc / antwcTheme
+├── core/createElement.ts   # 工厂：shadow、静态样式、token 管理器、props、slot、事件、popup
+├── core/config.ts          # AntdwcGlobalConfig / configureAntdwc / antdwcTheme
 ├── elements/_define.ts     # element(tag, comp, options) 自动注册
 ├── elements/*.ts           # 每个组件家庭一个文件，一个文件可出多个标签
-├── elements/index.ts       # 全量导出 + antwcElements + registerAntwc()
-├── antwc.css               # 宿主 display 默认值，不含组件样式
+├── elements/index.ts       # 全量导出 + antdwcElements + registerAntdwc()
+├── services/message.ts     # antdwcMessage（非 Vue 可用）
+├── services/notification.ts# antdwcNotification
+├── antdwc.css              # 宿主 display 默认值，不含组件样式
+├── env.d.ts                # `?raw` 模块声明
 └── index.ts
 ```
 
 ## 加一个组件
 
-1. 在 `src/elements/` 新建或复用文件，`element('antwc-xxx', Component, options)`。
+1. 在 `src/elements/` 新建或复用文件，`element('antdwc-xxx', Component, options)`。
 2. 导入上游统一用 **`antdv-next/dist/<目录>/index`**；`antdv-next/dist/<目录>` 在 Node/Vite 下会解析失败
    （exports 只取首个候选）。
 3. 明确 slot 列表（`slots`）、要暴露的方法（`expose`）、需要剔除的事件（`excludeEvents`）。
-4. 在 `src/elements/index.ts` 导出 + 加进 `antwcElements`；需要的话补
+4. 在 `src/elements/index.ts` 导出 + 加进 `antdwcElements`；需要的话补
    `declare module 'vue' GlobalComponents`。
-5. `test/elements.test.ts` 的冒烟表会自动覆盖新标签；结构型组件补 `test/composition.test.ts`。
+5. `test/elements.test.ts` 的冒烟表会自动覆盖新标签；结构型组件补 `test/composition.test.ts`，
+   断言查 `shadowOf(host)`，不要对宿主 `querySelector`。
 6. 更新 `docs/development/coverage.md` 与 `TODO.md` 统计（三状态：Done / Pending / Excluded）。
-7. 跑 `pnpm test` + `pnpm typecheck` + `pnpm build`；demo 改动跑 `node scripts/verify-demo.mjs`。
+7. 跑 `pnpm test` + `pnpm typecheck` + `pnpm build`；demo 改动跑 `node scripts/verify-demo.mjs`，
+   生产再跑一次 preview 验证。
 
 ## 已知的坑
 
 - **pnpm 12 在本机建符号链接会报 `os error 2`**（链接实际可建，pnpm 判失败）。仓库 pin
-   `pnpm@11.5.0`；不要随手升级。`pnpm install` 失败时先看版本。
+  `pnpm@11.5.0`；不要随手升级。
 - **`antdv-next` 的 `dist/<组件>` 子路径不可直接 import**，一律 `dist/<组件>/index`。
+- **cssinjs 的样式注册是全局的。** 即使每个元素 `createCache()`，组件样式和 token 样式都只落到
+  第一处容器；必须用共享 `CSSStyleSheet`（见契约 2），不要只把 `StyleProvider` 塞进 shadow 就收工。
+- **`antd.css` 约 964KB，会内联进库产物。** 这是 zeroRuntime 的代价；它只解析一次，
+  所有 shadow root 共享同一张 sheet，不按元素复制。
+- **zeroRuntime 的静态 CSS 只认默认 `ant` 前缀。** 自定义 `prefixCls` 与纯运行时组件结构样式变更
+  不适用；能动态变化的是 CSS 变量 token。
 - **Vue dev 警告**：`prefix` conflict、InputNumber 卸载钩子的 jsdom 警告，都不是阻塞问题。
-- **jsdom 缺 `matchMedia` / `ResizeObserver`**：`test/setup.ts` 已补，新增测试不要删。
-- **`Space` 不可包装**：间距依赖逐 child 包装 item，light DOM 只有一个 slot child；用 `antwc-flex` 代替。
-  理由已写进 coverage 的排除表。
+- **jsdom 缺 `matchMedia` / `ResizeObserver` / Constructable Stylesheet**：`test/setup.ts` 已补前两者；
+  样式 sheet 在 jsdom 下静默跳过，测试只断言 shadow 内的 class/DOM，不依赖实际样式。
+- **`Space` 不可包装**：间距依赖逐 child 包装 item，slot 投影无法还原；用 `antdwc-flex` 代替。
 - **demo 的 `el()` 用属性传 primitive**：连接前给元素赋 property 会撞上原生只读属性（`prefix`）；
   primitive 走 `setAttribute`（camelCase → kebab-case），对象/数组才用 property。
-- **`.antd-meta.json`** 是 `scripts/inspect-antd.mjs` 的临时 dump（180KB），已 gitignore；
+- **`.antd-meta.json`** 是 `scripts/inspect-antd.mjs` 的临时 dump，已 gitignore；
   需要组件 props/emits 明细时重跑脚本，不要入库。
 
 ## 进度管理

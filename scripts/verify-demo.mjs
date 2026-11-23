@@ -43,8 +43,9 @@ await page.waitForTimeout(1000)
 const report = await page.evaluate(() => {
   const tags = Array.from(document.querySelectorAll('*'))
     .map((el) => el.tagName.toLowerCase())
-    .filter((t) => t.startsWith('antwc-'))
+    .filter((t) => t.startsWith('antdwc-'))
   const hosts = [...new Set(tags)]
+  const hostEls = hosts.map((tag) => document.querySelector(tag))
   return {
     title: document.title,
     hostCount: tags.length,
@@ -53,14 +54,64 @@ const report = await page.evaluate(() => {
       (t) => !customElements.get(t) || !(customElements.get(t) instanceof Function),
     ),
     firstTag: hosts[0],
-    firstHtmlLength: hosts[0] ? document.querySelector(hosts[0]).innerHTML.length : 0,
+    shadowHosts: hostEls.filter((el) => el?.shadowRoot).length,
+    shadowHtmlLength: hostEls.reduce((sum, el) => sum + (el?.shadowRoot?.innerHTML.length ?? 0), 0),
+    shadowStyleTags: hostEls.reduce(
+      (sum, el) => sum + (el?.shadowRoot?.querySelectorAll('style').length ?? 0),
+      0,
+    ),
+    primaryButtonBackground: (() => {
+      const host = document.querySelector('antdwc-button[type="primary"]')
+      const button = host?.shadowRoot?.querySelector('button')
+      return button ? getComputedStyle(button).backgroundColor : ''
+    })(),
     bodyTextLength: document.body.innerText.trim().length,
     demoRootChildren: document.querySelector('#root')?.children.length ?? -1,
   }
 })
 
 await page.screenshot({ path: shot, fullPage: true })
-console.log(JSON.stringify(report, null, 2))
+
+// Services are plain globals, not tags: click the demo buttons through their
+// shadow roots and make sure the holders land on document.body.
+const services = await page.evaluate(async () => {
+  const clickByText = (text) => {
+    const host = [...document.querySelectorAll('antdwc-button')].find(
+      (el) => el.textContent?.trim() === text,
+    )
+    host?.shadowRoot?.querySelector('button')?.click()
+    return Boolean(host?.shadowRoot)
+  }
+  clickByText('message.success')
+  clickByText('notification.info')
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  return {
+    messageNotices: document.querySelectorAll('.ant-message-notice').length,
+    notifications: document.querySelectorAll('.ant-notification-notice').length,
+  }
+})
+
+// The reason this library exists in shadow form: an *outer* shadow root used to
+// kill every light-DOM-based interaction. Create the element inside one.
+const outerShadow = await page.evaluate(async () => {
+  const host = document.createElement('div')
+  const root = host.attachShadow({ mode: 'open' })
+  document.body.append(host)
+  const button = document.createElement('antdwc-button')
+  button.setAttribute('type', 'primary')
+  button.textContent = 'inside outer shadow'
+  root.append(button)
+  await new Promise((resolve) => setTimeout(resolve, 800))
+  const inner = button.shadowRoot
+  const node = inner?.querySelector('button')
+  return {
+    upgraded: Boolean(inner),
+    htmlLength: inner?.innerHTML.length ?? 0,
+    adoptedSheets: inner?.adoptedStyleSheets.length ?? 0,
+    background: node ? getComputedStyle(node).backgroundColor : '',
+  }
+})
+console.log(JSON.stringify({ ...report, services, outerShadow }, null, 2))
 if (problems.length) {
   console.log('--- console problems ---')
   console.log([...new Set(problems)].slice(0, 30).join('\n'))
@@ -68,6 +119,22 @@ if (problems.length) {
   console.log('no console errors/warnings')
 }
 await browser.close()
-if (report.bodyTextLength === 0 || report.missingDefinition.length > 0 || report.hostTags < 40) {
+if (
+  report.bodyTextLength === 0 ||
+  report.missingDefinition.length > 0 ||
+  report.hostTags < 40 ||
+  report.shadowHosts !== report.hostTags ||
+  report.shadowHtmlLength === 0 ||
+  report.shadowStyleTags === 0 ||
+  report.primaryButtonBackground === '' ||
+  report.primaryButtonBackground === 'rgba(0, 0, 0, 0)' ||
+  services.messageNotices === 0 ||
+  services.notifications === 0 ||
+  outerShadow.upgraded !== true ||
+  outerShadow.htmlLength === 0 ||
+  outerShadow.adoptedSheets === 0 ||
+  outerShadow.background === '' ||
+  outerShadow.background === 'rgba(0, 0, 0, 0)'
+) {
   process.exitCode = 1
 }

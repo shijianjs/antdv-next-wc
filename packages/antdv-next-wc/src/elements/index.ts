@@ -1,223 +1,223 @@
 import type {VueElementConstructor} from 'vue';
 
-export {AntwcAlert} from './alert';
-export {AntwcAvatar} from './avatar';
-export {AntwcBadge} from './badge';
-export {AntwcBreadcrumb} from './breadcrumb';
-export {AntwcButton} from './button';
-export {AntwcCard} from './card';
-export {AntwcCheckbox, AntwcCheckboxGroup} from './checkbox';
-export {AntwcCollapse} from './collapse';
-export {AntwcDescriptions} from './descriptions';
-export {AntwcDivider} from './divider';
-export {AntwcEmpty} from './empty';
-export {AntwcFlex} from './flex';
+export {AntdwcAlert} from './alert';
+export {AntdwcAvatar} from './avatar';
+export {AntdwcBadge} from './badge';
+export {AntdwcBreadcrumb} from './breadcrumb';
+export {AntdwcButton} from './button';
+export {AntdwcCard} from './card';
+export {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
+export {AntdwcCollapse} from './collapse';
+export {AntdwcDescriptions} from './descriptions';
+export {AntdwcDivider} from './divider';
+export {AntdwcEmpty} from './empty';
+export {AntdwcFlex} from './flex';
 export {
-  AntwcCol,
-  AntwcRow,
+  AntdwcCol,
+  AntdwcRow,
 } from './grid';
-export {AntwcInput} from './input';
-export {AntwcInputNumber} from './input-number';
-export {AntwcInputPassword} from './input-password';
-export {AntwcInputSearch} from './input-search';
+export {AntdwcInput} from './input';
+export {AntdwcInputNumber} from './input-number';
+export {AntdwcInputPassword} from './input-password';
+export {AntdwcInputSearch} from './input-search';
 export {
-  AntwcLayout,
-  AntwcLayoutContent,
-  AntwcLayoutFooter,
-  AntwcLayoutHeader,
-  AntwcLayoutSider,
+  AntdwcLayout,
+  AntdwcLayoutContent,
+  AntdwcLayoutFooter,
+  AntdwcLayoutHeader,
+  AntdwcLayoutSider,
 } from './layout';
-export {AntwcMenu} from './menu';
-export {AntwcPagination} from './pagination';
-export {AntwcProgress} from './progress';
-export {AntwcQrcode} from './qrcode';
-export {AntwcRadio, AntwcRadioButton, AntwcRadioGroup} from './radio';
-export {AntwcRate} from './rate';
-export {AntwcResult} from './result';
-export {AntwcSegmented} from './segmented';
-export {AntwcSelect} from './select';
-export {AntwcSkeleton} from './skeleton';
-export {AntwcSlider} from './slider';
-export {AntwcSpin} from './spin';
-export {AntwcStatistic} from './statistic';
-export {AntwcSteps} from './steps';
-export {AntwcSwitch} from './switch';
-export {AntwcTabs} from './tabs';
-export {AntwcTag} from './tag';
-export {AntwcTextarea} from './textarea';
-export {AntwcTimeline} from './timeline';
+export {AntdwcMenu} from './menu';
+export {AntdwcPagination} from './pagination';
+export {AntdwcProgress} from './progress';
+export {AntdwcQrcode} from './qrcode';
+export {AntdwcRadio, AntdwcRadioButton, AntdwcRadioGroup} from './radio';
+export {AntdwcRate} from './rate';
+export {AntdwcResult} from './result';
+export {AntdwcSegmented} from './segmented';
+export {AntdwcSelect} from './select';
+export {AntdwcSkeleton} from './skeleton';
+export {AntdwcSlider} from './slider';
+export {AntdwcSpin} from './spin';
+export {AntdwcStatistic} from './statistic';
+export {AntdwcSteps} from './steps';
+export {AntdwcSwitch} from './switch';
+export {AntdwcTabs} from './tabs';
+export {AntdwcTag} from './tag';
+export {AntdwcTextarea} from './textarea';
+export {AntdwcTimeline} from './timeline';
 export {
-  AntwcTypographyLink,
-  AntwcTypographyParagraph,
-  AntwcTypographyText,
-  AntwcTypographyTitle,
+  AntdwcTypographyLink,
+  AntdwcTypographyParagraph,
+  AntdwcTypographyText,
+  AntdwcTypographyTitle,
 } from './typography';
 
-import {AntwcAlert} from './alert';
-import {AntwcAvatar} from './avatar';
-import {AntwcBadge} from './badge';
-import {AntwcBreadcrumb} from './breadcrumb';
-import {AntwcButton} from './button';
-import {AntwcCard} from './card';
-import {AntwcCheckbox, AntwcCheckboxGroup} from './checkbox';
-import {AntwcCollapse} from './collapse';
-import {AntwcDescriptions} from './descriptions';
-import {AntwcDivider} from './divider';
-import {AntwcEmpty} from './empty';
-import {AntwcFlex} from './flex';
-import {AntwcCol, AntwcRow} from './grid';
-import {AntwcInput} from './input';
-import {AntwcInputNumber} from './input-number';
-import {AntwcInputPassword} from './input-password';
-import {AntwcInputSearch} from './input-search';
+import {AntdwcAlert} from './alert';
+import {AntdwcAvatar} from './avatar';
+import {AntdwcBadge} from './badge';
+import {AntdwcBreadcrumb} from './breadcrumb';
+import {AntdwcButton} from './button';
+import {AntdwcCard} from './card';
+import {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
+import {AntdwcCollapse} from './collapse';
+import {AntdwcDescriptions} from './descriptions';
+import {AntdwcDivider} from './divider';
+import {AntdwcEmpty} from './empty';
+import {AntdwcFlex} from './flex';
+import {AntdwcCol, AntdwcRow} from './grid';
+import {AntdwcInput} from './input';
+import {AntdwcInputNumber} from './input-number';
+import {AntdwcInputPassword} from './input-password';
+import {AntdwcInputSearch} from './input-search';
 import {
-  AntwcLayout,
-  AntwcLayoutContent,
-  AntwcLayoutFooter,
-  AntwcLayoutHeader,
-  AntwcLayoutSider,
+  AntdwcLayout,
+  AntdwcLayoutContent,
+  AntdwcLayoutFooter,
+  AntdwcLayoutHeader,
+  AntdwcLayoutSider,
 } from './layout';
-import {AntwcMenu} from './menu';
-import {AntwcPagination} from './pagination';
-import {AntwcProgress} from './progress';
-import {AntwcQrcode} from './qrcode';
-import {AntwcRadio, AntwcRadioButton, AntwcRadioGroup} from './radio';
-import {AntwcRate} from './rate';
-import {AntwcResult} from './result';
-import {AntwcSegmented} from './segmented';
-import {AntwcSelect} from './select';
-import {AntwcSkeleton} from './skeleton';
-import {AntwcSlider} from './slider';
-import {AntwcSpin} from './spin';
-import {AntwcStatistic} from './statistic';
-import {AntwcSteps} from './steps';
-import {AntwcSwitch} from './switch';
-import {AntwcTabs} from './tabs';
-import {AntwcTag} from './tag';
-import {AntwcTextarea} from './textarea';
-import {AntwcTimeline} from './timeline';
+import {AntdwcMenu} from './menu';
+import {AntdwcPagination} from './pagination';
+import {AntdwcProgress} from './progress';
+import {AntdwcQrcode} from './qrcode';
+import {AntdwcRadio, AntdwcRadioButton, AntdwcRadioGroup} from './radio';
+import {AntdwcRate} from './rate';
+import {AntdwcResult} from './result';
+import {AntdwcSegmented} from './segmented';
+import {AntdwcSelect} from './select';
+import {AntdwcSkeleton} from './skeleton';
+import {AntdwcSlider} from './slider';
+import {AntdwcSpin} from './spin';
+import {AntdwcStatistic} from './statistic';
+import {AntdwcSteps} from './steps';
+import {AntdwcSwitch} from './switch';
+import {AntdwcTabs} from './tabs';
+import {AntdwcTag} from './tag';
+import {AntdwcTextarea} from './textarea';
+import {AntdwcTimeline} from './timeline';
 import {
-  AntwcTypographyLink,
-  AntwcTypographyParagraph,
-  AntwcTypographyText,
-  AntwcTypographyTitle,
+  AntdwcTypographyLink,
+  AntdwcTypographyParagraph,
+  AntdwcTypographyText,
+  AntdwcTypographyTitle,
 } from './typography';
 
 /**
  * Every element this package ships, keyed by tag. Each module registers itself
  * on import; this map is for "define all" convenience and for lookups.
  */
-export const antwcElements: Record<string, VueElementConstructor> = {
-  'antwc-alert': AntwcAlert,
-  'antwc-avatar': AntwcAvatar,
-  'antwc-badge': AntwcBadge,
-  'antwc-breadcrumb': AntwcBreadcrumb,
-  'antwc-button': AntwcButton,
-  'antwc-card': AntwcCard,
-  'antwc-checkbox': AntwcCheckbox,
-  'antwc-checkbox-group': AntwcCheckboxGroup,
-  'antwc-col': AntwcCol,
-  'antwc-collapse': AntwcCollapse,
-  'antwc-descriptions': AntwcDescriptions,
-  'antwc-divider': AntwcDivider,
-  'antwc-empty': AntwcEmpty,
-  'antwc-flex': AntwcFlex,
-  'antwc-input': AntwcInput,
-  'antwc-input-number': AntwcInputNumber,
-  'antwc-input-password': AntwcInputPassword,
-  'antwc-input-search': AntwcInputSearch,
-  'antwc-layout': AntwcLayout,
-  'antwc-layout-content': AntwcLayoutContent,
-  'antwc-layout-footer': AntwcLayoutFooter,
-  'antwc-layout-header': AntwcLayoutHeader,
-  'antwc-layout-sider': AntwcLayoutSider,
-  'antwc-menu': AntwcMenu,
-  'antwc-pagination': AntwcPagination,
-  'antwc-progress': AntwcProgress,
-  'antwc-qrcode': AntwcQrcode,
-  'antwc-radio': AntwcRadio,
-  'antwc-radio-button': AntwcRadioButton,
-  'antwc-radio-group': AntwcRadioGroup,
-  'antwc-rate': AntwcRate,
-  'antwc-result': AntwcResult,
-  'antwc-row': AntwcRow,
-  'antwc-segmented': AntwcSegmented,
-  'antwc-select': AntwcSelect,
-  'antwc-skeleton': AntwcSkeleton,
-  'antwc-slider': AntwcSlider,
-  'antwc-spin': AntwcSpin,
-  'antwc-statistic': AntwcStatistic,
-  'antwc-steps': AntwcSteps,
-  'antwc-switch': AntwcSwitch,
-  'antwc-tabs': AntwcTabs,
-  'antwc-tag': AntwcTag,
-  'antwc-textarea': AntwcTextarea,
-  'antwc-timeline': AntwcTimeline,
-  'antwc-typography-link': AntwcTypographyLink,
-  'antwc-typography-paragraph': AntwcTypographyParagraph,
-  'antwc-typography-text': AntwcTypographyText,
-  'antwc-typography-title': AntwcTypographyTitle,
+export const antdwcElements: Record<string, VueElementConstructor> = {
+  'antdwc-alert': AntdwcAlert,
+  'antdwc-avatar': AntdwcAvatar,
+  'antdwc-badge': AntdwcBadge,
+  'antdwc-breadcrumb': AntdwcBreadcrumb,
+  'antdwc-button': AntdwcButton,
+  'antdwc-card': AntdwcCard,
+  'antdwc-checkbox': AntdwcCheckbox,
+  'antdwc-checkbox-group': AntdwcCheckboxGroup,
+  'antdwc-col': AntdwcCol,
+  'antdwc-collapse': AntdwcCollapse,
+  'antdwc-descriptions': AntdwcDescriptions,
+  'antdwc-divider': AntdwcDivider,
+  'antdwc-empty': AntdwcEmpty,
+  'antdwc-flex': AntdwcFlex,
+  'antdwc-input': AntdwcInput,
+  'antdwc-input-number': AntdwcInputNumber,
+  'antdwc-input-password': AntdwcInputPassword,
+  'antdwc-input-search': AntdwcInputSearch,
+  'antdwc-layout': AntdwcLayout,
+  'antdwc-layout-content': AntdwcLayoutContent,
+  'antdwc-layout-footer': AntdwcLayoutFooter,
+  'antdwc-layout-header': AntdwcLayoutHeader,
+  'antdwc-layout-sider': AntdwcLayoutSider,
+  'antdwc-menu': AntdwcMenu,
+  'antdwc-pagination': AntdwcPagination,
+  'antdwc-progress': AntdwcProgress,
+  'antdwc-qrcode': AntdwcQrcode,
+  'antdwc-radio': AntdwcRadio,
+  'antdwc-radio-button': AntdwcRadioButton,
+  'antdwc-radio-group': AntdwcRadioGroup,
+  'antdwc-rate': AntdwcRate,
+  'antdwc-result': AntdwcResult,
+  'antdwc-row': AntdwcRow,
+  'antdwc-segmented': AntdwcSegmented,
+  'antdwc-select': AntdwcSelect,
+  'antdwc-skeleton': AntdwcSkeleton,
+  'antdwc-slider': AntdwcSlider,
+  'antdwc-spin': AntdwcSpin,
+  'antdwc-statistic': AntdwcStatistic,
+  'antdwc-steps': AntdwcSteps,
+  'antdwc-switch': AntdwcSwitch,
+  'antdwc-tabs': AntdwcTabs,
+  'antdwc-tag': AntdwcTag,
+  'antdwc-textarea': AntdwcTextarea,
+  'antdwc-timeline': AntdwcTimeline,
+  'antdwc-typography-link': AntdwcTypographyLink,
+  'antdwc-typography-paragraph': AntdwcTypographyParagraph,
+  'antdwc-typography-text': AntdwcTypographyText,
+  'antdwc-typography-title': AntdwcTypographyTitle,
 };
 
 /** Defines every element (idempotent). Optional `tags` narrows the set. */
-export function registerAntwc(tags?: string[]): void {
-  const selected = tags?.length ? tags : Object.keys(antwcElements);
+export function registerAntdwc(tags?: string[]): void {
+  const selected = tags?.length ? tags : Object.keys(antdwcElements);
   for (const tag of selected) {
-    const ctor = antwcElements[tag];
+    const ctor = antdwcElements[tag];
     if (ctor && !customElements.get(tag)) customElements.define(tag, ctor);
   }
 }
 
 declare module 'vue' {
   interface GlobalComponents {
-    'antwc-alert': typeof AntwcAlert;
-    'antwc-avatar': typeof AntwcAvatar;
-    'antwc-badge': typeof AntwcBadge;
-    'antwc-breadcrumb': typeof AntwcBreadcrumb;
-    'antwc-button': typeof AntwcButton;
-    'antwc-card': typeof AntwcCard;
-    'antwc-checkbox': typeof AntwcCheckbox;
-    'antwc-checkbox-group': typeof AntwcCheckboxGroup;
-    'antwc-col': typeof AntwcCol;
-    'antwc-collapse': typeof AntwcCollapse;
-    'antwc-descriptions': typeof AntwcDescriptions;
-    'antwc-divider': typeof AntwcDivider;
-    'antwc-empty': typeof AntwcEmpty;
-    'antwc-flex': typeof AntwcFlex;
-    'antwc-input': typeof AntwcInput;
-    'antwc-input-number': typeof AntwcInputNumber;
-    'antwc-input-password': typeof AntwcInputPassword;
-    'antwc-input-search': typeof AntwcInputSearch;
-    'antwc-layout': typeof AntwcLayout;
-    'antwc-layout-content': typeof AntwcLayoutContent;
-    'antwc-layout-footer': typeof AntwcLayoutFooter;
-    'antwc-layout-header': typeof AntwcLayoutHeader;
-    'antwc-layout-sider': typeof AntwcLayoutSider;
-    'antwc-menu': typeof AntwcMenu;
-    'antwc-pagination': typeof AntwcPagination;
-    'antwc-progress': typeof AntwcProgress;
-    'antwc-qrcode': typeof AntwcQrcode;
-    'antwc-radio': typeof AntwcRadio;
-    'antwc-radio-button': typeof AntwcRadioButton;
-    'antwc-radio-group': typeof AntwcRadioGroup;
-    'antwc-rate': typeof AntwcRate;
-    'antwc-result': typeof AntwcResult;
-    'antwc-row': typeof AntwcRow;
-    'antwc-segmented': typeof AntwcSegmented;
-    'antwc-select': typeof AntwcSelect;
-    'antwc-skeleton': typeof AntwcSkeleton;
-    'antwc-slider': typeof AntwcSlider;
-    'antwc-spin': typeof AntwcSpin;
-    'antwc-statistic': typeof AntwcStatistic;
-    'antwc-steps': typeof AntwcSteps;
-    'antwc-switch': typeof AntwcSwitch;
-    'antwc-tabs': typeof AntwcTabs;
-    'antwc-tag': typeof AntwcTag;
-    'antwc-textarea': typeof AntwcTextarea;
-    'antwc-timeline': typeof AntwcTimeline;
-    'antwc-typography-link': typeof AntwcTypographyLink;
-    'antwc-typography-paragraph': typeof AntwcTypographyParagraph;
-    'antwc-typography-text': typeof AntwcTypographyText;
-    'antwc-typography-title': typeof AntwcTypographyTitle;
+    'antdwc-alert': typeof AntdwcAlert;
+    'antdwc-avatar': typeof AntdwcAvatar;
+    'antdwc-badge': typeof AntdwcBadge;
+    'antdwc-breadcrumb': typeof AntdwcBreadcrumb;
+    'antdwc-button': typeof AntdwcButton;
+    'antdwc-card': typeof AntdwcCard;
+    'antdwc-checkbox': typeof AntdwcCheckbox;
+    'antdwc-checkbox-group': typeof AntdwcCheckboxGroup;
+    'antdwc-col': typeof AntdwcCol;
+    'antdwc-collapse': typeof AntdwcCollapse;
+    'antdwc-descriptions': typeof AntdwcDescriptions;
+    'antdwc-divider': typeof AntdwcDivider;
+    'antdwc-empty': typeof AntdwcEmpty;
+    'antdwc-flex': typeof AntdwcFlex;
+    'antdwc-input': typeof AntdwcInput;
+    'antdwc-input-number': typeof AntdwcInputNumber;
+    'antdwc-input-password': typeof AntdwcInputPassword;
+    'antdwc-input-search': typeof AntdwcInputSearch;
+    'antdwc-layout': typeof AntdwcLayout;
+    'antdwc-layout-content': typeof AntdwcLayoutContent;
+    'antdwc-layout-footer': typeof AntdwcLayoutFooter;
+    'antdwc-layout-header': typeof AntdwcLayoutHeader;
+    'antdwc-layout-sider': typeof AntdwcLayoutSider;
+    'antdwc-menu': typeof AntdwcMenu;
+    'antdwc-pagination': typeof AntdwcPagination;
+    'antdwc-progress': typeof AntdwcProgress;
+    'antdwc-qrcode': typeof AntdwcQrcode;
+    'antdwc-radio': typeof AntdwcRadio;
+    'antdwc-radio-button': typeof AntdwcRadioButton;
+    'antdwc-radio-group': typeof AntdwcRadioGroup;
+    'antdwc-rate': typeof AntdwcRate;
+    'antdwc-result': typeof AntdwcResult;
+    'antdwc-row': typeof AntdwcRow;
+    'antdwc-segmented': typeof AntdwcSegmented;
+    'antdwc-select': typeof AntdwcSelect;
+    'antdwc-skeleton': typeof AntdwcSkeleton;
+    'antdwc-slider': typeof AntdwcSlider;
+    'antdwc-spin': typeof AntdwcSpin;
+    'antdwc-statistic': typeof AntdwcStatistic;
+    'antdwc-steps': typeof AntdwcSteps;
+    'antdwc-switch': typeof AntdwcSwitch;
+    'antdwc-tabs': typeof AntdwcTabs;
+    'antdwc-tag': typeof AntdwcTag;
+    'antdwc-textarea': typeof AntdwcTextarea;
+    'antdwc-timeline': typeof AntdwcTimeline;
+    'antdwc-typography-link': typeof AntdwcTypographyLink;
+    'antdwc-typography-paragraph': typeof AntdwcTypographyParagraph;
+    'antdwc-typography-text': typeof AntdwcTypographyText;
+    'antdwc-typography-title': typeof AntdwcTypographyTitle;
   }
 }

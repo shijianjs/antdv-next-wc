@@ -4,9 +4,10 @@
 
 Framework-agnostic **Web Components** built from
 [antdv-next](https://github.com/antdv-next/antdv-next) (Ant Design Vue). No Vue, no framework —
-`<antwc-button>`, `<antwc-select>` and friends work in plain DOM, React, Svelte, Kotlin/JS alike.
+`<antdwc-button>`, `<antdwc-select>` and friends work in plain DOM, React, Svelte, Kotlin/JS alike.
 
-> Local experiment: 35 of the 70 upstream component directories are wrapped; not published to npm yet.
+> Local experiment: 37 of the 70 upstream component directories are covered (35 tag families plus the
+> message / notification services); not published to npm yet.
 
 ## Why
 
@@ -19,23 +20,24 @@ React's invasive programming model.
 
 ```html
 <script type="module">
-  import {registerAntwc, configureAntwc, antwcTheme} from 'antdv-next-wc'
+  import {registerAntdwc, configureAntdwc, antdwcTheme} from 'antdv-next-wc'
 
-  registerAntwc() // register every antwc-* tag
-  configureAntwc({theme: antwcTheme.defaultAlgorithm})
+  registerAntdwc() // register every antdwc-* tag
+  configureAntdwc({theme: antdwcTheme.defaultAlgorithm})
 </script>
 
-<antwc-button type="primary">Primary</antwc-button>
-<antwc-tag color="processing">tag</antwc-tag>
+<antdwc-button type="primary">Primary</antdwc-button>
+<antdwc-tag color="processing">tag</antdwc-tag>
 ```
 
-Props are HTML attributes; antd emits arrive with an `antwc-` prefix:
+Every element owns an open shadow root. Props are HTML attributes; antd emits arrive with an
+`antdwc-` prefix:
 
 ```html
-<antwc-input placeholder="name" prefix="@"></antwc-input>
+<antdwc-input placeholder="name" prefix="@"></antdwc-input>
 
 <script>
-  document.querySelector('antwc-input').addEventListener('antwc-update-value', (event) => {
+  document.querySelector('antdwc-input').addEventListener('antdwc-update-value', (event) => {
     console.log(event.detail) // the value
   })
 </script>
@@ -44,32 +46,59 @@ Props are HTML attributes; antd emits arrive with an `antwc-` prefix:
 Objects and arrays travel as properties (attributes are strings only):
 
 ```js
-const tabs = document.querySelector('antwc-tabs')
+const tabs = document.querySelector('antdwc-tabs')
 tabs.items = [
   {key: '1', label: 'Tab 1', children: 'content 1'},
   {key: '2', label: 'Tab 2', children: 'content 2'},
 ]
 ```
 
-Named slots are light-DOM children with a `slot` attribute:
+Named slots stay in the host light DOM with a `slot` attribute and are projected into the shadow:
 
 ```html
-<antwc-input>
+<antdwc-input>
   <span slot="prefix">@</span>
   <span slot="suffix">.com</span>
-</antwc-input>
+</antdwc-input>
+```
+
+## Imperative services (no Vue required)
+
+`message` / `notification` are global services rather than tags; the holder mounts on `document.body`:
+
+```js
+import {antdwcMessage, antdwcNotification} from 'antdv-next-wc'
+
+antdwcMessage.success('Saved')
+antdwcNotification.open({
+  title: 'Sync finished',
+  description: '3 files updated',
+  placement: 'topRight',
+})
 ```
 
 ## Design notes
 
-- **Light DOM**: antd injects styles into `document.head` and teleports overlays to `body`; a shadow root
-  would isolate both.
+```mermaid
+flowchart LR
+  A["antdv-next Vue components"] --> B["defineCustomElement<br/>shadowRoot: true"]
+  B --> C["antdwc-* elements"]
+  C --> D["adoptedStyleSheets<br/>reset + antd.css"]
+  C --> E["StyleProvider<br/>token CSS variables"]
+```
+
+- **Shadow root per element**: an outer shadow tree can no longer invalidate the library's DOM/style
+  assumptions.
+- **Official Shadow DOM / zeroRuntime styling**: `StyleProvider container=shadowRoot` generates tokens;
+  component CSS comes from the static `antdv-next/dist/antd.css`, shared by every root as one
+  `CSSStyleSheet`.
 - **Upstream runtime props**: the wrapper reuses the props table emitted by antdv-next's build, so Vue's
   attribute parsing and boolean/number coercion keep working.
-- **`antwc-*` events**: `update:value` becomes `antwc-update-value`; native DOM events still bubble.
+- **`antdwc-*` events**: `update:value` becomes `antdwc-update-value`; events are `composed` and cross the
+  shadow boundary.
 - **`items` / `options` for composites**: Tabs / Steps / Menu / Collapse / Descriptions / Timeline /
   Breadcrumb / Select take data as fields instead of child vnodes.
-- **`display: contents` hosts**: `antwc-col` and `antwc-layout-*` let the inner `.ant-col` /
+- **`display: contents` hosts**: `antdwc-col` and `antdwc-layout-*` let the inner `.ant-col` /
   `.ant-layout-*` participate in the parent flex layout.
 
 The full component list, exclusions and limitations live in

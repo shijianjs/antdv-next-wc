@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.idea/
 docs/build/
 *.log
 .dev.log

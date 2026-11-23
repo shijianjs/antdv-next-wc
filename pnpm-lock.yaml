@@ -197,6 +197,9 @@ importers:
 
   packages/antdv-next-wc:
     devDependencies:
+      '@antdv-next/cssinjs':
+        specifier: ^1.2.0
+        version: 1.2.0(vue@3.5.46(typescript@5.9.3))
       antdv-next:
         specifier: ^1.8.2
         version: 1.8.2(vue@3.5.46(typescript@5.9.3))

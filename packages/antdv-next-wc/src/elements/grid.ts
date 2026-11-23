@@ -2,5 +2,5 @@ import {Col, Row} from 'antdv-next/dist/grid/index';
 
 import {element} from './_define';
 
-export const AntwcRow = element('antwc-row', Row);
-export const AntwcCol = element('antwc-col', Col);
+export const AntdwcRow = element('antdwc-row', Row);
+export const AntdwcCol = element('antdwc-col', Col);

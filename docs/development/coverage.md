@@ -9,42 +9,42 @@
 | 源码提交 | `8a1f7f718fb5f1ffde56e8218565e1e6aad381a1`（2026-11-23） |
 | 核对日期 | 2026-11-23 |
 | 统计单位 | 上游 `packages/antdv-next/src/` 下的**组件目录**（70 个）。`_util`、`locale`、`style`、`theme`、`version`、`tests` 是基础设施而非组件，不纳入统计 |
-| 完成判据 | 该目录的主组件已注册为 `antwc-*` 自定义元素；冒烟测试通过（`test/elements.test.ts`），demo 可在真实浏览器渲染 |
-
-子组件（`AvatarGroup`、`CardMeta`、`SkeletonAvatar`、`InputOTP`、`StatisticTimer` 等）不单独计数，
-缺口集中列在「已知的子组件缺口」，避免用主组件 Done 掩盖它们。
+| 完成判据 | 该目录的组件能力已交付：主组件注册为 `antdwc-*` 自定义元素，或（命令式组件）以命名导出提供服务；冒烟测试通过，demo 在真实浏览器渲染 |
 
 ## 统计
 
 | 状态 | 数量 |
 |---|---:|
 | 总计 | 70 |
-| 已完成 | 35 |
-| 明确不做 | 5 |
+| 已完成 | 37 |
+| 明确不做 | 3 |
 | 待完成 | 30 |
 
-`35 + 5 + 30 = 70`。
+`37 + 3 + 30 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
+`antdwcMessage` / `antdwcNotification`。
 
-## 已完成（35）
+## 已完成（37）
+
+标签形态（35 个目录 / 50 个标签）：
 
 `alert` `avatar` `badge` `breadcrumb` `button` `card` `checkbox` `collapse` `descriptions` `divider`
 `empty` `flex` `grid` `input` `input-number` `layout` `menu` `pagination` `progress` `qrcode`
 `radio` `rate` `result` `segmented` `select` `skeleton` `slider` `spin` `statistic` `steps`
 `switch` `tabs` `tag` `timeline` `typography`
 
-对应 50 个注册标签（一个目录可能出多个标签，例如 `input` → `antwc-input` / `antwc-textarea` /
-`antwc-input-search` / `antwc-input-password`，`layout` → 5 个，`grid` → `antwc-row` / `antwc-col`）。
-以 `src/elements/index.ts` 的 `antwcElements` 键为准。
+服务形态（2 个目录）：
 
-## 明确不做（5）
+`message` → `antdwcMessage.open/success/info/warning/error/loading/destroy/config`；
+`notification` → `antdwcNotification.open/success/info/warning/error/destroy/config`。
+holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调用。
+
+## 明确不做（3）
 
 | 组件 | 理由 |
 |---|---|
-| `config-provider` | 全局配置入口改由 `configureAntwc()` 调用 `ConfigProvider.config()`（prefixCls / theme / locale / holderRender）。Vue 的 provide/inject 不能跨自定义元素边界，树内 provider 元素无法可靠作用于内部组件 |
-| `app` | `App` 的价值在 `useApp()` 提供的 message/notification/modal 上下文，跨 CE 边界取不到；服务 API 统一走宿主侧方案（见下两项） |
-| `message` | 命令式服务，没有可挂载的宿主组件；WC 侧需要独立设计（如由宿主应用调用 `antdv-next` 的服务 API），不属于「组件包装」 |
-| `notification` | 同上 |
-| `space` | 间距实现是「把每个 child 包进 `.ant-space-item`」。light DOM 下所有子节点只能是 `<slot>` 的**一个** child，间距语义无法还原；等价能力由 `antwc-flex`（`gap` 原生生效）承担 |
+| `config-provider` | 全局配置入口改由 `configureAntdwc()` 记录并在每个 shadow 内用 `ConfigProvider` 应用。Vue 的 provide/inject 不能跨自定义元素边界，树内 provider 元素无法可靠作用于内部组件 |
+| `app` | `App` 的价值在 `useApp()` 提供的 message/notification/modal 上下文，跨 CE 边界取不到；服务 API 直接走 `antdwcMessage` / `antdwcNotification` |
+| `space` | 间距实现是「把每个 child 包进 `.ant-space-item`」。每个元素只有一个经 slot 投影的 child，间距语义无法还原；等价能力由 `antdwc-flex`（`gap` 生效）承担 |
 
 ## 待完成（30）
 
@@ -104,84 +104,108 @@
 - `statistic`: `StatisticTimer`
 - `input`: `InputGroup` / `InputOTP`
 - `steps` / `tabs` / `timeline` / `collapse` / `menu` / `breadcrumb` / `descriptions` / `select` 的子项
-  已通过 `items` / `options` 字段覆盖（见下「复合组件的组织方式」），不再单独出标签。
+  已通过 `items` / `options` 字段覆盖，不再单独出标签。
 
 ## 架构与技术决策
 
 ```mermaid
 flowchart LR
-  A["antdv-next 1.8.2<br/>Vue 3 组件"] --> B["defineAntwcElement()<br/>defineCustomElement(shadowRoot:false)"]
-  B --> C["antwc-* 自定义元素<br/>light DOM"]
-  C --> D["宿主页面<br/>原生 DOM / 任意框架"]
-  C -->|"属性 / DOM 字段"| A
+  A["antdv-next 1.8.2<br/>Vue 3 组件"] --> B["defineAntdwcElement()<br/>defineCustomElement(shadowRoot:true)"]
+  B --> C["antdwc-* 元素<br/>每个宿主一个 open shadow root"]
+  C --> D["adoptedStyleSheets<br/>reset.css + antd.css"]
+  C --> E["StyleProvider container=shadowRoot<br/>CSS 变量 token"]
+  C --> F["宿主页面<br/>原生 DOM / 任意框架"]
   A -->|"emit → CustomEvent"| C
 ```
 
-### light DOM，而不是 shadow root
+### 每个元素自带 shadow root
 
-antd 的样式由 `@antdv-cssinjs` 注入 `document.head`，弹层 teleport 到 `body`。shadow root 会把两者都隔离掉，
-所以 `defineCustomElement(..., {shadowRoot: false})`。
+外层只要有一层 shadow DOM，针对 light DOM 的查询、样式与事件假设就全部失效；库不能把这个问题丢给宿主。
+因此每个 `antdwc-*` 在构造时 attach 自己的 open shadow root，组件 DOM 只在 shadow 内。
+
+### 样式：zeroRuntime 静态表 + 共享 token 表
+
+```mermaid
+flowchart TB
+  S1["StyleProvider<br/>container = shadowRoot"] --> T["token 样式<br/>.css-var-root { --ant-* }"]
+  T --> M["token 管理器<br/>收集为共享 CSSStyleSheet"]
+  M -->|adopt| R1[shadow A]
+  M -->|adopt| R2[shadow B]
+  R1 --> A1["antd.css 静态组件样式"]
+  R2 --> A1
+```
+
+- 组件样式用官方 `zeroRuntime`：`antd-next/dist/antd.css` 编成一张 `CSSStyleSheet`，所有 shadow root
+  共享 adopt。这避免 cssinjs 把同一组件的样式只注入「第一个」缓存所在 root，导致后挂载或嵌套的
+  CE（LayoutHeader、Tabs 子项等）有 DOM 没样式。
+- 设计 token 仍是运行时生成，且 antdv-next 只向最先出现的容器注入一份。管理器把各 shadow 内的
+  `style[data-token-hash]` 收集成一张共享表，再 adopt 到所有 shadow root；动态 token 变化通过
+  `MutationObserver` 重算。
+- `reset.css` 同样只解析一次，adopt 到每个 root。
+
+### 弹层留在 shadow 内
+
+对声明了 `getPopupContainer` 的组件，工厂默认注入一个 shadow 内的 `div[data-antdwc-popup]`，
+让 Select 等下拉弹层继续吃到 shadow 样式，而不是 teleport 到 `body`。
 
 ### 复用上游运行时 props 表
 
-上游源码只在类型层写 props，运行时表由 `vite-plugin-tsx-resolve-types` 在构建产物里生成（含 `mergeDefaults`）。
-包装层直接读取 `component.props`，不手写 props。相关处理：
+上游源码只在类型层写 props，运行时表由构建产物生成（含 `mergeDefaults`）。包装层直接读取
+`component.props`，不手写。相关处理：
 
 | 情况 | 处理 |
 |---|---|
-| 属性是字符串，但 antd 只要 Number | `relaxPropTypes` 放宽 wrapper 接受 String；`coerceNumbers` 在 setup 里把纯数字字符串转成 number（`gutter` / `column` / slider `value` 等） |
-| prop 与 HTMLElement 原生属性同名且有 setter（`id` / `title` / `tabIndex`） | 从声明表剔除，避免覆盖宿主原生行为；属性仍进入 `_props` 并透传给 antd |
-| prop 与只读原生属性同名（`Node.prefix`） | 保留声明（Input/Select/Statistic 真的用 `prefix`）。Vue 会在元素上建自有 getter/setter，dev 下有一条 conflict 警告，属已知噪音 |
-| `class` / `style` | 不声明为 prop，交给宿主 DOM / Vue 的 class/style 处理 |
+| 属性是字符串，但 antd 只要 Number | `relaxPropTypes` 放宽 wrapper 接受 String；`coerceNumbers` 在 setup 里把纯数字字符串转成 number |
+| prop 与 HTMLElement 原生属性同名且有 setter（`id` / `title` / `tabIndex`） | 从声明表剔除；属性仍进入 `_props` 并透传给 antd |
+| prop 与只读原生属性同名（`Node.prefix`） | 保留声明。Vue dev 下有一条 conflict 警告，属已知噪音 |
+| `class` / `style` | 不声明为 prop，交给宿主 DOM / Vue 处理 |
 
 ### 事件
 
-所有 antd emit 以 `antwc-<name>` 派发，`:` 归一为 `-`（`update:value` → `antwc-update-value`）。
-`detail` 为单参数直接值、多参数数组；`bubbles: true`。原生 DOM 事件仍从内部节点冒泡到宿主，两套并存。
-`excludeEvents` / `includeEvents` / `eventPrefix: false` 可按元素覆盖。
+所有 antd emit 以 `antdwc-<name>` 派发，`:` 归一为 `-`（`update:value` → `antdwc-update-value`）。
+`detail` 为单参数直接值、多参数数组；`bubbles` 与 `composed` 都为 true，可穿出 shadow 边界。
+原生 DOM 事件仍从内部节点冒泡到宿主，两套并存。
 
 ### 插槽：原生 `<slot>` 出口，但只在有内容时提供
 
-antd 多数组件用 `slots.default?.()` 直接取 vnode，而不是 `renderSlot`。工厂为声明的每个 slot 位置提供
-原生 `<slot>` 出口，并且**只在 light DOM 里确实有该 slot 内容时**才提供，从而保留「slot 存在」的语义
-（如 icon-only 按钮、Input 的 prefix/suffix）。
+工厂扫描宿主 light DOM 的 `childNodes`（文本节点算 default，元素按 `slot` 属性归位），只在确实有内容时
+生成 `<slot>` 出口，保留「slot 存在」的语义（icon-only 按钮、Input 的 prefix/suffix）。内容仍留在宿主
+light DOM，由浏览器投影进 shadow，不做克隆。
 
 ### 复合组件的组织方式
 
 Tabs / Steps / Menu / Collapse / Descriptions / Timeline / Breadcrumb / Select 依赖子 vnode 收集数据，
-light DOM 无法还原 vnode。统一改用 `items` / `options` 等 **DOM 字段**（属性传数组不现实，用 property）。
-这是「不跟 slot 死磕」的落点。
+slot 投影无法还原 vnode。统一改用 `items` / `options` 等 **DOM 字段**（属性传数组不现实，用 property）。
 
 ### 结构型组件的宿主盒
 
-`Row > Col`、`Layout > Sider/Header/Content/Footer` 的布局依赖「内部根节点是父容器的直接 flex child」。宿主盒
-会挡住这层关系，因此这些标签在 `antwc.css` 里设 `display: contents`，把内部 `.ant-col` / `.ant-layout-*`
-提升到父级布局。
-
-`Layout` 还需要知道「有没有 Sider」才能切成 row：antd 从 Sider **vnode** 判断，light DOM 只剩
-`antwc-layout-sider` 节点。工厂为此提供 `deriveProps(host, slots)`，`layout.ts` 检查 light DOM 直接子节点后
-传 `hasSider`。
+`Row > Col`、`Layout > Sider/Header/Content/Footer` 依赖「内部根节点是父容器的直接 flex child」。
+这些标签在 `antdwc.css` 里设 `display: contents`。`Layout` 还需要知道有没有 Sider，antd 从 vnode 判断，
+工厂提供 `deriveProps(host)`，`layout.ts` 检查宿主 light DOM 子节点后传 `hasSider`。
 
 ### 样式与配置
 
-- `src/antwc.css` 只做宿主 display 默认值，不含组件样式；antd 样式仍由库自身注入。
-- `configureAntwc()` 转调 `ConfigProvider.config()`，并重新导出 `antwcTheme`。
+- `src/antdwc.css` 只做宿主 display 默认值。
+- `configureAntdwc()` 记录配置，并在每个 shadow 内用 `ConfigProvider`（`theme.zeroRuntime` 强制为
+  true）应用；`antdwcTheme` 继续导出。
+- 限制：zeroRuntime 的 `antd.css` 使用默认 `ant` 前缀且是静态表，自定义 `prefixCls` 与运行时的
+  组件结构样式变更不适用；能动态变化的是 CSS 变量 token。
 
-## 验证记录（2026-11-23）
+## 验证记录（2026-11-23，shadow 改造后）
 
 | 命令 | 结果 |
 |---|---|
-| `pnpm typecheck` | lib + demo 均通过（`tsc --noEmit`） |
-| `pnpm test` | 4 个测试文件、60 个用例通过（jsdom） |
-| `pnpm build` | Vite lib ESM + `preserveModules`，`dist/antwc.css`，`tsc` 声明齐全 |
+| `pnpm typecheck` | lib + demo 均通过 |
+| `pnpm test` | 4 个测试文件、60 个用例通过（jsdom；断言查 shadow root） |
+| `pnpm build` | Vite lib ESM + `preserveModules`，`dist/antdwc.css`，声明齐全 |
 | `pnpm demo:build` | demo 产物写入 `docs/build/demo` |
-| `node scripts/verify-demo.mjs` | Playwright（本机缓存的 Chromium）加载 demo：46 种宿主标签、1875 字符正文、无缺失定义；控制台仅剩 `prefix` conflict 警告与 favicon 404 |
-| 生产包（`vite preview --base /antdv-next-wc/demo/`） | 同一脚本通过：46 种标签、无缺失定义、无控制台错误/警告；`registerAntwc()` 保证元素在 tree-shaking 后仍注册 |
-| 目视 | 全页截图 `docs/build/demo-verify.png`：按钮/表单/表格类展示、Tabs/Steps/Menu/Collapse、Progress/QRCode/Result、Row/Col 与 Layout（Sider 侧栏）均正常 |
+| `node scripts/verify-demo.mjs`（dev） | 46 种宿主标签、46 个 shadow root、shared style 生效（Primary 按钮 `rgb(22,119,255)`）；message/notification 各 1 条 |
+| `vite preview --base /antdv-next-wc/demo/` + 同一脚本 | 46 种标签、无缺失定义、无控制台错误/警告；服务 API 正常 |
+| 目视 | 全页截图 `docs/build/demo-verify.png`：按钮/表单/Card/Alert/Tabs/Steps/Menu/Collapse/Timeline/Progress/QRCode/Result/Row-Col/Layout（含 64px Header、Sider）均按 antd 样式渲染 |
 
 ## 下一步（按优先级）
 
-1. 弹层三件套 `tooltip` / `popover` / `popconfirm`：验证 light DOM 下 teleport 与 trigger 的宿主事件。
+1. 弹层三件套 `tooltip` / `popover` / `popconfirm`：验证 shadow 内 popup 容器与 trigger 事件。
 2. `modal` / `drawer`：确认遮罩、ESC、关闭事件在宿主上的表现。
 3. `form` / `form-item`：尝试 `provides` 原型链桥接，跑通校验与提交。
 4. `table`：`columns` 用字段传，渲染与分页事件。

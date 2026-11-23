@@ -1,6 +1,6 @@
 import type {Component, VueElementConstructor} from 'vue';
 
-import {defineAntwcElement, type AntwcElementOptions} from '../core/createElement';
+import {defineAntdwcElement, type AntdwcElementOptions} from '../core/createElement';
 
 function pascalCase(tag: string): string {
   return tag
@@ -13,14 +13,14 @@ function pascalCase(tag: string): string {
 /**
  * Declarative helper: builds the custom element, names its class after the
  * tag, and registers it once. Importing an element module is enough to make
- * the tag available; `registerAntwc()` is only a convenience for "all of them".
+ * the tag available; `registerAntdwc()` is only a convenience for "all of them".
  */
 export function element(
   tag: string,
   component: Component,
-  options: Omit<AntwcElementOptions, 'tag' | 'name'> = {},
+  options: Omit<AntdwcElementOptions, 'tag' | 'name'> = {},
 ): VueElementConstructor {
-  const ctor = defineAntwcElement(component, {tag, name: pascalCase(tag), ...options});
+  const ctor = defineAntdwcElement(component, {tag, name: pascalCase(tag), ...options});
   if (!customElements.get(tag)) customElements.define(tag, ctor);
   return ctor;
 }

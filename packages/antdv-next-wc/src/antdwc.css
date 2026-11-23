@@ -1,0 +1,69 @@
+/*
+ * Host defaults. A custom element is `display: inline` by default, which turns
+ * antd's block roots into inline boxes; these rules restore the layout role of
+ * each element. Consumers can override them freely — they are plain element
+ * selectors, not component internals.
+ */
+antdwc-button,
+antdwc-tag,
+antdwc-badge,
+antdwc-avatar,
+antdwc-switch,
+antdwc-checkbox,
+antdwc-radio,
+antdwc-radio-button,
+antdwc-segmented,
+antdwc-rate,
+antdwc-input-search,
+antdwc-pagination {
+  display: inline-block;
+}
+
+antdwc-flex,
+antdwc-row,
+antdwc-card,
+antdwc-alert,
+antdwc-empty,
+antdwc-spin,
+antdwc-result,
+antdwc-statistic,
+antdwc-progress,
+antdwc-skeleton,
+antdwc-slider,
+antdwc-qrcode,
+antdwc-input,
+antdwc-input-number,
+antdwc-textarea,
+antdwc-select,
+antdwc-checkbox-group,
+antdwc-radio-group,
+antdwc-steps,
+antdwc-tabs,
+antdwc-timeline,
+antdwc-descriptions,
+antdwc-breadcrumb,
+antdwc-collapse,
+antdwc-menu,
+antdwc-layout,
+antdwc-typography-text,
+antdwc-typography-title,
+antdwc-typography-paragraph,
+antdwc-typography-link {
+  display: block;
+}
+
+/*
+ * Components whose own class sits *inside* the host and whose layout depends on
+ * being a direct flex child of a sibling antd root (`Row > Col`, `Layout >
+ * Sider/Header/Content/Footer`) need the host box to disappear, otherwise the
+ * flex container only sees the host and the inner `.ant-col` / `.ant-layout-*`
+ * are grandchildren. `display: contents` promotes those inner roots into the
+ * parent's layout without changing the DOM.
+ */
+antdwc-col,
+antdwc-layout-header,
+antdwc-layout-content,
+antdwc-layout-footer,
+antdwc-layout-sider {
+  display: contents;
+}

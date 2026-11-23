@@ -4,9 +4,9 @@
 
 把 [antdv-next](https://github.com/antdv-next/antdv-next)（Ant Design Vue）包装成**框架无关的
 Web Components**：不需要 Vue，也不需要构建框架，在原生 DOM、React、Svelte、Kotlin/JS 里都能直接用
-`<antwc-button>`、`<antwc-select>` 这样的标签。
+`<antdwc-button>`、`<antdwc-select>` 这样的标签。
 
-> 本地试验阶段：覆盖 70 个组件目录中的 35 个，暂未发布 npm。
+> 本地试验阶段：覆盖 70 个组件目录中的 37 个（35 个标签族 + message / notification 服务），暂未发布 npm。
 
 ## 为什么
 
@@ -18,26 +18,26 @@ antd 用起来顺手。Vue 官方支持把组件编译成自定义元素，于�
 
 ```html
 <script type="module">
-  import {registerAntwc, configureAntwc, antwcTheme} from 'antdv-next-wc'
+  import {registerAntdwc, configureAntdwc, antdwcTheme} from 'antdv-next-wc'
 
-  registerAntwc() // 注册全部 antwc-* 标签
-  configureAntwc({theme: antwcTheme.defaultAlgorithm})
+  registerAntdwc() // 注册全部 antdwc-* 标签
+  configureAntdwc({theme: antdwcTheme.defaultAlgorithm})
 </script>
 
-<antwc-button type="primary">Primary</antwc-button>
-<antwc-tag color="processing">tag</antwc-tag>
+<antdwc-button type="primary">Primary</antdwc-button>
+<antdwc-tag color="processing">tag</antdwc-tag>
 ```
 
-属性就是 HTML 属性；事件带 `antwc-` 前缀：
+每个元素自带 open shadow root。属性就是 HTML 属性；事件带 `antdwc-` 前缀：
 
 ```html
-<antwc-input placeholder="name" prefix="@"></antwc-input>
+<antdwc-input placeholder="name" prefix="@"></antdwc-input>
 
 <script>
-  document.querySelector('antwc-input').addEventListener('antwc-update-value', (event) => {
+  document.querySelector('antdwc-input').addEventListener('antdwc-update-value', (event) => {
     console.log(event.detail) // 输入值
   })
-  document.querySelector('antwc-input').addEventListener('antwc-change', (event) => {
+  document.querySelector('antdwc-input').addEventListener('antdwc-change', (event) => {
     console.log(event.detail) // 单个参数直接给值，多个参数给数组
   })
 </script>
@@ -46,36 +46,61 @@ antd 用起来顺手。Vue 官方支持把组件编译成自定义元素，于�
 对象 / 数组类数据用 property（属性只能传字符串）：
 
 ```js
-const tabs = document.querySelector('antwc-tabs')
+const tabs = document.querySelector('antdwc-tabs')
 tabs.items = [
   {key: '1', label: 'Tab 1', children: 'content 1'},
   {key: '2', label: 'Tab 2', children: 'content 2'},
 ]
 ```
 
-具名插槽用 `slot="name"`（light DOM）：
+具名插槽仍是宿主 light DOM 里的 `slot="name"`，由浏览器投影进 shadow：
 
 ```html
-<antwc-input>
+<antdwc-input>
   <span slot="prefix">@</span>
   <span slot="suffix">.com</span>
-</antwc-input>
+</antdwc-input>
 
-<antwc-card>
+<antdwc-card>
   <span slot="title">Card title</span>
-  <span slot="extra"><antwc-button size="small">more</antwc-button></span>
+  <span slot="extra"><antdwc-button size="small">more</antdwc-button></span>
   body
-</antwc-card>
+</antdwc-card>
+```
+
+## 命令式服务（非 Vue 也能用）
+
+`message` / `notification` 不是标签，而是全局服务；holder 自动挂到 `document.body`：
+
+```js
+import {antdwcMessage, antdwcNotification} from 'antdv-next-wc'
+
+antdwcMessage.success('保存成功')
+antdwcNotification.open({
+  title: '同步完成',
+  description: '3 个文件已更新',
+  placement: 'topRight',
+})
 ```
 
 ## 设计要点
 
-- **light DOM**：antd 样式注入 `document.head`、弹层 teleport 到 `body`，shadow root 会隔离它们。
+```mermaid
+flowchart LR
+  A["antdv-next Vue 组件"] --> B["defineCustomElement<br/>shadowRoot: true"]
+  B --> C["antdwc-* 元素"]
+  C --> D["adoptedStyleSheets<br/>reset + antd.css"]
+  C --> E["StyleProvider<br/>token CSS 变量"]
+```
+
+- **每个元素自带 shadow root**：外面再有 shadow DOM 也不会让库的 DOM/样式假设失效。
+- **样式用官方 Shadow DOM / zeroRuntime 方案**：`StyleProvider container=shadowRoot` 生成 token，
+  组件样式用 `antdv-next/dist/antd.css` 静态表，所有 shadow root 共享一张 `CSSStyleSheet`。
 - **复用上游运行时 props**：不手写 props 表，Vue 的 attribute → prop 解析、布尔/数字转换直接沿用。
-- **事件 `antwc-*`**：`update:value` 归一成 `antwc-update-value`；原生 DOM 事件照常冒泡。
+- **事件 `antdwc-*`**：`update:value` 归一成 `antdwc-update-value`；`composed` 穿出 shadow。
 - **复合组件用 `items` / `options`**：Tabs / Steps / Menu / Collapse / Descriptions / Timeline /
-  Breadcrumb / Select 不靠子元素收集数据，和「不跟 slot 死磕」一致。
-- **布局型宿主 `display: contents`**：`antwc-col`、`antwc-layout-*` 让内部 `.ant-col` /
+  Breadcrumb / Select 不靠子元素收集数据。
+- **布局型宿主 `display: contents`**：`antdwc-col`、`antdwc-layout-*` 让内部 `.ant-col` /
   `.ant-layout-*` 参与父级 flex 布局。
 
 完整组件清单、排除项与已知限制见 [docs/development/coverage.md](docs/development/coverage.md)。

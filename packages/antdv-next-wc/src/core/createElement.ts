@@ -1,8 +1,14 @@
 import type {Component, PropType, VNode, VueElementConstructor} from 'vue';
 import {defineComponent, defineCustomElement, h, mergeProps, useHost} from 'vue';
 
+import {StyleProvider, createCache} from '@antdv-next/cssinjs';
+import {ConfigProvider} from 'antdv-next';
+import antdCss from 'antdv-next/dist/antd.css?raw';
+import resetCss from 'antdv-next/dist/reset.css?raw';
+import {getAntdwcConfig} from './config';
+
 /** The prefix every forwarded antd event carries on the DOM. */
-export const EVENT_PREFIX = 'antwc-';
+export const EVENT_PREFIX = 'antdwc-';
 
 /**
  * Props the wrapper never copies onto the inner component's root element.
@@ -13,8 +19,8 @@ export const EVENT_PREFIX = 'antwc-';
 const NON_FORWARDED_ATTRS = new Set(['id', 'slot']);
 const NON_FORWARDED_ATTR_PREFIXES = ['data-v-'];
 
-export interface AntwcElementOptions {
-  /** Registered tag name, e.g. `antwc-button`. */
+export interface AntdwcElementOptions {
+  /** Registered tag name, e.g. `antdwc-button`. */
   tag: string;
   /** Element class name; defaults to PascalCase of the tag. */
   name?: string;
@@ -40,13 +46,13 @@ export interface AntwcElementOptions {
   /** Override the event prefix; `false` keeps the original event names. */
   eventPrefix?: string | false;
   /**
-   * Props computed from the host on every render, after declared props.
-   * Needed when antd reads structural information that light-DOM slots cannot
-   * carry: `Layout` decides its row direction from whether a `Sider` vnode is
-   * present, which a native `<slot>` child is not. `slots` is the parsed
-   * light-DOM content (`host._slots`).
+   * Props computed from the host DOM on every render, after declared props.
+   * Needed when antd reads structural information that slots cannot carry:
+   * `Layout` decides its row direction from whether a `Sider` vnode is
+   * present, while through a custom element it is only an `antdwc-layout-sider`
+   * child in the host's light DOM.
    */
-  deriveProps?: (host: HTMLElement, slots: Record<string, Node[]>) => Record<string, unknown>;
+  deriveProps?: (host: HTMLElement) => Record<string, unknown>;
 }
 
 function pascalCase(tag: string): string {
@@ -160,28 +166,141 @@ function filterAttrs(attrs: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
- * Vue's non-shadow custom elements collect their light-DOM children into
- * `_slots` and re-insert them into any `<slot>` outlet found under the host.
- * That lookup is unscoped: on a re-render it can also see the *unfilled*
- * outlets of nested custom elements and pull a parent's children into a child
- * element. This wrapper scopes outlets to slots that do not live inside another
- * custom element.
+ * Reset styles are shared by every shadow root and installed once with
+ * `adoptedStyleSheets`. The component styles themselves are injected into each
+ * shadow root by `StyleProvider container=shadowRoot` (antd's official Shadow
+ * DOM support); adopting the reset avoids one `<style>` clone per element.
  */
-function scopeSlotOutlets(ctor: CustomElementConstructor): void {
-  const proto = ctor.prototype as any;
-  const original = proto._getSlots;
-  if (typeof original !== 'function') return;
-  proto._getSlots = function _getSlots(this: HTMLElement) {
-    const outlets: Element[] = original.call(this);
-    return outlets.filter((outlet) => {
-      let parent = outlet.parentNode;
-      while (parent && parent !== this) {
-        if ((parent as any)._isVueCE) return false;
-        parent = parent.parentNode;
+let resetSheet: CSSStyleSheet | null | undefined;
+let antdSheet: CSSStyleSheet | null | undefined;
+
+function getResetSheet(): CSSStyleSheet | null {
+  if (resetSheet !== undefined) return resetSheet;
+  resetSheet = null;
+  try {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(resetCss);
+    resetSheet = sheet;
+  } catch {
+    // Constructable stylesheets are unavailable (SSR / very old browsers).
+  }
+  return resetSheet;
+}
+
+/**
+ * `zeroRuntime` compiles every component style into one static sheet, so the
+ * same 900KB+ stylesheet can be adopted by every shadow root instead of letting
+ * cssinjs re-inject component styles per root. This also fixes nested elements:
+ * cssinjs registers a component's styles once per cache, so a child element
+ * living in its own shadow root (LayoutHeader, Tabs item…) would otherwise get
+ * markup but no CSS.
+ */
+function getAntdSheet(): CSSStyleSheet | null {
+  if (antdSheet !== undefined) return antdSheet;
+  antdSheet = null;
+  try {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(antdCss);
+    antdSheet = sheet;
+  } catch {
+    // Constructable stylesheets are unavailable.
+  }
+  return antdSheet;
+}
+
+function adoptSheet(shadow: ShadowRoot, sheet: CSSStyleSheet): void {
+  const current = shadow.adoptedStyleSheets;
+  if (!Array.isArray(current)) return;
+  if (!current.includes(sheet)) {
+    shadow.adoptedStyleSheets = [...current, sheet];
+  }
+}
+
+function adoptReset(shadow: ShadowRoot): void {
+  const sheet = getResetSheet();
+  if (sheet) adoptSheet(shadow, sheet);
+  const staticSheet = getAntdSheet();
+  if (staticSheet) adoptSheet(shadow, staticSheet);
+}
+
+/**
+ * antd registers its design tokens as a single global `<style>` and injects it
+ * into whichever container renders first. With one shadow root per element
+ * that leaves every later root without `--ant-*` variables, so borders,
+ * backgrounds and radii silently disappear. Token styles are therefore lifted
+ * into one shared constructed stylesheet and adopted by every shadow root;
+ * component styles still come from each element's own `StyleProvider`.
+ */
+const tokenStyles = new Map<string, string>();
+let tokenSheet: CSSStyleSheet | null = null;
+const shadowRoots = new Set<ShadowRoot>();
+const shadowObservers = new WeakMap<ShadowRoot, MutationObserver>();
+
+function refreshTokenSheet(): void {
+  if (tokenStyles.size === 0) return;
+  if (typeof CSSStyleSheet === 'undefined') return;
+  try {
+    const css = Array.from(tokenStyles.values()).join('\n');
+    if (!tokenSheet) tokenSheet = new CSSStyleSheet();
+    tokenSheet.replaceSync(css);
+    for (const root of shadowRoots) adoptSheet(root, tokenSheet);
+  } catch {
+    // Constructable stylesheets are unavailable; component styles still inject
+    // per root, only the shared token layer is skipped.
+  }
+}
+
+function collectTokenStyles(root: ShadowRoot): void {
+  let changed = false;
+  for (const style of Array.from(root.querySelectorAll('style[data-token-hash]'))) {
+    const hash = `${style.getAttribute('data-token-hash') ?? ''}:${style.getAttribute('data-css-hash') ?? ''}`;
+    const css = style.textContent ?? '';
+    if (tokenStyles.get(hash) !== css) {
+      tokenStyles.set(hash, css);
+      changed = true;
+    }
+  }
+  if (changed || (tokenSheet && !Array.isArray(root.adoptedStyleSheets))) refreshTokenSheet();
+  if (tokenSheet) adoptSheet(root, tokenSheet);
+}
+
+function watchShadowRoot(root: ShadowRoot): void {
+  if (shadowRoots.has(root)) return;
+  shadowRoots.add(root);
+  collectTokenStyles(root);
+  if (typeof MutationObserver === 'undefined') return;
+  const observer = new MutationObserver(records => {
+    const tokenChanged = records.some(record => {
+      if (record.type === 'characterData') {
+        return (record.target.parentElement as Element | null)?.matches('style[data-token-hash]') ?? false;
       }
-      return true;
+      if (record.target instanceof Element && record.target.matches('style[data-token-hash]')) {
+        return true;
+      }
+      return Array.from(record.addedNodes).some(
+        node =>
+          node.nodeType === Node.ELEMENT_NODE &&
+          ((node as Element).matches('style[data-token-hash]') ||
+            (node as Element).querySelector('style[data-token-hash]') !== null),
+      );
     });
-  };
+    if (tokenChanged) collectTokenStyles(root);
+  });
+  observer.observe(root, {childList: true, subtree: true, characterData: true});
+  shadowObservers.set(root, observer);
+}
+
+function slotContent(host: HTMLElement): Map<string, boolean> {
+  const slots = new Map<string, boolean>();
+  for (const node of Array.from(host.childNodes)) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (node.textContent?.trim()) slots.set('default', true);
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      const name = (node as Element).getAttribute('slot') || 'default';
+      slots.set(name, true);
+    }
+  }
+  return slots;
 }
 
 function dispatch(host: HTMLElement, name: string, args: unknown[]): void {
@@ -190,30 +309,33 @@ function dispatch(host: HTMLElement, name: string, args: unknown[]): void {
 }
 
 /**
- * DOM event names cannot carry `:` cleanly (`@antwc-update:value` collides with
+ * DOM event names cannot carry `:` cleanly (`@antdwc-update:value` collides with
  * Vue's v-on argument syntax), so emit names are normalized: `update:value`
- * becomes `antwc-update-value`.
+ * becomes `antdwc-update-value`.
  */
 function toEventName(prefix: string | false, name: string): string {
   return prefix === false ? name : `${prefix}${name.replaceAll(':', '-')}`;
 }
 
 /**
- * Turn an antdv-next Vue component into a light-DOM custom element.
+ * Turn an antdv-next Vue component into a shadow-DOM custom element.
  *
- * Why light DOM: antd styles are generated by CSS-in-JS into the document
- * head and every popup teleports to `body`; a shadow root would hide both.
- * The trade-off is that slots have to be bridged explicitly: antd components
- * call `slots.default?.()` directly instead of rendering `<slot>`, so the
- * wrapper supplies a native `<slot>` outlet at each declared slot position.
+ * Shadow DOM is mandatory: a single shadow root on the outside would make any
+ * light-DOM-based tooling around the subtree useless, so each element owns its
+ * own root. Component styles are redirected into that root with antd's
+ * official `StyleProvider container=shadowRoot`, the shared reset stylesheet is
+ * adopted with `adoptedStyleSheets`, and popups mount into a container inside
+ * the same shadow root so their styles apply. Slots are native `<slot>` outlets
+ * and only exist when the host really has matching light-DOM content.
  */
-export function defineAntwcElement(
+export function defineAntdwcElement(
   component: Component,
-  options: AntwcElementOptions,
+  options: AntdwcElementOptions,
 ): VueElementConstructor {
   const slotNames = Array.from(new Set(['default', ...(options.slots ?? [])]));
   const declared = declarableProps(component, options.extraProps ?? {});
   const props = relaxPropTypes(declared);
+  const supportsPopupContainer = 'getPopupContainer' in declared;
 
   const excluded = new Set(options.excludeEvents ?? []);
   const events = Array.from(
@@ -222,13 +344,20 @@ export function defineAntwcElement(
 
   const prefix = options.eventPrefix === undefined ? EVENT_PREFIX : options.eventPrefix;
 
-  const Wrapper = defineComponent({
-    name: options.name ?? pascalCase(options.tag),
-    inheritAttrs: false,
-    props: props as any,
-    setup(rawProps, {attrs}) {
+  const setupInner = (rawProps: Record<string, any>, attrs: Record<string, unknown>) => {
       const host = useHost() as any;
       let inner: any = null;
+      let popupHost: HTMLElement | null = null;
+      // cssinjs caches styles per provider. With one shared cache, only the
+      // first shadow root would receive the token `<style>` (later roots reuse
+      // the cached components without a token layer, leaving `var(--ant-*)`
+      // unresolved). A cache per element keeps every root self-contained.
+      const cache = createCache();
+
+      if (host.shadowRoot) {
+        adoptReset(host.shadowRoot);
+        watchShadowRoot(host.shadowRoot);
+      }
 
       if (options.expose?.length) {
         for (const method of options.expose) {
@@ -241,15 +370,25 @@ export function defineAntwcElement(
         }
       }
 
-      return () => {
-        // Children live in `_slots` once the element connected. Only expose
-        // slots that really have light-DOM content.
-        const parsedSlots: Record<string, Node[]> = (host && host._slots) || {};
-        const available = (name: string) => (parsedSlots[name]?.length ?? 0) > 0;
+      const popupContainer = () => {
+        const shadow = host.shadowRoot;
+        if (!shadow) return document.body;
+        if (!popupHost || !popupHost.isConnected) {
+          popupHost = document.createElement('div');
+          popupHost.setAttribute('data-antdwc-popup', '');
+          shadow.append(popupHost);
+        }
+        return popupHost;
+      };
 
+      return () => {
+        // Native slots are assigned from the host's light DOM. Only declare an
+        // outlet for a slot that actually has content, so "slot present" checks
+        // (icon-only buttons, Input prefix/suffix) keep their meaning.
+        const available = slotContent(host);
         const slotArgs: Record<string, () => VNode> = {};
         for (const name of slotNames) {
-          if (!available(name)) continue;
+          if (!available.get(name)) continue;
           slotArgs[name] = () => h('slot', name === 'default' ? null : {name}) as VNode;
         }
 
@@ -261,10 +400,20 @@ export function defineAntwcElement(
 
         const merged = mergeProps(
           coerceNumbers(rawProps as Record<string, unknown>, declared),
-          options.deriveProps?.(host, parsedSlots) ?? {},
+          options.deriveProps?.(host) ?? {},
           filterAttrs(attrs as Record<string, unknown>),
           forwarded,
         );
+
+        // antd's own popup container defaults to `document.body`, outside the
+        // shadow root and therefore outside its styles. Keep popups inside.
+        if (
+          supportsPopupContainer &&
+          (merged as any).getPopupContainer === undefined &&
+          (merged as any).getPopupContainer !== null
+        ) {
+          (merged as any).getPopupContainer = popupContainer;
+        }
 
         if (options.expose?.length) {
           (merged as any).ref = (instance: any) => {
@@ -272,13 +421,32 @@ export function defineAntwcElement(
           };
         }
 
-        return h(component as any, merged, Object.keys(slotArgs).length ? slotArgs : undefined);
+        const tree = h(component as any, merged, Object.keys(slotArgs).length ? slotArgs : undefined);
+        const config = getAntdwcConfig();
+        const themed = h(
+          ConfigProvider as any,
+          {
+            prefixCls: config.prefixCls,
+            iconPrefixCls: config.iconPrefixCls,
+            locale: config.locale,
+            theme: {zeroRuntime: true, ...(config.theme ?? {})},
+          },
+          {default: () => tree},
+        );
+        return h(StyleProvider as any, {container: host.shadowRoot ?? undefined, cache}, {default: () => themed});
       };
+  };
+
+  const Wrapper = defineComponent({
+    name: options.name ?? pascalCase(options.tag),
+    inheritAttrs: false,
+    props: props as any,
+    setup(rawProps, {attrs}) {
+      return setupInner(rawProps, attrs);
     },
   });
 
-  const ctor = defineCustomElement(Wrapper as any, {shadowRoot: false});
-  scopeSlotOutlets(ctor);
+  const ctor = defineCustomElement(Wrapper as any, {shadowRoot: true});
   // Vue infers the element's prop bag from the wrapper's typed options; the
   // table is built at runtime, so the public shape is the generic one.
   return ctor as unknown as VueElementConstructor;
