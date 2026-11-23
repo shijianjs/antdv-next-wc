@@ -208,6 +208,13 @@ flowchart LR
    `antdwc-confirm` / `antdwc-cancel`。异步关闭既要 `open=false`，也要把 `okButtonProps` 换成一个
    新对象（`{loading:true}` → `{loading:false}`），原地改旧对象不触发重渲染。弹层里的插槽文字
    不在 Popconfirm shadow 的 `textContent` 里，验收读宿主 light DOM 或 Playwright 的 visible text。
+7.20 **BorderBeam 必须 `cloneDefaultChildren: true`，否则流光层落在一个 0×0 的宿主上。** 它把
+   `.ant-border-beam` 插进子节点内部，普通插槽留在 light DOM 时插不进去；克隆后子节点才在 shadow
+   里。克隆只复制属性，所以 `cloneProps` 要显式带上子组件用 property 设置的 `title` / `styles` /
+   `variant` / `color` / `type` / `strong`，否则卡片标题、卡片 styles、Tag 颜色都会丢。宿主
+   `antdwc-border-beam` 自身在 `antdwc.css` 里是 `display:block; position:relative`，等于替子容器
+   提供定位上下文；页面 CSS 进不了 shadow，不要再给子容器写 `position:relative` 期望生效。
+   `count` 会生成多条 `.ant-border-beam`，验收时 `.ant-border-beam` 数不等于宿主数。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

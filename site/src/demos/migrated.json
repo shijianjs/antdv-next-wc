@@ -301,6 +301,18 @@
     "_semantic",
     "_semantic_ribbon"
   ],
+  "border-beam": [
+    "basic",
+    "hover",
+    "count",
+    "custom-container",
+    "customized-color",
+    "duration",
+    "size",
+    "line-width",
+    "non-uniform-radius",
+    "component-token"
+  ],
   "typography": [
     "basic",
     "copyable",

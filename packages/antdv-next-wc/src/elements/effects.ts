@@ -11,5 +11,8 @@ export const AntdwcMasonry: AntdwcElement<typeof Masonry> = element('antdwc-maso
   slots: ['itemRender'],
 });
 
-/** BorderBeam decorates its default slot content with an animated border. */
-export const AntdwcBorderBeam: AntdwcElement<typeof BorderBeam> = element('antdwc-border-beam', BorderBeam);
+/** BorderBeam inserts its animated layer inside the child node, so the child must be a vnode in shadow. */
+export const AntdwcBorderBeam: AntdwcElement<typeof BorderBeam> = element('antdwc-border-beam', BorderBeam, {
+  cloneDefaultChildren: true,
+  cloneProps: ['title', 'styles', 'variant', 'color', 'type', 'strong'],
+});

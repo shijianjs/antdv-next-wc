@@ -97,3 +97,13 @@ antdwc-layout {
   flex: 1 1 auto;
   min-width: 0;
 }
+
+/*
+ * BorderBeam appends an absolutely positioned layer next to its child. The
+ * child is cloned into shadow, so page CSS cannot give it `position: relative`;
+ * the host itself becomes the containing block instead.
+ */
+antdwc-border-beam {
+  position: relative;
+  display: block;
+}

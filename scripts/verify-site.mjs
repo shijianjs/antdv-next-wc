@@ -2162,6 +2162,130 @@ try {
   await page.locator('antdwc-card.demo-panel').nth(0).screenshot({path: 'docs/build/popconfirm-basic.png'})
   await page.locator('antdwc-card.demo-panel').nth(8).screenshot({path: 'docs/build/popconfirm-style-class.png'})
 
+  await page.goto(`${base}#/components/border-beam`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(800)
+  const borderBeamPanels = await page.locator('antdwc-card.demo-panel').count()
+  const borderBeamHosts = await page.locator('antdwc-border-beam').count()
+  const borderBeams = await page.locator('.ant-border-beam').count()
+  const beamBasic = await page.locator('antdwc-border-beam').first().evaluate(element => {
+    const beam = element.shadowRoot?.querySelector('.ant-border-beam')
+    const card = element.shadowRoot?.querySelector('antdwc-card')
+    const box = beam?.getBoundingClientRect()
+    return {
+      width: box?.width,
+      height: box?.height,
+      insideCard: beam?.parentElement?.tagName,
+      title: card?.title,
+    }
+  })
+  const beamProps = await page.locator('antdwc-border-beam').evaluateAll(elements => elements.map(element => ({
+    count: element.count,
+    items: element.items?.length,
+    duration: element.duration,
+    size: element.size,
+    lineWidth: element.lineWidth,
+    outset: element.outset,
+    color: Array.isArray(element.color) ? element.color.length : element.color,
+  })))
+  console.log('border-beam', JSON.stringify({panels: borderBeamPanels, hosts: borderBeamHosts, beams: borderBeams, basic: beamBasic}))
+  if (borderBeamPanels !== 10 || borderBeamHosts !== 16 || borderBeams !== 19) {
+    throw new Error(`unexpected border-beam counts: ${borderBeamPanels}/${borderBeamHosts}/${borderBeams}`)
+  }
+  if (!beamBasic.width || !beamBasic.height || beamBasic.insideCard !== 'ANTDWC-CARD' || beamBasic.title !== 'Workspace overview') {
+    throw new Error(`border-beam layer is not inside the cloned card: ${JSON.stringify(beamBasic)}`)
+  }
+  if (beamProps[1].lineWidth !== 0 || beamProps[2].count !== 3 || beamProps[3].items !== 2) {
+    throw new Error(`border-beam count props are wrong: ${JSON.stringify(beamProps.slice(1, 4))}`)
+  }
+  const durations = beamProps.slice(6, 9).map(item => item.duration)
+  const beamSizes = beamProps.slice(9, 12).map(item => item.size)
+  console.log('border-beam props', JSON.stringify({durations, sizes: beamSizes, lineWidth: beamProps[12].lineWidth, outset: beamProps[13].outset, token: beamProps[15].lineWidth}))
+  if (JSON.stringify(durations) !== JSON.stringify([3, 6, 12])) throw new Error(`border-beam durations are wrong: ${JSON.stringify(durations)}`)
+  if (JSON.stringify(beamSizes) !== JSON.stringify([undefined, 56, 160])) throw new Error(`border-beam sizes are wrong: ${JSON.stringify(beamSizes)}`)
+  if (beamProps[12].lineWidth !== 2 || beamProps[13].outset !== 0 || beamProps[15].lineWidth !== 3) {
+    throw new Error('border-beam line width / outset / token props are wrong')
+  }
+
+  const hoverBeam = page.locator('antdwc-border-beam').nth(1)
+  await page.locator('antdwc-card.demo-panel').nth(1).hover()
+  await page.waitForTimeout(250)
+  const hoverVisible = await hoverBeam.evaluate(element => element.lineWidth)
+  await page.mouse.move(0, 0)
+  await page.waitForTimeout(250)
+  const hoverHidden = await hoverBeam.evaluate(element => element.lineWidth)
+  console.log('border-beam hover', JSON.stringify({hoverVisible, hoverHidden}))
+  if (hoverVisible !== 1 || hoverHidden !== 0) throw new Error('border-beam hover reveal failed')
+
+  const customBox = await page.locator('antdwc-border-beam').nth(4).evaluate(element => {
+    const panel = element.shadowRoot?.querySelector('.border-panel')
+    const beam = element.shadowRoot?.querySelector('.ant-border-beam')
+    return {
+      hostPosition: getComputedStyle(element).position,
+      hostWidth: element.getBoundingClientRect().width,
+      width: panel?.getBoundingClientRect().width,
+      beamWidth: beam?.getBoundingClientRect().width,
+    }
+  })
+  console.log('border-beam custom', JSON.stringify(customBox))
+  if (customBox.hostPosition !== 'relative' || !customBox.beamWidth || Math.abs(customBox.beamWidth - customBox.width) > 4) {
+    throw new Error(`border-beam custom container failed: ${JSON.stringify(customBox)}`)
+  }
+
+  const colorPanel = page.locator('antdwc-card.demo-panel').nth(4)
+  const colorBefore = await colorPanel.evaluate(panel => ({
+    title: panel.querySelector('antdwc-card')?.title,
+    value: panel.querySelector('antdwc-segmented')?.value,
+    colors: panel.querySelector('antdwc-border-beam')?.color?.length,
+  }))
+  await colorPanel.locator('antdwc-segmented').getByText('Aurora', {exact: true}).click()
+  await page.waitForTimeout(400)
+  const colorAfter = await colorPanel.evaluate(panel => ({
+    title: panel.querySelector('antdwc-card')?.title,
+    value: panel.querySelector('antdwc-segmented')?.value,
+    colors: panel.querySelector('antdwc-border-beam')?.color?.length,
+    tags: panel.querySelectorAll('antdwc-tag').length,
+  }))
+  console.log('border-beam color', JSON.stringify({before: colorBefore, after: colorAfter}))
+  if (!colorBefore || colorBefore.title !== 'Ocean' || colorAfter.title !== 'Aurora' || colorAfter.value !== 'aurora') {
+    throw new Error(`border-beam color switch failed: ${JSON.stringify({before: colorBefore, after: colorAfter})}`)
+  }
+  if (colorAfter.colors !== 3 || colorAfter.tags !== 4) throw new Error('border-beam color tags did not refresh')
+
+  const radiusCard = await page.locator('antdwc-border-beam').nth(13).evaluate(element => {
+    const card = element.shadowRoot?.querySelector('antdwc-card')
+    const root = card?.shadowRoot?.querySelector('.ant-card')
+    return root?.getAttribute('style')
+  })
+  console.log('border-beam radius', JSON.stringify(radiusCard))
+  if (!radiusCard.includes('20px 20px 0px 0px') || !radiusCard.includes('hidden')) {
+    throw new Error(`border-beam non-uniform radius styles are missing: ${radiusCard}`)
+  }
+
+  const borderBeamCodeErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (borderBeamCodeErrors.length) throw new Error(`border-beam demos do not parse:\n${borderBeamCodeErrors.join('\n')}`)
+  const borderBeamRunErrors = []
+  for (let index = 0; index < borderBeamPanels; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) borderBeamRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('border-beam run', JSON.stringify({errors: borderBeamRunErrors}))
+  if (borderBeamRunErrors.length) throw new Error(`border-beam playground failed:\n${borderBeamRunErrors.join('\n')}`)
+  await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/border-beam-basic.png'})
+  await page.locator('antdwc-card.demo-panel').nth(4).screenshot({path: 'docs/build/border-beam-color.png'})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

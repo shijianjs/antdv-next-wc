@@ -1,0 +1,88 @@
+.border-beam-basic {
+  width: 360px;
+  max-width: 100%;
+}
+
+.border-beam-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.border-beam-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.border-duration-item {
+  width: 220px;
+  max-width: 100%;
+}
+
+.border-size-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 32px;
+  max-width: 960px;
+}
+
+.border-size-wide {
+  grid-column: 1 / -1;
+}
+
+.border-panel {
+  width: 420px;
+  max-width: 100%;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+}
+
+.border-panel-content {
+  min-height: 160px;
+  padding: 24px;
+  color: rgba(0, 0, 0, 0.88);
+  line-height: 1.5715;
+}
+
+.border-custom-color {
+  max-width: 480px;
+}
+
+.border-color-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.border-color-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.border-radius-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.border-token-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.border-token-item {
+  width: 320px;
+  max-width: 100%;
+}
+
+.border-hover-card {
+  width: 360px;
+  max-width: 100%;
+  cursor: pointer;
+}

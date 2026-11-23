@@ -12,7 +12,9 @@ const allowedEmpty = new Set<string>(['antdwc-skeleton']);
 describe('element smoke test', () => {
   it.each(tags)('%s upgrades and renders', async (tag) => {
     const host = document.createElement(tag);
-    host.textContent = tag === 'antdwc-menu' ? '' : 'x';
+    // BorderBeam inserts its layer into a real child element, so a bare text node is invalid.
+    if (tag === 'antdwc-border-beam') host.innerHTML = '<div>x</div>';
+    else host.textContent = tag === 'antdwc-menu' ? '' : 'x';
     document.body.append(host);
     await nextTick();
     await nextTick();
