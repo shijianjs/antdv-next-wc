@@ -1052,6 +1052,97 @@ try {
   await page.locator('antdwc-card.demo-panel').nth(8).screenshot({path: 'docs/build/anchor-style.png'})
   await page.locator('antdwc-card.demo-panel').nth(9).screenshot({path: 'docs/build/anchor-semantic.png'})
 
+  await page.goto(`${base}#/components/progress`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(700)
+  const progresses = await page.evaluate(() => ({
+    demos: document.querySelectorAll('antdwc-card.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: [...document.querySelectorAll('.demo-code-editor')].flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('progress', JSON.stringify(progresses))
+  await page.screenshot({path: 'docs/build/site-progress.png', fullPage: false})
+  if (progresses.demos !== 17) throw new Error(`expected 17 progress demos, got ${progresses.demos}`)
+  if (progresses.styles) throw new Error(`progress demos leave light-DOM inline styles: ${progresses.styles}`)
+  if (progresses.errors.length) throw new Error(`progress demos do not parse:\n${progresses.errors.join('\n')}`)
+
+  const progressRunErrors = []
+  for (let index = 0; index < progresses.demos; index += 1) {
+    const panel = page.locator('antdwc-card.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) progressRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('progress run', JSON.stringify({errors: progressRunErrors}))
+  if (progressRunErrors.length) throw new Error(`progress playground failed:\n${progressRunErrors.join('\n')}`)
+
+  const dynamicProgress = page.locator('antdwc-card.demo-panel').nth(5)
+  const dynamicProgressBars = dynamicProgress.locator('antdwc-progress')
+  const dynamicBefore = await dynamicProgressBars.evaluateAll(nodes => nodes.map(node => node.percent))
+  await dynamicProgress.locator('antdwc-button').nth(1).click({force: true})
+  await page.waitForTimeout(200)
+  const dynamicAfter = await dynamicProgressBars.evaluateAll(nodes => nodes.map(node => node.percent))
+  console.log('progress dynamic', JSON.stringify({before: dynamicBefore, after: dynamicAfter}))
+  if (dynamicBefore.some(value => value !== 0) || dynamicAfter.some(value => value !== 10)) {
+    throw new Error(`progress dynamic did not update both bars: ${JSON.stringify({before: dynamicBefore, after: dynamicAfter})}`)
+  }
+  await dynamicProgress.screenshot({path: 'docs/build/progress-dynamic.png'})
+
+  const dashboardProgress = page.locator('antdwc-card.demo-panel').nth(7)
+  await dashboardProgress.locator('antdwc-segmented').first().getByText('100', {exact: true}).click({force: true})
+  await page.waitForTimeout(200)
+  await dashboardProgress.locator('antdwc-segmented').nth(1).getByText('top', {exact: true}).click({force: true})
+  await page.waitForTimeout(200)
+  const dashboardState = await dashboardProgress.locator('antdwc-progress').evaluate(host => ({
+    degree: host.gapDegree,
+    placement: host.gapPlacement,
+  }))
+  console.log('progress dashboard', JSON.stringify(dashboardState))
+  if (dashboardState.degree !== 100 || dashboardState.placement !== 'top') {
+    throw new Error(`progress dashboard controls did not write back: ${JSON.stringify(dashboardState)}`)
+  }
+  await dashboardProgress.screenshot({path: 'docs/build/progress-dashboard.png'})
+
+  const circleStepsProgress = page.locator('antdwc-card.demo-panel').nth(12)
+  const circleStepsBar = circleStepsProgress.locator('antdwc-progress').last()
+  const circleStepsSliders = circleStepsProgress.locator('antdwc-slider')
+  await circleStepsSliders.nth(0).click({position: {x: 20, y: 16}})
+  await page.keyboard.press('End')
+  await page.waitForTimeout(200)
+  await circleStepsSliders.nth(1).click({position: {x: 20, y: 16}})
+  await page.keyboard.press('End')
+  await page.waitForTimeout(200)
+  const circleStepsState = await circleStepsBar.evaluate(host => host.steps)
+  console.log('progress circle steps', JSON.stringify(circleStepsState))
+  if (circleStepsState?.count !== 10 || circleStepsState?.gap !== 40) {
+    throw new Error(`progress circle steps did not follow sliders: ${JSON.stringify(circleStepsState)}`)
+  }
+  await circleStepsProgress.screenshot({path: 'docs/build/progress-circle-steps.png'})
+
+  const semanticProgress = page.locator('antdwc-card.demo-panel').nth(16)
+  const semanticProgressBar = semanticProgress.locator('antdwc-progress')
+  await semanticProgress.locator('antdwc-switch').click({force: true})
+  await page.waitForTimeout(200)
+  const semanticProgressTrack = await semanticProgressBar.evaluate(host => host.styles?.track)
+  console.log('progress semantic', JSON.stringify(semanticProgressTrack))
+  if (!String(semanticProgressTrack?.backgroundImage ?? '').includes('linear-gradient')) {
+    throw new Error(`progress semantic switch did not apply gradient styles: ${JSON.stringify(semanticProgressTrack)}`)
+  }
+  await semanticProgress.screenshot({path: 'docs/build/progress-semantic.png'})
+  await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/progress-line.png'})
+  await page.locator('antdwc-card.demo-panel').nth(8).screenshot({path: 'docs/build/progress-segment.png'})
+  await page.locator('antdwc-card.demo-panel').nth(10).screenshot({path: 'docs/build/progress-gradient.png'})
+  await page.locator('antdwc-card.demo-panel').nth(13).screenshot({path: 'docs/build/progress-size.png'})
+  await page.locator('antdwc-card.demo-panel').nth(14).screenshot({path: 'docs/build/progress-info.png'})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

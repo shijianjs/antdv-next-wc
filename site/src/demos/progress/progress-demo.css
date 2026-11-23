@@ -1,0 +1,80 @@
+.progress-stack {
+  width: 100%;
+}
+
+.progress-stack > antdwc-progress {
+  width: 100%;
+}
+
+.progress-row {
+  width: 100%;
+}
+
+.progress-row > antdwc-progress {
+  width: auto;
+}
+
+.progress-narrow {
+  width: 220px;
+}
+
+.progress-size-lines {
+  width: 300px;
+}
+
+.progress-caption {
+  margin: 8px 0 4px;
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+}
+
+.progress-note {
+  margin-top: 10px;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+}
+
+.progress-tooltip {
+  display: block;
+  width: 100%;
+}
+
+.progress-tooltip > antdwc-progress {
+  width: 100%;
+}
+
+.progress-value {
+  min-width: 48px;
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+  text-align: center;
+}
+
+.progress-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.progress-controls > antdwc-slider {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.progress-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-control > antdwc-slider {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.progress-control-label {
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+  min-width: 96px;
+}

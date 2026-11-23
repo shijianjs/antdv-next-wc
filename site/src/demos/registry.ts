@@ -14,6 +14,7 @@ import { gridDemos } from './grid'
 import { inputDemos } from './input'
 import { layoutDemos } from './layout'
 import { popoverDemos } from './popover'
+import { progressDemos } from './progress'
 import { rateDemos } from './rate'
 import { switchDemos } from './switch'
 import { tagDemos } from './tag'
@@ -39,6 +40,7 @@ const demos = [
   ...inputDemos,
   ...layoutDemos,
   ...popoverDemos,
+  ...progressDemos,
   ...rateDemos,
   ...switchDemos,
   ...tagDemos,

@@ -150,6 +150,12 @@ flowchart LR
    真实写 history 会把 `#/components/anchor` 换成 `#part-1`，整页直接失去路由。`affix` 在卡片内
    一律关掉，否则目录浮到视口。`getCurrentAnchor` / `styles` 这类函数 prop 只能通过元素属性赋值，
    不能写成 HTML attribute。
+7.9 **Progress 的函数 / 对象 prop 全部走元素属性。** `format`、`styles`（函数形式）、`strokeColor`
+   （渐变对象 / `{from,to}` / 颜色数组）、`percentPosition`、`steps={count,gap}` 都不能写 HTML
+   attribute，demo 里一律 `element.prop = …`。`percent` 改了会重算内部 SVG，验收读重算后的 DOM 或
+   `host.percent`，不要缓存旧的 DOM 节点。`styles` 是语义样式，不是 token 通路；`classes` 名落在
+   shadow 内，页面 CSS 跨不过去。Slider 放进 `display:flex` 的 `.progress-controls` 时，同样要给
+   `antdwc-slider` 写 `flex: 1 1 220px; min-width: 180px`，否则宿主塌陷、父容器拦截点击。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。
