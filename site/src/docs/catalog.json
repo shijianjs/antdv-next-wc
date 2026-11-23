@@ -1,0 +1,5617 @@
+{
+  "source": "antdv-next/docs",
+  "entries": [
+    {
+      "slug": "button",
+      "title": "Button",
+      "subtitle": "按钮",
+      "description": "按钮用于开始一个即时操作。",
+      "group": "通用",
+      "groupOrder": 1,
+      "demoCount": 15,
+      "migratedDemos": [
+        "basic",
+        "color-variant",
+        "disabled",
+        "size"
+      ],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "语法糖"
+        },
+        {
+          "slug": "color-variant",
+          "source": "./demo/color-variant.vue",
+          "label": "颜色与变体"
+        },
+        {
+          "slug": "icon",
+          "source": "./demo/icon.vue",
+          "label": "按钮图标"
+        },
+        {
+          "slug": "icon-placement",
+          "source": "./demo/icon-placement.vue",
+          "label": "按钮图标位置"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "不可用状态"
+        },
+        {
+          "slug": "loading",
+          "source": "./demo/loading.vue",
+          "label": "加载中状态"
+        },
+        {
+          "slug": "ghost",
+          "source": "./demo/ghost.vue",
+          "label": "幽灵按钮"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "按钮尺寸"
+        },
+        {
+          "slug": "danger",
+          "source": "./demo/danger.vue",
+          "label": "危险按钮"
+        },
+        {
+          "slug": "multiple",
+          "source": "./demo/multiple.vue",
+          "label": "多个按钮组合"
+        },
+        {
+          "slug": "block",
+          "source": "./demo/block.vue",
+          "label": "Block 按钮"
+        },
+        {
+          "slug": "linear-gradient",
+          "source": "./demo/linear-gradient.vue",
+          "label": "渐变按钮"
+        },
+        {
+          "slug": "chinese-space",
+          "source": "./demo/chinese-space.vue",
+          "label": "移除两个汉字之间的空格"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "float-button",
+      "title": "FloatButton",
+      "subtitle": "悬浮按钮",
+      "description": "悬浮于页面上方的按钮。",
+      "group": "通用",
+      "groupOrder": 1,
+      "demoCount": 15,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "type",
+          "source": "./demo/type.vue",
+          "label": "类型"
+        },
+        {
+          "slug": "shape",
+          "source": "./demo/shape.vue",
+          "label": "形状"
+        },
+        {
+          "slug": "content",
+          "source": "./demo/content.vue",
+          "label": "描述"
+        },
+        {
+          "slug": "tooltip",
+          "source": "./demo/tooltip.vue",
+          "label": "含有气泡卡片的悬浮按钮"
+        },
+        {
+          "slug": "group",
+          "source": "./demo/group.vue",
+          "label": "悬浮按钮组"
+        },
+        {
+          "slug": "group-menu",
+          "source": "./demo/group-menu.vue",
+          "label": "菜单模式"
+        },
+        {
+          "slug": "controlled",
+          "source": "./demo/controlled.vue",
+          "label": "受控模式"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "弹出方向"
+        },
+        {
+          "slug": "back-top",
+          "source": "./demo/back-top.vue",
+          "label": "回到顶部"
+        },
+        {
+          "slug": "progress-ring",
+          "source": "./demo/progress-ring.vue",
+          "label": "滚动进度"
+        },
+        {
+          "slug": "badge",
+          "source": "./demo/badge.vue",
+          "label": "徽标数"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        },
+        {
+          "slug": "_semantic_group",
+          "source": "./demo/_semantic_group.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "icon",
+      "title": "Icon",
+      "subtitle": "图标",
+      "description": "语义化的矢量图形。",
+      "group": "通用",
+      "groupOrder": 1,
+      "demoCount": 5,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本用法"
+        },
+        {
+          "slug": "two-tone",
+          "source": "./demo/two-tone.vue",
+          "label": "多色图标"
+        },
+        {
+          "slug": "custom",
+          "source": "./demo/custom.vue",
+          "label": "自定义图标"
+        },
+        {
+          "slug": "iconfont",
+          "source": "./demo/iconfont.vue",
+          "label": "使用 iconfont.cn"
+        },
+        {
+          "slug": "scriptUrl",
+          "source": "./demo/scriptUrl.vue",
+          "label": "使用 iconfont.cn 的多个资源"
+        }
+      ]
+    },
+    {
+      "slug": "typography",
+      "title": "Typography",
+      "subtitle": "排版",
+      "description": "文本的基本格式。",
+      "group": "通用",
+      "groupOrder": 1,
+      "demoCount": 11,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "title",
+          "source": "./demo/title.vue",
+          "label": "标题组件"
+        },
+        {
+          "slug": "text",
+          "source": "./demo/text.vue",
+          "label": "文本与超链接组件"
+        },
+        {
+          "slug": "shimmer",
+          "source": "./demo/shimmer.vue",
+          "label": "闪烁文字"
+        },
+        {
+          "slug": "editable",
+          "source": "./demo/editable.vue",
+          "label": "可编辑"
+        },
+        {
+          "slug": "copyable",
+          "source": "./demo/copyable.vue",
+          "label": "可复制"
+        },
+        {
+          "slug": "ellipsis",
+          "source": "./demo/ellipsis.vue",
+          "label": "省略号"
+        },
+        {
+          "slug": "ellipsis-controlled",
+          "source": "./demo/ellipsis-controlled.vue",
+          "label": "受控省略展开/收起"
+        },
+        {
+          "slug": "ellipsis-middle",
+          "source": "./demo/ellipsis-middle.vue",
+          "label": "省略中间"
+        },
+        {
+          "slug": "suffix",
+          "source": "./demo/suffix.vue",
+          "label": "后缀"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "divider",
+      "title": "Divider",
+      "subtitle": "分割线",
+      "description": "区隔内容的分割线。",
+      "group": "布局",
+      "groupOrder": 2,
+      "demoCount": 9,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "horizontal",
+          "source": "./demo/horizontal.vue",
+          "label": "水平分割线"
+        },
+        {
+          "slug": "with-text",
+          "source": "./demo/with-text.vue",
+          "label": "带文字的分割线"
+        },
+        {
+          "slug": "vertical",
+          "source": "./demo/vertical.vue",
+          "label": "垂直分割线"
+        },
+        {
+          "slug": "plain",
+          "source": "./demo/plain.vue",
+          "label": "分割文字使用正文样式"
+        },
+        {
+          "slug": "variant",
+          "source": "./demo/variant.vue",
+          "label": "变体"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "设置分割线的间距大小"
+        },
+        {
+          "slug": "customize-style",
+          "source": "./demo/customize-style.vue",
+          "label": "样式自定义"
+        },
+        {
+          "slug": "style-calss",
+          "source": "./demo/style-calss.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "flex",
+      "title": "Flex",
+      "subtitle": "弹性布局",
+      "description": "用于对齐的弹性布局容器。",
+      "group": "布局",
+      "groupOrder": 2,
+      "demoCount": 5,
+      "migratedDemos": [
+        "basic",
+        "gap",
+        "wrap"
+      ],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本布局"
+        },
+        {
+          "slug": "align",
+          "source": "./demo/align.vue",
+          "label": "对齐方式"
+        },
+        {
+          "slug": "gap",
+          "source": "./demo/gap.vue",
+          "label": "设置间隙"
+        },
+        {
+          "slug": "wrap",
+          "source": "./demo/wrap.vue",
+          "label": "自动换行"
+        },
+        {
+          "slug": "combination",
+          "source": "./demo/combination.vue",
+          "label": "组合使用"
+        }
+      ]
+    },
+    {
+      "slug": "grid",
+      "title": "Grid",
+      "subtitle": "栅格",
+      "description": "24 栅格系统。",
+      "group": "布局",
+      "groupOrder": 2,
+      "demoCount": 13,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基础栅格"
+        },
+        {
+          "slug": "gutter",
+          "source": "./demo/gutter.vue",
+          "label": "区块间隔"
+        },
+        {
+          "slug": "offset",
+          "source": "./demo/offset.vue",
+          "label": "左右偏移"
+        },
+        {
+          "slug": "sort",
+          "source": "./demo/sort.vue",
+          "label": "栅格排序"
+        },
+        {
+          "slug": "flex",
+          "source": "./demo/flex.vue",
+          "label": "排版"
+        },
+        {
+          "slug": "flex-align",
+          "source": "./demo/flex-align.vue",
+          "label": "对齐"
+        },
+        {
+          "slug": "flex-order",
+          "source": "./demo/flex-order.vue",
+          "label": "排序"
+        },
+        {
+          "slug": "flex-stretch",
+          "source": "./demo/flex-stretch.vue",
+          "label": "Flex 填充"
+        },
+        {
+          "slug": "responsive",
+          "source": "./demo/responsive.vue",
+          "label": "响应式布局"
+        },
+        {
+          "slug": "responsive-flex",
+          "source": "./demo/responsive-flex.vue",
+          "label": "Flex 响应式布局"
+        },
+        {
+          "slug": "responsive-more",
+          "source": "./demo/responsive-more.vue",
+          "label": "其他属性的响应式"
+        },
+        {
+          "slug": "playground",
+          "source": "./demo/playground.vue",
+          "label": "栅格配置器"
+        },
+        {
+          "slug": "useBreakpoint",
+          "source": "./demo/useBreakpoint.vue",
+          "label": "useBreakpoint Hook"
+        }
+      ]
+    },
+    {
+      "slug": "layout",
+      "title": "Layout",
+      "subtitle": "布局",
+      "description": "协助进行页面级整体布局。",
+      "group": "布局",
+      "groupOrder": 2,
+      "demoCount": 10,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本结构"
+        },
+        {
+          "slug": "top",
+          "source": "./demo/top.vue",
+          "label": "上中下布局"
+        },
+        {
+          "slug": "top-side",
+          "source": "./demo/top-side.vue",
+          "label": "顶部-侧边布局"
+        },
+        {
+          "slug": "top-side-2",
+          "source": "./demo/top-side-2.vue",
+          "label": "顶部-侧边布局-通栏"
+        },
+        {
+          "slug": "side",
+          "source": "./demo/side.vue",
+          "label": "侧边布局"
+        },
+        {
+          "slug": "custom-trigger",
+          "source": "./demo/custom-trigger.vue",
+          "label": "自定义触发器"
+        },
+        {
+          "slug": "collapsible-overlay",
+          "source": "./demo/collapsible-overlay.vue",
+          "label": "折叠覆盖布局"
+        },
+        {
+          "slug": "responsive",
+          "source": "./demo/responsive.vue",
+          "label": "响应式布局"
+        },
+        {
+          "slug": "fixed",
+          "source": "./demo/fixed.vue",
+          "label": "固定头部"
+        },
+        {
+          "slug": "fixed-sider",
+          "source": "./demo/fixed-sider.vue",
+          "label": "固定侧边栏"
+        }
+      ]
+    },
+    {
+      "slug": "masonry",
+      "title": "Masonry",
+      "subtitle": "瀑布流",
+      "description": "",
+      "group": "布局",
+      "groupOrder": 2,
+      "demoCount": 7,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基础用法"
+        },
+        {
+          "slug": "responsive",
+          "source": "./demo/responsive.vue",
+          "label": "响应式"
+        },
+        {
+          "slug": "image",
+          "source": "./demo/image.vue",
+          "label": "图片"
+        },
+        {
+          "slug": "dynamic",
+          "source": "./demo/dynamic.vue",
+          "label": "动态更新"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "fresh",
+          "source": "./demo/fresh.vue",
+          "label": "持续监听尺寸变化"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "space",
+      "title": "Space",
+      "subtitle": "间距",
+      "description": "设置组件之间的间距。",
+      "group": "布局",
+      "groupOrder": 2,
+      "demoCount": 11,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本用法"
+        },
+        {
+          "slug": "vertical",
+          "source": "./demo/vertical.vue",
+          "label": "垂直间距"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "间距大小"
+        },
+        {
+          "slug": "align",
+          "source": "./demo/align.vue",
+          "label": "对齐方式"
+        },
+        {
+          "slug": "wrap",
+          "source": "./demo/wrap.vue",
+          "label": "自动换行"
+        },
+        {
+          "slug": "separator",
+          "source": "./demo/separator.vue",
+          "label": "分隔符"
+        },
+        {
+          "slug": "compact",
+          "source": "./demo/compact.vue",
+          "label": "紧凑布局组合"
+        },
+        {
+          "slug": "compact-buttons",
+          "source": "./demo/compact-buttons.vue",
+          "label": "Button 紧凑布局"
+        },
+        {
+          "slug": "compact-button-vertical",
+          "source": "./demo/compact-button-vertical.vue",
+          "label": "垂直方向紧凑布局"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "splitter",
+      "title": "Splitter",
+      "subtitle": "分割面板",
+      "description": "分割面板用于隔离内容。",
+      "group": "布局",
+      "groupOrder": 2,
+      "demoCount": 12,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "基础用法"
+        },
+        {
+          "slug": "vertical",
+          "source": "./demo/vertical.vue",
+          "label": "垂直"
+        },
+        {
+          "slug": "control",
+          "source": "./demo/control.vue",
+          "label": "受控模式"
+        },
+        {
+          "slug": "collapsible",
+          "source": "./demo/collapsible.vue",
+          "label": "可折叠"
+        },
+        {
+          "slug": "collapsibleIcon",
+          "source": "./demo/collapsibleIcon.vue",
+          "label": "折叠图标"
+        },
+        {
+          "slug": "multiple",
+          "source": "./demo/multiple.vue",
+          "label": "多面板"
+        },
+        {
+          "slug": "group",
+          "source": "./demo/group.vue",
+          "label": "布局组合"
+        },
+        {
+          "slug": "size-mix",
+          "source": "./demo/size-mix.vue",
+          "label": "尺寸混合"
+        },
+        {
+          "slug": "lazy",
+          "source": "./demo/lazy.vue",
+          "label": "延迟渲染"
+        },
+        {
+          "slug": "reset",
+          "source": "./demo/reset.vue",
+          "label": "双击重置"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "anchor",
+      "title": "Anchor",
+      "subtitle": "锚点",
+      "description": "用于跳转到页面指定位置。",
+      "group": "导航",
+      "groupOrder": 3,
+      "demoCount": 10,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "horizontal",
+          "source": "./demo/horizontal.vue",
+          "label": "横向 Anchor"
+        },
+        {
+          "slug": "static",
+          "source": "./demo/static.vue",
+          "label": "静态位置"
+        },
+        {
+          "slug": "onClick",
+          "source": "./demo/onClick.vue",
+          "label": "自定义 onClick 事件"
+        },
+        {
+          "slug": "customizeHighlight",
+          "source": "./demo/customizeHighlight.vue",
+          "label": "自定义锚点高亮"
+        },
+        {
+          "slug": "targetOffset",
+          "source": "./demo/targetOffset.vue",
+          "label": "设置锚点滚动偏移量"
+        },
+        {
+          "slug": "onChange",
+          "source": "./demo/onChange.vue",
+          "label": "监听锚点链接改变"
+        },
+        {
+          "slug": "replace",
+          "source": "./demo/replace.vue",
+          "label": "替换历史中的 href"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "breadcrumb",
+      "title": "Breadcrumb",
+      "subtitle": "面包屑",
+      "description": "显示当前页面在系统层级结构中的位置，并能向上返回。",
+      "group": "导航",
+      "groupOrder": 3,
+      "demoCount": 9,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "withIcon",
+          "source": "./demo/withIcon.vue",
+          "label": "带有图标的"
+        },
+        {
+          "slug": "withParams",
+          "source": "./demo/withParams.vue",
+          "label": "带有参数的"
+        },
+        {
+          "slug": "separator",
+          "source": "./demo/separator.vue",
+          "label": "分隔符"
+        },
+        {
+          "slug": "overlay",
+          "source": "./demo/overlay.vue",
+          "label": "带下拉菜单的面包屑"
+        },
+        {
+          "slug": "separator-component",
+          "source": "./demo/separator-component.vue",
+          "label": "独立的分隔符"
+        },
+        {
+          "slug": "sfc",
+          "source": "./demo/sfc.vue",
+          "label": "SFC 模式"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "dropdown",
+      "title": "Dropdown",
+      "subtitle": "下拉菜单",
+      "description": "向下弹出的列表。",
+      "group": "导航",
+      "groupOrder": 3,
+      "demoCount": 17,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "extra",
+          "source": "./demo/extra.vue",
+          "label": "额外节点"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "弹出位置"
+        },
+        {
+          "slug": "arrow",
+          "source": "./demo/arrow.vue",
+          "label": "箭头"
+        },
+        {
+          "slug": "item",
+          "source": "./demo/item.vue",
+          "label": "其他元素"
+        },
+        {
+          "slug": "arrow-center",
+          "source": "./demo/arrow-center.vue",
+          "label": "箭头指向"
+        },
+        {
+          "slug": "trigger",
+          "source": "./demo/trigger.vue",
+          "label": "触发方式"
+        },
+        {
+          "slug": "event",
+          "source": "./demo/event.vue",
+          "label": "触发事件"
+        },
+        {
+          "slug": "dropdown-button",
+          "source": "./demo/dropdown-button.vue",
+          "label": "带下拉框的按钮"
+        },
+        {
+          "slug": "custom-dropdown",
+          "source": "./demo/custom-dropdown.vue",
+          "label": "扩展菜单"
+        },
+        {
+          "slug": "sub-menu",
+          "source": "./demo/sub-menu.vue",
+          "label": "多级菜单"
+        },
+        {
+          "slug": "overlay-open",
+          "source": "./demo/overlay-open.vue",
+          "label": "菜单隐藏方式"
+        },
+        {
+          "slug": "context-menu",
+          "source": "./demo/context-menu.vue",
+          "label": "右键菜单"
+        },
+        {
+          "slug": "loading",
+          "source": "./demo/loading.vue",
+          "label": "加载中状态"
+        },
+        {
+          "slug": "selectable",
+          "source": "./demo/selectable.vue",
+          "label": "菜单可选选择"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "menu",
+      "title": "Menu",
+      "subtitle": "导航菜单",
+      "description": "为页面和功能提供导航的菜单列表。",
+      "group": "导航",
+      "groupOrder": 3,
+      "demoCount": 14,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "horizontal",
+          "source": "./demo/horizontal.vue",
+          "label": "顶部导航"
+        },
+        {
+          "slug": "inline",
+          "source": "./demo/inline.vue",
+          "label": "内嵌菜单"
+        },
+        {
+          "slug": "inline-collapsed",
+          "source": "./demo/inline-collapsed.vue",
+          "label": "缩起内嵌菜单"
+        },
+        {
+          "slug": "tooltip",
+          "source": "./demo/tooltip.vue",
+          "label": "菜单项提示"
+        },
+        {
+          "slug": "sider-current",
+          "source": "./demo/sider-current.vue",
+          "label": "只展开当前父级菜单"
+        },
+        {
+          "slug": "vertical",
+          "source": "./demo/vertical.vue",
+          "label": "垂直菜单"
+        },
+        {
+          "slug": "theme",
+          "source": "./demo/theme.vue",
+          "label": "主题"
+        },
+        {
+          "slug": "submenu-theme",
+          "source": "./demo/submenu-theme.vue",
+          "label": "子菜单主题"
+        },
+        {
+          "slug": "switch-mode",
+          "source": "./demo/switch-mode.vue",
+          "label": "切换菜单类型"
+        },
+        {
+          "slug": "sfc",
+          "source": "./demo/sfc.vue",
+          "label": "标签模式（多层嵌套）"
+        },
+        {
+          "slug": "slot-render",
+          "source": "./demo/slot-render.vue",
+          "label": "插槽渲染（items 模式）"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "custom-popup-render",
+          "source": "./demo/custom-popup-render.vue",
+          "label": "自定义弹出框"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "pagination",
+      "title": "Pagination",
+      "subtitle": "分页",
+      "description": "分页器用于分隔长列表，每次只加载一个页面。",
+      "group": "导航",
+      "groupOrder": 3,
+      "demoCount": 14,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "align",
+          "source": "./demo/align.vue",
+          "label": "对齐"
+        },
+        {
+          "slug": "more",
+          "source": "./demo/more.vue",
+          "label": "更多"
+        },
+        {
+          "slug": "changer",
+          "source": "./demo/changer.vue",
+          "label": "改变"
+        },
+        {
+          "slug": "jump",
+          "source": "./demo/jump.vue",
+          "label": "跳转"
+        },
+        {
+          "slug": "mini",
+          "source": "./demo/mini.vue",
+          "label": "迷你"
+        },
+        {
+          "slug": "simple",
+          "source": "./demo/simple.vue",
+          "label": "简洁"
+        },
+        {
+          "slug": "controlled",
+          "source": "./demo/controlled.vue",
+          "label": "受控"
+        },
+        {
+          "slug": "total",
+          "source": "./demo/total.vue",
+          "label": "总数"
+        },
+        {
+          "slug": "all",
+          "source": "./demo/all.vue",
+          "label": "全部展示"
+        },
+        {
+          "slug": "itemRender",
+          "source": "./demo/itemRender.vue",
+          "label": "上一步和下一步"
+        },
+        {
+          "slug": "components",
+          "source": "./demo/components.vue",
+          "label": "定制组件"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "语义化样式"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "steps",
+      "title": "Steps",
+      "subtitle": "步骤条",
+      "description": "引导用户按照流程完成任务的导航条。",
+      "group": "导航",
+      "groupOrder": 3,
+      "demoCount": 13,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本用法"
+        },
+        {
+          "slug": "error",
+          "source": "./demo/error.vue",
+          "label": "步骤运行错误"
+        },
+        {
+          "slug": "vertical",
+          "source": "./demo/vertical.vue",
+          "label": "竖直方向的步骤条"
+        },
+        {
+          "slug": "clickable",
+          "source": "./demo/clickable.vue",
+          "label": "可点击"
+        },
+        {
+          "slug": "panel",
+          "source": "./demo/panel.vue",
+          "label": "面板式步骤"
+        },
+        {
+          "slug": "icon",
+          "source": "./demo/icon.vue",
+          "label": "带图标的步骤条"
+        },
+        {
+          "slug": "title-placement",
+          "source": "./demo/title-placement.vue",
+          "label": "标签放置位置与进度"
+        },
+        {
+          "slug": "progress-dot",
+          "source": "./demo/progress-dot.vue",
+          "label": "点状步骤条"
+        },
+        {
+          "slug": "nav",
+          "source": "./demo/nav.vue",
+          "label": "导航步骤"
+        },
+        {
+          "slug": "inline",
+          "source": "./demo/inline.vue",
+          "label": "内联步骤"
+        },
+        {
+          "slug": "inline-variant",
+          "source": "./demo/inline-variant.vue",
+          "label": "内联样式组合"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "tabs",
+      "title": "Tabs",
+      "subtitle": "标签页",
+      "description": "选项卡切换组件。",
+      "group": "导航",
+      "groupOrder": 3,
+      "demoCount": 18,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "禁用"
+        },
+        {
+          "slug": "centered",
+          "source": "./demo/centered.vue",
+          "label": "居中"
+        },
+        {
+          "slug": "icon",
+          "source": "./demo/icon.vue",
+          "label": "图标"
+        },
+        {
+          "slug": "custom-indicator",
+          "source": "./demo/custom-indicator.vue",
+          "label": "指示条"
+        },
+        {
+          "slug": "scroll-position",
+          "source": "./demo/scroll-position.vue",
+          "label": "滚动位置"
+        },
+        {
+          "slug": "slide",
+          "source": "./demo/slide.vue",
+          "label": "滑动"
+        },
+        {
+          "slug": "extra",
+          "source": "./demo/extra.vue",
+          "label": "附加内容"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "大小"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "位置"
+        },
+        {
+          "slug": "popup-render-search",
+          "source": "./demo/popup-render-search.vue",
+          "label": "自定义折叠菜单搜索"
+        },
+        {
+          "slug": "card",
+          "source": "./demo/card.vue",
+          "label": "卡片式页签"
+        },
+        {
+          "slug": "editable-card",
+          "source": "./demo/editable-card.vue",
+          "label": "新增和关闭页签"
+        },
+        {
+          "slug": "custom-add-trigger",
+          "source": "./demo/custom-add-trigger.vue",
+          "label": "自定义新增页签触发器"
+        },
+        {
+          "slug": "custom-tab-bar",
+          "source": "./demo/custom-tab-bar.vue",
+          "label": "自定义页签头"
+        },
+        {
+          "slug": "custom-tab-bar-node",
+          "source": "./demo/custom-tab-bar-node.vue",
+          "label": "可拖拽标签"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "auto-complete",
+      "title": "AutoComplete",
+      "subtitle": "自动完成",
+      "description": "输入框自动完成功能。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 15,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本使用"
+        },
+        {
+          "slug": "options",
+          "source": "./demo/options.vue",
+          "label": "自定义选项"
+        },
+        {
+          "slug": "custom",
+          "source": "./demo/custom.vue",
+          "label": "自定义输入组件"
+        },
+        {
+          "slug": "non-case-sensitive",
+          "source": "./demo/non-case-sensitive.vue",
+          "label": "不区分大小写"
+        },
+        {
+          "slug": "certain-category",
+          "source": "./demo/certain-category.vue",
+          "label": "查询模式 - 确定类目"
+        },
+        {
+          "slug": "uncertain-category",
+          "source": "./demo/uncertain-category.vue",
+          "label": "查询模式 - 不确定类目"
+        },
+        {
+          "slug": "status",
+          "source": "./demo/status.vue",
+          "label": "自定义状态"
+        },
+        {
+          "slug": "variant",
+          "source": "./demo/variant.vue",
+          "label": "多种形态"
+        },
+        {
+          "slug": "allowClear",
+          "source": "./demo/allowClear.vue",
+          "label": "自定义清除按钮"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "customize-clear-debug",
+          "source": "./demo/customize-clear-debug.vue",
+          "label": "自定义输入组件配合清除按钮 Debug"
+        },
+        {
+          "slug": "disabled-custom-debug",
+          "source": "./demo/disabled-custom-debug.vue",
+          "label": "禁用自定义输入 Debug"
+        },
+        {
+          "slug": "filled-custom-debug",
+          "source": "./demo/filled-custom-debug.vue",
+          "label": "填充形态自定义输入 Debug"
+        },
+        {
+          "slug": "disabled-in-form-debug",
+          "source": "./demo/disabled-in-form-debug.vue",
+          "label": "禁用文字颜色在 Form 中 Debug"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "cascader",
+      "title": "Cascader",
+      "subtitle": "级联选择",
+      "description": "级联选择框。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 21,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "default-value",
+          "source": "./demo/default-value.vue",
+          "label": "默认值"
+        },
+        {
+          "slug": "custom-trigger",
+          "source": "./demo/custom-trigger.vue",
+          "label": "可以自定义显示"
+        },
+        {
+          "slug": "hover",
+          "source": "./demo/hover.vue",
+          "label": "移入展开"
+        },
+        {
+          "slug": "disabled-option",
+          "source": "./demo/disabled-option.vue",
+          "label": "禁用选项"
+        },
+        {
+          "slug": "change-on-select",
+          "source": "./demo/change-on-select.vue",
+          "label": "选择即改变"
+        },
+        {
+          "slug": "multiple",
+          "source": "./demo/multiple.vue",
+          "label": "多选"
+        },
+        {
+          "slug": "showCheckedStrategy",
+          "source": "./demo/showCheckedStrategy.vue",
+          "label": "自定义回填方式"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "大小"
+        },
+        {
+          "slug": "custom-render",
+          "source": "./demo/custom-render.vue",
+          "label": "自定义已选项"
+        },
+        {
+          "slug": "search",
+          "source": "./demo/search.vue",
+          "label": "搜索"
+        },
+        {
+          "slug": "lazy",
+          "source": "./demo/lazy.vue",
+          "label": "动态加载选项"
+        },
+        {
+          "slug": "fields-name",
+          "source": "./demo/fields-name.vue",
+          "label": "自定义字段名"
+        },
+        {
+          "slug": "suffix",
+          "source": "./demo/suffix.vue",
+          "label": "前后缀"
+        },
+        {
+          "slug": "custom-dropdown",
+          "source": "./demo/custom-dropdown.vue",
+          "label": "扩展菜单"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "弹出位置"
+        },
+        {
+          "slug": "variant",
+          "source": "./demo/variant.vue",
+          "label": "形态变体"
+        },
+        {
+          "slug": "status",
+          "source": "./demo/status.vue",
+          "label": "自定义状态"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "panel",
+          "source": "./demo/panel.vue",
+          "label": "面板使用"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "checkbox",
+      "title": "Checkbox",
+      "subtitle": "多选框",
+      "description": "收集用户的多项选择。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 9,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本用法"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "失效"
+        },
+        {
+          "slug": "controller",
+          "source": "./demo/controller.vue",
+          "label": "受控的 Checkbox"
+        },
+        {
+          "slug": "group",
+          "source": "./demo/group.vue",
+          "label": "Checkbox 组"
+        },
+        {
+          "slug": "check-all",
+          "source": "./demo/check-all.vue",
+          "label": "全选"
+        },
+        {
+          "slug": "layout",
+          "source": "./demo/layout.vue",
+          "label": "布局"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        },
+        {
+          "slug": "_semantic_group",
+          "source": "./demo/_semantic_group.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "color-picker",
+      "title": "ColorPicker",
+      "subtitle": "颜色选择器",
+      "description": "用于选择颜色。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 16,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本使用"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "触发器尺寸大小"
+        },
+        {
+          "slug": "controlled",
+          "source": "./demo/controlled.vue",
+          "label": "受控模式"
+        },
+        {
+          "slug": "line-gradient",
+          "source": "./demo/line-gradient.vue",
+          "label": "渐变色"
+        },
+        {
+          "slug": "text-render",
+          "source": "./demo/text-render.vue",
+          "label": "渲染触发器文本"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "禁用"
+        },
+        {
+          "slug": "disabled-alpha",
+          "source": "./demo/disabled-alpha.vue",
+          "label": "禁用透明度"
+        },
+        {
+          "slug": "allow-clear",
+          "source": "./demo/allow-clear.vue",
+          "label": "清除颜色"
+        },
+        {
+          "slug": "trigger",
+          "source": "./demo/trigger.vue",
+          "label": "自定义触发器"
+        },
+        {
+          "slug": "trigger-event",
+          "source": "./demo/trigger-event.vue",
+          "label": "自定义触发事件"
+        },
+        {
+          "slug": "format",
+          "source": "./demo/format.vue",
+          "label": "颜色编码"
+        },
+        {
+          "slug": "value-format",
+          "source": "./demo/value-format.vue",
+          "label": "值格式化"
+        },
+        {
+          "slug": "presets",
+          "source": "./demo/presets.vue",
+          "label": "预设颜色"
+        },
+        {
+          "slug": "panel-render",
+          "source": "./demo/panel-render.vue",
+          "label": "自定义面板"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "date-picker",
+      "title": "DatePicker",
+      "subtitle": "日期选择框",
+      "description": "输入或选择日期的控件。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 27,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "range-picker",
+          "source": "./demo/range-picker.vue",
+          "label": "范围选择器"
+        },
+        {
+          "slug": "multiple",
+          "source": "./demo/multiple.vue",
+          "label": "多选"
+        },
+        {
+          "slug": "needConfirm",
+          "source": "./demo/needConfirm.vue",
+          "label": "选择确认"
+        },
+        {
+          "slug": "switchable",
+          "source": "./demo/switchable.vue",
+          "label": "切换不同的选择器"
+        },
+        {
+          "slug": "format",
+          "source": "./demo/format.vue",
+          "label": "日期格式"
+        },
+        {
+          "slug": "value-format",
+          "source": "./demo/value-format.vue",
+          "label": "值格式化"
+        },
+        {
+          "slug": "time",
+          "source": "./demo/time.vue",
+          "label": "日期时间选择"
+        },
+        {
+          "slug": "mask",
+          "source": "./demo/mask.vue",
+          "label": "格式对齐"
+        },
+        {
+          "slug": "date-range",
+          "source": "./demo/date-range.vue",
+          "label": "日期限定范围"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "禁用"
+        },
+        {
+          "slug": "disabled-date",
+          "source": "./demo/disabled-date.vue",
+          "label": "不可选择日期和时间"
+        },
+        {
+          "slug": "allow-empty",
+          "source": "./demo/allow-empty.vue",
+          "label": "允许留空"
+        },
+        {
+          "slug": "select-in-range",
+          "source": "./demo/select-in-range.vue",
+          "label": "选择不超过一定的范围"
+        },
+        {
+          "slug": "preset-ranges",
+          "source": "./demo/preset-ranges.vue",
+          "label": "预设范围"
+        },
+        {
+          "slug": "extra-footer",
+          "source": "./demo/extra-footer.vue",
+          "label": "额外的页脚"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "三种大小"
+        },
+        {
+          "slug": "cell-render",
+          "source": "./demo/cell-render.vue",
+          "label": "定制单元格"
+        },
+        {
+          "slug": "components",
+          "source": "./demo/components.vue",
+          "label": "定制面板"
+        },
+        {
+          "slug": "external-panel",
+          "source": "./demo/external-panel.vue",
+          "label": "外部使用面板"
+        },
+        {
+          "slug": "buddhist-era",
+          "source": "./demo/buddhist-era.vue",
+          "label": "佛历格式"
+        },
+        {
+          "slug": "status",
+          "source": "./demo/status.vue",
+          "label": "自定义状态"
+        },
+        {
+          "slug": "variant",
+          "source": "./demo/variant.vue",
+          "label": "形态变体"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "弹出位置"
+        },
+        {
+          "slug": "suffix",
+          "source": "./demo/suffix.vue",
+          "label": "前后缀"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "form",
+      "title": "Form",
+      "subtitle": "表单",
+      "description": "高性能表单控件，自带数据域管理。包含数据录入、校验以及对应样式。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 45,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基础用法"
+        },
+        {
+          "slug": "control-hooks",
+          "source": "./demo/control-hooks.vue",
+          "label": "表单方法"
+        },
+        {
+          "slug": "use-form",
+          "source": "./demo/use-form.vue",
+          "label": "useForm 实例"
+        },
+        {
+          "slug": "use-form-name",
+          "source": "./demo/use-form-name.vue",
+          "label": "按 name 连接表单"
+        },
+        {
+          "slug": "use-form-ref",
+          "source": "./demo/use-form-ref.vue",
+          "label": "ref 绑定表单"
+        },
+        {
+          "slug": "layout",
+          "source": "./demo/layout.vue",
+          "label": "表单布局"
+        },
+        {
+          "slug": "layout-multiple",
+          "source": "./demo/layout-multiple.vue",
+          "label": "混合布局"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "禁用表单"
+        },
+        {
+          "slug": "variant",
+          "source": "./demo/variant.vue",
+          "label": "表单变体"
+        },
+        {
+          "slug": "required-mark",
+          "source": "./demo/required-mark.vue",
+          "label": "必选样式"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "表单尺寸"
+        },
+        {
+          "slug": "layout-can-wrap",
+          "source": "./demo/layout-can-wrap.vue",
+          "label": "label 换行"
+        },
+        {
+          "slug": "warning-only",
+          "source": "./demo/warning-only.vue",
+          "label": "非阻塞规则"
+        },
+        {
+          "slug": "useWatch",
+          "source": "./demo/useWatch.vue",
+          "label": "监听字段"
+        },
+        {
+          "slug": "validate-trigger",
+          "source": "./demo/validate-trigger.vue",
+          "label": "校验触发时机"
+        },
+        {
+          "slug": "validate-only",
+          "source": "./demo/validate-only.vue",
+          "label": "仅校验"
+        },
+        {
+          "slug": "message-render",
+          "source": "./demo/message-render.vue",
+          "label": "响应式校验信息"
+        },
+        {
+          "slug": "form-zod",
+          "source": "./demo/form-zod.vue",
+          "label": "接入 zod 校验"
+        },
+        {
+          "slug": "form-item-path",
+          "source": "./demo/form-item-path.vue",
+          "label": "路径前缀"
+        },
+        {
+          "slug": "dynamic-form-item",
+          "source": "./demo/dynamic-form-item.vue",
+          "label": "动态表单项"
+        },
+        {
+          "slug": "dynamic-form-items",
+          "source": "./demo/dynamic-form-items.vue",
+          "label": "动态嵌套表单项"
+        },
+        {
+          "slug": "dynamic-form-items-complex",
+          "source": "./demo/dynamic-form-items-complex.vue",
+          "label": "复杂动态表单项"
+        },
+        {
+          "slug": "nest-messages",
+          "source": "./demo/nest-messages.vue",
+          "label": "嵌套字段"
+        },
+        {
+          "slug": "complex-form-control",
+          "source": "./demo/complex-form-control.vue",
+          "label": "复杂表单控件"
+        },
+        {
+          "slug": "customized-form-controls",
+          "source": "./demo/customized-form-controls.vue",
+          "label": "自定义表单控件"
+        },
+        {
+          "slug": "global-state",
+          "source": "./demo/global-state.vue",
+          "label": "外层状态联动"
+        },
+        {
+          "slug": "form-context",
+          "source": "./demo/form-context.vue",
+          "label": "多表单协作"
+        },
+        {
+          "slug": "inline-login",
+          "source": "./demo/inline-login.vue",
+          "label": "内联登录"
+        },
+        {
+          "slug": "login",
+          "source": "./demo/login.vue",
+          "label": "登录表单"
+        },
+        {
+          "slug": "register",
+          "source": "./demo/register.vue",
+          "label": "注册表单"
+        },
+        {
+          "slug": "advanced-search",
+          "source": "./demo/advanced-search.vue",
+          "label": "高级搜索"
+        },
+        {
+          "slug": "form-in-modal",
+          "source": "./demo/form-in-modal.vue",
+          "label": "弹窗表单"
+        },
+        {
+          "slug": "time-related-controls",
+          "source": "./demo/time-related-controls.vue",
+          "label": "时间相关控件"
+        },
+        {
+          "slug": "without-form-create",
+          "source": "./demo/without-form-create.vue",
+          "label": "手动处理表单数据"
+        },
+        {
+          "slug": "validate-static",
+          "source": "./demo/validate-static.vue",
+          "label": "自定义校验展示"
+        },
+        {
+          "slug": "dynamic-rule",
+          "source": "./demo/dynamic-rule.vue",
+          "label": "动态规则"
+        },
+        {
+          "slug": "form-dependencies",
+          "source": "./demo/form-dependencies.vue",
+          "label": "字段依赖"
+        },
+        {
+          "slug": "getValueProps-normalize",
+          "source": "./demo/getValueProps-normalize.vue",
+          "label": "值转换"
+        },
+        {
+          "slug": "validate-scroll-to-field",
+          "source": "./demo/validate-scroll-to-field.vue",
+          "label": "滑动到错误字段"
+        },
+        {
+          "slug": "validate-other",
+          "source": "./demo/validate-other.vue",
+          "label": "其他表单控件"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构样式"
+        },
+        {
+          "slug": "col-24-debug",
+          "source": "./demo/col-24-debug.vue",
+          "label": "Col 24 布局调试"
+        },
+        {
+          "slug": "disabled-input-debug",
+          "source": "./demo/disabled-input-debug.vue",
+          "label": "禁用状态调试"
+        },
+        {
+          "slug": "label-debug",
+          "source": "./demo/label-debug.vue",
+          "label": "Label 省略调试"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "input",
+      "title": "Input",
+      "subtitle": "输入框",
+      "description": "通过鼠标或键盘输入内容，是最基础的表单域的包装。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 24,
+      "migratedDemos": [
+        "basic",
+        "size",
+        "search-input",
+        "password-input"
+      ],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本使用"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "三种大小"
+        },
+        {
+          "slug": "variant",
+          "source": "./demo/variant.vue",
+          "label": "形态变体"
+        },
+        {
+          "slug": "subcomponent-variant",
+          "source": "./demo/subcomponent-variant.vue",
+          "label": "子组件变体配置"
+        },
+        {
+          "slug": "compact-style",
+          "source": "./demo/compact-style.vue",
+          "label": "紧凑模式"
+        },
+        {
+          "slug": "search-input",
+          "source": "./demo/search-input.vue",
+          "label": "搜索框"
+        },
+        {
+          "slug": "search-input-loading",
+          "source": "./demo/search-input-loading.vue",
+          "label": "搜索框 loading"
+        },
+        {
+          "slug": "textarea",
+          "source": "./demo/textarea.vue",
+          "label": "文本域"
+        },
+        {
+          "slug": "autosize-textarea",
+          "source": "./demo/autosize-textarea.vue",
+          "label": "适应文本高度的文本域"
+        },
+        {
+          "slug": "otp",
+          "source": "./demo/otp.vue",
+          "label": "一次性密码框"
+        },
+        {
+          "slug": "tooltip",
+          "source": "./demo/tooltip.vue",
+          "label": "输入时格式化展示"
+        },
+        {
+          "slug": "presuffix",
+          "source": "./demo/presuffix.vue",
+          "label": "前缀和后缀"
+        },
+        {
+          "slug": "password-input",
+          "source": "./demo/password-input.vue",
+          "label": "密码框"
+        },
+        {
+          "slug": "allowClear",
+          "source": "./demo/allowClear.vue",
+          "label": "带移除图标"
+        },
+        {
+          "slug": "show-count",
+          "source": "./demo/show-count.vue",
+          "label": "带字数提示"
+        },
+        {
+          "slug": "advance-count",
+          "source": "./demo/advance-count.vue",
+          "label": "定制计数能力"
+        },
+        {
+          "slug": "status",
+          "source": "./demo/status.vue",
+          "label": "自定义状态"
+        },
+        {
+          "slug": "focus",
+          "source": "./demo/focus.vue",
+          "label": "聚焦"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        },
+        {
+          "slug": "_semantic-textarea",
+          "source": "./demo/_semantic-textarea.vue",
+          "label": ""
+        },
+        {
+          "slug": "_semantic-search",
+          "source": "./demo/_semantic-search.vue",
+          "label": ""
+        },
+        {
+          "slug": "_semantic-password",
+          "source": "./demo/_semantic-password.vue",
+          "label": ""
+        },
+        {
+          "slug": "_semantic-otp",
+          "source": "./demo/_semantic-otp.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "input-number",
+      "title": "InputNumber",
+      "subtitle": "数字输入框",
+      "description": "通过鼠标或键盘，输入范围内的数值。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 17,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "三种大小"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "不可用"
+        },
+        {
+          "slug": "digit",
+          "source": "./demo/digit.vue",
+          "label": "高精度小数"
+        },
+        {
+          "slug": "formatter",
+          "source": "./demo/formatter.vue",
+          "label": "格式化展示"
+        },
+        {
+          "slug": "keyboard",
+          "source": "./demo/keyboard.vue",
+          "label": "键盘行为"
+        },
+        {
+          "slug": "change-on-wheel",
+          "source": "./demo/change-on-wheel.vue",
+          "label": "鼠标滚轮"
+        },
+        {
+          "slug": "variant",
+          "source": "./demo/variant.vue",
+          "label": "形态变体"
+        },
+        {
+          "slug": "spinner",
+          "source": "./demo/spinner.vue",
+          "label": "拨轮"
+        },
+        {
+          "slug": "out-of-range",
+          "source": "./demo/out-of-range.vue",
+          "label": "超出边界"
+        },
+        {
+          "slug": "presuffix",
+          "source": "./demo/presuffix.vue",
+          "label": "前缀/后缀"
+        },
+        {
+          "slug": "allow-clear",
+          "source": "./demo/allow-clear.vue",
+          "label": "清除图标"
+        },
+        {
+          "slug": "status",
+          "source": "./demo/status.vue",
+          "label": "自定义状态"
+        },
+        {
+          "slug": "focus",
+          "source": "./demo/focus.vue",
+          "label": "聚焦"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "feedback-suffix-debug",
+          "source": "./demo/feedback-suffix-debug.vue",
+          "label": "带反馈图标的后缀 Debug"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "mentions",
+      "title": "Mentions",
+      "subtitle": "提及",
+      "description": "用于在输入中提及某人或某事。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 15,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本使用"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "尺寸"
+        },
+        {
+          "slug": "variant",
+          "source": "./demo/variant.vue",
+          "label": "形态变体"
+        },
+        {
+          "slug": "async",
+          "source": "./demo/async.vue",
+          "label": "异步加载"
+        },
+        {
+          "slug": "form",
+          "source": "./demo/form.vue",
+          "label": "配合 Form 使用"
+        },
+        {
+          "slug": "prefix",
+          "source": "./demo/prefix.vue",
+          "label": "自定义触发字符"
+        },
+        {
+          "slug": "readonly",
+          "source": "./demo/readonly.vue",
+          "label": "无效或只读"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "向上展开"
+        },
+        {
+          "slug": "popup-render",
+          "source": "./demo/popup-render.vue",
+          "label": "自定义弹出层"
+        },
+        {
+          "slug": "allow-clear",
+          "source": "./demo/allow-clear.vue",
+          "label": "带移除图标"
+        },
+        {
+          "slug": "auto-size",
+          "source": "./demo/auto-size.vue",
+          "label": "自动大小"
+        },
+        {
+          "slug": "status",
+          "source": "./demo/status.vue",
+          "label": "自定义状态"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "autosize-textarea-debug",
+          "source": "./demo/autosize-textarea-debug.vue",
+          "label": "autoSize 调试"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "radio",
+      "title": "Radio",
+      "subtitle": "单选框",
+      "description": "用于在多个备选项中选中单个状态。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 12,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "不可用"
+        },
+        {
+          "slug": "radiogroup",
+          "source": "./demo/radiogroup.vue",
+          "label": "单选组合"
+        },
+        {
+          "slug": "radiogroup-more",
+          "source": "./demo/radiogroup-more.vue",
+          "label": "Radio.Group 垂直"
+        },
+        {
+          "slug": "radiogroup-block",
+          "source": "./demo/radiogroup-block.vue",
+          "label": "Block 单选组合"
+        },
+        {
+          "slug": "radiogroup-options",
+          "source": "./demo/radiogroup-options.vue",
+          "label": "Radio.Group 组合 - 配置方式"
+        },
+        {
+          "slug": "radiobutton",
+          "source": "./demo/radiobutton.vue",
+          "label": "按钮样式"
+        },
+        {
+          "slug": "radiogroup-with-name",
+          "source": "./demo/radiogroup-with-name.vue",
+          "label": "单选组合 - 配合 name 使用"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "大小"
+        },
+        {
+          "slug": "radiobutton-solid",
+          "source": "./demo/radiobutton-solid.vue",
+          "label": "填底的按钮样式"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        },
+        {
+          "slug": "_semantic_group",
+          "source": "./demo/_semantic_group.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "rate",
+      "title": "Rate",
+      "subtitle": "评分",
+      "description": "用于对事物进行评分操作。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 9,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "half",
+          "source": "./demo/half.vue",
+          "label": "半星"
+        },
+        {
+          "slug": "text",
+          "source": "./demo/text.vue",
+          "label": "文案展现"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "只读"
+        },
+        {
+          "slug": "clear",
+          "source": "./demo/clear.vue",
+          "label": "清除"
+        },
+        {
+          "slug": "character",
+          "source": "./demo/character.vue",
+          "label": "其他字符"
+        },
+        {
+          "slug": "character-function",
+          "source": "./demo/character-function.vue",
+          "label": "自定义字符"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "其它尺寸"
+        },
+        {
+          "slug": "component-token",
+          "source": "./demo/component-token.vue",
+          "label": "组件 Token"
+        }
+      ]
+    },
+    {
+      "slug": "select",
+      "title": "Select",
+      "subtitle": "选择器",
+      "description": "下拉选择器。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 29,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本使用"
+        },
+        {
+          "slug": "search",
+          "source": "./demo/search.vue",
+          "label": "带搜索框"
+        },
+        {
+          "slug": "multiple-fields-search",
+          "source": "./demo/multiple-fields-search.vue",
+          "label": "多字段搜索"
+        },
+        {
+          "slug": "search-filter-option",
+          "source": "./demo/search-filter-option.vue",
+          "label": "自定义搜索"
+        },
+        {
+          "slug": "multiple",
+          "source": "./demo/multiple.vue",
+          "label": "多选"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "三种大小"
+        },
+        {
+          "slug": "option-render",
+          "source": "./demo/option-render.vue",
+          "label": "自定义下拉选项"
+        },
+        {
+          "slug": "search-sorts",
+          "source": "./demo/search-sorts.vue",
+          "label": "带排序的搜索"
+        },
+        {
+          "slug": "tags",
+          "source": "./demo/tags.vue",
+          "label": "标签"
+        },
+        {
+          "slug": "optgroup",
+          "source": "./demo/optgroup.vue",
+          "label": "分组"
+        },
+        {
+          "slug": "coordinate",
+          "source": "./demo/coordinate.vue",
+          "label": "联动"
+        },
+        {
+          "slug": "search-box",
+          "source": "./demo/search-box.vue",
+          "label": "搜索框"
+        },
+        {
+          "slug": "label-in-value",
+          "source": "./demo/label-in-value.vue",
+          "label": "获得选项的文本"
+        },
+        {
+          "slug": "automatic-tokenization",
+          "source": "./demo/automatic-tokenization.vue",
+          "label": "自动分词"
+        },
+        {
+          "slug": "search-users",
+          "source": "./demo/search-users.vue",
+          "label": "搜索用户"
+        },
+        {
+          "slug": "suffix",
+          "source": "./demo/suffix.vue",
+          "label": "前后缀"
+        },
+        {
+          "slug": "custom-dropdown-menu",
+          "source": "./demo/custom-dropdown-menu.vue",
+          "label": "扩展菜单"
+        },
+        {
+          "slug": "hide-selected",
+          "source": "./demo/hide-selected.vue",
+          "label": "隐藏已选择选项"
+        },
+        {
+          "slug": "variant",
+          "source": "./demo/variant.vue",
+          "label": "形态变体"
+        },
+        {
+          "slug": "clear-suffix-debug",
+          "source": "./demo/clear-suffix-debug.vue",
+          "label": "清除后缀"
+        },
+        {
+          "slug": "custom-tag-render",
+          "source": "./demo/custom-tag-render.vue",
+          "label": "自定义选择标签"
+        },
+        {
+          "slug": "custom-label-render",
+          "source": "./demo/custom-label-render.vue",
+          "label": "自定义选中 label"
+        },
+        {
+          "slug": "responsive",
+          "source": "./demo/responsive.vue",
+          "label": "响应式 maxTagCount"
+        },
+        {
+          "slug": "big-data",
+          "source": "./demo/big-data.vue",
+          "label": "大数据"
+        },
+        {
+          "slug": "status",
+          "source": "./demo/status.vue",
+          "label": "自定义状态"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "弹出位置"
+        },
+        {
+          "slug": "maxCount",
+          "source": "./demo/maxCount.vue",
+          "label": "最大选中数量"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "slider",
+      "title": "Slider",
+      "subtitle": "滑动输入条",
+      "description": "滑动型输入器，展示当前值和可选范围。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 15,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "input-number",
+          "source": "./demo/input-number.vue",
+          "label": "带输入框的滑块"
+        },
+        {
+          "slug": "icon-slider",
+          "source": "./demo/icon-slider.vue",
+          "label": "带 icon 的滑块"
+        },
+        {
+          "slug": "tip-formatter",
+          "source": "./demo/tip-formatter.vue",
+          "label": "自定义提示"
+        },
+        {
+          "slug": "event",
+          "source": "./demo/event.vue",
+          "label": "事件"
+        },
+        {
+          "slug": "mark",
+          "source": "./demo/mark.vue",
+          "label": "带标签的滑块"
+        },
+        {
+          "slug": "vertical",
+          "source": "./demo/vertical.vue",
+          "label": "垂直"
+        },
+        {
+          "slug": "show-tooltip",
+          "source": "./demo/show-tooltip.vue",
+          "label": "控制 ToolTip 的显示"
+        },
+        {
+          "slug": "reverse",
+          "source": "./demo/reverse.vue",
+          "label": "反向"
+        },
+        {
+          "slug": "draggableTrack",
+          "source": "./demo/draggableTrack.vue",
+          "label": "范围可拖拽"
+        },
+        {
+          "slug": "multiple",
+          "source": "./demo/multiple.vue",
+          "label": "多点组合"
+        },
+        {
+          "slug": "editable",
+          "source": "./demo/editable.vue",
+          "label": "动态增减节点"
+        },
+        {
+          "slug": "disabled-handle",
+          "source": "./demo/disabled-handle.vue",
+          "label": "单独禁用滑块"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "switch",
+      "title": "Switch",
+      "subtitle": "开关",
+      "description": "使用开关切换两种状态之间。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 8,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "不可用"
+        },
+        {
+          "slug": "text",
+          "source": "./demo/text.vue",
+          "label": "文字和图标"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "两种大小"
+        },
+        {
+          "slug": "loading",
+          "source": "./demo/loading.vue",
+          "label": "加载中"
+        },
+        {
+          "slug": "component-token",
+          "source": "./demo/component-token.vue",
+          "label": "自定义组件 Token"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "time-picker",
+      "title": "TimePicker",
+      "subtitle": "时间选择框",
+      "description": "输入或选择时间的控件。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 17,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "value",
+          "source": "./demo/value.vue",
+          "label": "受控组件"
+        },
+        {
+          "slug": "value-format",
+          "source": "./demo/value-format.vue",
+          "label": "值格式化"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "三种大小"
+        },
+        {
+          "slug": "need-confirm",
+          "source": "./demo/need-confirm.vue",
+          "label": "选择确认"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "禁用"
+        },
+        {
+          "slug": "hide-column",
+          "source": "./demo/hide-column.vue",
+          "label": "选择时分"
+        },
+        {
+          "slug": "interval-options",
+          "source": "./demo/interval-options.vue",
+          "label": "步长选项"
+        },
+        {
+          "slug": "addon",
+          "source": "./demo/addon.vue",
+          "label": "附加内容"
+        },
+        {
+          "slug": "12hours",
+          "source": "./demo/12hours.vue",
+          "label": "12 小时制"
+        },
+        {
+          "slug": "change-on-scroll",
+          "source": "./demo/change-on-scroll.vue",
+          "label": "滚动即改变"
+        },
+        {
+          "slug": "range-picker",
+          "source": "./demo/range-picker.vue",
+          "label": "范围选择器"
+        },
+        {
+          "slug": "variant",
+          "source": "./demo/variant.vue",
+          "label": "形态变体"
+        },
+        {
+          "slug": "status",
+          "source": "./demo/status.vue",
+          "label": "自定义状态"
+        },
+        {
+          "slug": "suffix",
+          "source": "./demo/suffix.vue",
+          "label": "前后缀"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "transfer",
+      "title": "Transfer",
+      "subtitle": "穿梭框",
+      "description": "双栏穿梭选择框。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 13,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本用法"
+        },
+        {
+          "slug": "oneWay",
+          "source": "./demo/oneWay.vue",
+          "label": "单向样式"
+        },
+        {
+          "slug": "search",
+          "source": "./demo/search.vue",
+          "label": "带搜索框"
+        },
+        {
+          "slug": "advanced",
+          "source": "./demo/advanced.vue",
+          "label": "高级用法"
+        },
+        {
+          "slug": "custom-item",
+          "source": "./demo/custom-item.vue",
+          "label": "自定义渲染"
+        },
+        {
+          "slug": "actions",
+          "source": "./demo/actions.vue",
+          "label": "自定义操作"
+        },
+        {
+          "slug": "large-data",
+          "source": "./demo/large-data.vue",
+          "label": "分页"
+        },
+        {
+          "slug": "table-transfer",
+          "source": "./demo/table-transfer.vue",
+          "label": "表格穿梭框"
+        },
+        {
+          "slug": "tree-transfer",
+          "source": "./demo/tree-transfer.vue",
+          "label": "树形穿梭框"
+        },
+        {
+          "slug": "status",
+          "source": "./demo/status.vue",
+          "label": "状态"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "语义化样式"
+        },
+        {
+          "slug": "custom-select-all-labels",
+          "source": "./demo/custom-select-all-labels.vue",
+          "label": "自定义全选文案"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "tree-select",
+      "title": "TreeSelect",
+      "subtitle": "树选择",
+      "description": "树型选择控件。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 14,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "multiple",
+          "source": "./demo/multiple.vue",
+          "label": "多选"
+        },
+        {
+          "slug": "treeData",
+          "source": "./demo/treeData.vue",
+          "label": "从数据直接生成"
+        },
+        {
+          "slug": "checkable",
+          "source": "./demo/checkable.vue",
+          "label": "可勾选"
+        },
+        {
+          "slug": "async",
+          "source": "./demo/async.vue",
+          "label": "异步加载"
+        },
+        {
+          "slug": "treeLine",
+          "source": "./demo/treeLine.vue",
+          "label": "线性样式"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "弹出位置"
+        },
+        {
+          "slug": "variant",
+          "source": "./demo/variant.vue",
+          "label": "形态变体"
+        },
+        {
+          "slug": "status",
+          "source": "./demo/status.vue",
+          "label": "状态"
+        },
+        {
+          "slug": "maxCount",
+          "source": "./demo/maxCount.vue",
+          "label": "最大选中数量"
+        },
+        {
+          "slug": "maxCountNoEffect",
+          "source": "./demo/maxCountNoEffect.vue",
+          "label": "最大选中数量不生效"
+        },
+        {
+          "slug": "suffix",
+          "source": "./demo/suffix.vue",
+          "label": "前后缀"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "upload",
+      "title": "Upload",
+      "subtitle": "上传",
+      "description": "文件选择上传和拖拽上传控件。",
+      "group": "数据录入",
+      "groupOrder": 4,
+      "demoCount": 24,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "点击上传"
+        },
+        {
+          "slug": "avatar",
+          "source": "./demo/avatar.vue",
+          "label": "用户头像"
+        },
+        {
+          "slug": "defaultFileList",
+          "source": "./demo/defaultFileList.vue",
+          "label": "已上传的文件列表"
+        },
+        {
+          "slug": "picture-card",
+          "source": "./demo/picture-card.vue",
+          "label": "照片墙"
+        },
+        {
+          "slug": "picture-circle",
+          "source": "./demo/picture-circle.vue",
+          "label": "圆形照片墙"
+        },
+        {
+          "slug": "fileList",
+          "source": "./demo/fileList.vue",
+          "label": "完全控制的上传列表"
+        },
+        {
+          "slug": "drag",
+          "source": "./demo/drag.vue",
+          "label": "拖拽上传"
+        },
+        {
+          "slug": "paste",
+          "source": "./demo/paste.vue",
+          "label": "粘贴上传"
+        },
+        {
+          "slug": "directory",
+          "source": "./demo/directory.vue",
+          "label": "文件夹上传"
+        },
+        {
+          "slug": "upload-manually",
+          "source": "./demo/upload-manually.vue",
+          "label": "手动上传"
+        },
+        {
+          "slug": "upload-png-only",
+          "source": "./demo/upload-png-only.vue",
+          "label": "只上传 png 图片"
+        },
+        {
+          "slug": "picture-style",
+          "source": "./demo/picture-style.vue",
+          "label": "图片列表样式"
+        },
+        {
+          "slug": "preview-file",
+          "source": "./demo/preview-file.vue",
+          "label": "自定义预览"
+        },
+        {
+          "slug": "max-count",
+          "source": "./demo/max-count.vue",
+          "label": "限制数量"
+        },
+        {
+          "slug": "transform-file",
+          "source": "./demo/transform-file.vue",
+          "label": "上传前转换文件"
+        },
+        {
+          "slug": "upload-with-aliyun-oss",
+          "source": "./demo/upload-with-aliyun-oss.vue",
+          "label": "阿里云 OSS"
+        },
+        {
+          "slug": "file-type",
+          "source": "./demo/file-type.vue",
+          "label": "自定义显示 icon"
+        },
+        {
+          "slug": "upload-custom-action-icon",
+          "source": "./demo/upload-custom-action-icon.vue",
+          "label": "自定义交互图标和文件信息"
+        },
+        {
+          "slug": "drag-sorting",
+          "source": "./demo/drag-sorting.vue",
+          "label": "上传列表拖拽排序"
+        },
+        {
+          "slug": "crop-image",
+          "source": "./demo/crop-image.vue",
+          "label": "上传前裁切图片"
+        },
+        {
+          "slug": "customize-progress-bar",
+          "source": "./demo/customize-progress-bar.vue",
+          "label": "自定义进度条样式"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "component-token",
+          "source": "./demo/component-token.vue",
+          "label": "组件 Token"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "avatar",
+      "title": "Avatar",
+      "subtitle": "头像",
+      "description": "用来代表用户或事物，支持图片、图标或字符展示。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 7,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基础用法"
+        },
+        {
+          "slug": "type",
+          "source": "./demo/type.vue",
+          "label": "类型"
+        },
+        {
+          "slug": "dynamic",
+          "source": "./demo/dynamic.vue",
+          "label": "自动调整字符大小"
+        },
+        {
+          "slug": "badge",
+          "source": "./demo/badge.vue",
+          "label": "带徽标的头像"
+        },
+        {
+          "slug": "group",
+          "source": "./demo/group.vue",
+          "label": "Avatar.Group"
+        },
+        {
+          "slug": "max-count",
+          "source": "./demo/max-count.vue",
+          "label": "maxCount 包含溢出元素"
+        },
+        {
+          "slug": "responsive",
+          "source": "./demo/responsive.vue",
+          "label": "响应式尺寸"
+        }
+      ]
+    },
+    {
+      "slug": "badge",
+      "title": "Badge",
+      "subtitle": "徽标数",
+      "description": "图标右上角的圆形徽标数字。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 15,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "no-wrapper",
+          "source": "./demo/no-wrapper.vue",
+          "label": "独立使用"
+        },
+        {
+          "slug": "overflow",
+          "source": "./demo/overflow.vue",
+          "label": "封顶数字"
+        },
+        {
+          "slug": "dot",
+          "source": "./demo/dot.vue",
+          "label": "讨嫌的小红点"
+        },
+        {
+          "slug": "change",
+          "source": "./demo/change.vue",
+          "label": "动态"
+        },
+        {
+          "slug": "link",
+          "source": "./demo/link.vue",
+          "label": "可点击"
+        },
+        {
+          "slug": "offset",
+          "source": "./demo/offset.vue",
+          "label": "位置偏移"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "大小"
+        },
+        {
+          "slug": "status",
+          "source": "./demo/status.vue",
+          "label": "状态点"
+        },
+        {
+          "slug": "colorful",
+          "source": "./demo/colorful.vue",
+          "label": "多彩徽标"
+        },
+        {
+          "slug": "ribbon",
+          "source": "./demo/ribbon.vue",
+          "label": "缎带"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "title",
+          "source": "./demo/title.vue",
+          "label": "自定义标题"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        },
+        {
+          "slug": "_semantic_ribbon",
+          "source": "./demo/_semantic_ribbon.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "calendar",
+      "title": "Calendar",
+      "subtitle": "日历",
+      "description": "按照日历形式展示数据的容器。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 9,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "notice-calendar",
+          "source": "./demo/notice-calendar.vue",
+          "label": "通知事项日历"
+        },
+        {
+          "slug": "card",
+          "source": "./demo/card.vue",
+          "label": "卡片模式"
+        },
+        {
+          "slug": "select",
+          "source": "./demo/select.vue",
+          "label": "选择功能"
+        },
+        {
+          "slug": "lunar",
+          "source": "./demo/lunar.vue",
+          "label": "农历日历"
+        },
+        {
+          "slug": "week",
+          "source": "./demo/week.vue",
+          "label": "周数"
+        },
+        {
+          "slug": "customize-header",
+          "source": "./demo/customize-header.vue",
+          "label": "自定义头部"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "card",
+      "title": "Card",
+      "subtitle": "卡片",
+      "description": "通用卡片容器。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 14,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "典型卡片"
+        },
+        {
+          "slug": "border-less",
+          "source": "./demo/border-less.vue",
+          "label": "无边框"
+        },
+        {
+          "slug": "simple",
+          "source": "./demo/simple.vue",
+          "label": "简洁卡片"
+        },
+        {
+          "slug": "flexible-content",
+          "source": "./demo/flexible-content.vue",
+          "label": "更灵活的内容展示"
+        },
+        {
+          "slug": "in-column",
+          "source": "./demo/in-column.vue",
+          "label": "栅格卡片"
+        },
+        {
+          "slug": "loading",
+          "source": "./demo/loading.vue",
+          "label": "预加载的卡片"
+        },
+        {
+          "slug": "grid-card",
+          "source": "./demo/grid-card.vue",
+          "label": "网格型内嵌卡片"
+        },
+        {
+          "slug": "inner",
+          "source": "./demo/inner.vue",
+          "label": "内部卡片"
+        },
+        {
+          "slug": "tabs",
+          "source": "./demo/tabs.vue",
+          "label": "带页签的卡片"
+        },
+        {
+          "slug": "meta",
+          "source": "./demo/meta.vue",
+          "label": "支持更多内容配置"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "no-body-debug",
+          "source": "./demo/no-body-debug.vue",
+          "label": "封面和操作区不渲染 body"
+        },
+        {
+          "slug": "button-alignment-debug",
+          "source": "./demo/button-alignment-debug.vue",
+          "label": "调试 Card extra 中按钮图标对齐"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "carousel",
+      "title": "Carousel",
+      "subtitle": "走马灯",
+      "description": "一组轮播的区域。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 6,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "位置"
+        },
+        {
+          "slug": "autoplay",
+          "source": "./demo/autoplay.vue",
+          "label": "自动切换"
+        },
+        {
+          "slug": "fade",
+          "source": "./demo/fade.vue",
+          "label": "渐显"
+        },
+        {
+          "slug": "arrows",
+          "source": "./demo/arrows.vue",
+          "label": "切换箭头"
+        },
+        {
+          "slug": "dot-duration",
+          "source": "./demo/dot-duration.vue",
+          "label": "进度条"
+        }
+      ]
+    },
+    {
+      "slug": "collapse",
+      "title": "Collapse",
+      "subtitle": "折叠面板",
+      "description": "可以折叠/展开的内容区域。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 14,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "折叠面板"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "面板尺寸"
+        },
+        {
+          "slug": "accordion",
+          "source": "./demo/accordion.vue",
+          "label": "手风琴"
+        },
+        {
+          "slug": "mix",
+          "source": "./demo/mix.vue",
+          "label": "面板嵌套"
+        },
+        {
+          "slug": "borderless",
+          "source": "./demo/borderless.vue",
+          "label": "简洁风格"
+        },
+        {
+          "slug": "custom",
+          "source": "./demo/custom.vue",
+          "label": "自定义面板"
+        },
+        {
+          "slug": "icon",
+          "source": "./demo/icon.vue",
+          "label": "面板图标"
+        },
+        {
+          "slug": "sfc",
+          "source": "./demo/sfc.vue",
+          "label": "标签模式"
+        },
+        {
+          "slug": "noarrow",
+          "source": "./demo/noarrow.vue",
+          "label": "隐藏箭头"
+        },
+        {
+          "slug": "extra",
+          "source": "./demo/extra.vue",
+          "label": "额外节点"
+        },
+        {
+          "slug": "ghost",
+          "source": "./demo/ghost.vue",
+          "label": "幽灵折叠面板"
+        },
+        {
+          "slug": "collapsible",
+          "source": "./demo/collapsible.vue",
+          "label": "可折叠触发区域"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构样式"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "descriptions",
+      "title": "Descriptions",
+      "subtitle": "描述列表",
+      "description": "展示多个只读字段的组合。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 10,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "border",
+          "source": "./demo/border.vue",
+          "label": "带边框的"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "自定义尺寸"
+        },
+        {
+          "slug": "responsive",
+          "source": "./demo/responsive.vue",
+          "label": "响应式"
+        },
+        {
+          "slug": "vertical",
+          "source": "./demo/vertical.vue",
+          "label": "垂直"
+        },
+        {
+          "slug": "vertical-border",
+          "source": "./demo/vertical-border.vue",
+          "label": "垂直带边框的"
+        },
+        {
+          "slug": "sfc",
+          "source": "./demo/sfc.vue",
+          "label": "SFC 模式"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "block",
+          "source": "./demo/block.vue",
+          "label": "整行"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "empty",
+      "title": "Empty",
+      "subtitle": "空状态",
+      "description": "空状态时的展示占位图。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 7,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基础用法"
+        },
+        {
+          "slug": "simple",
+          "source": "./demo/simple.vue",
+          "label": "选择图片"
+        },
+        {
+          "slug": "customize",
+          "source": "./demo/customize.vue",
+          "label": "自定义"
+        },
+        {
+          "slug": "config-provider",
+          "source": "./demo/config-provider.vue",
+          "label": "ConfigProvider"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义化结构样式"
+        },
+        {
+          "slug": "description",
+          "source": "./demo/description.vue",
+          "label": "无描述"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "image",
+      "title": "Image",
+      "subtitle": "图片",
+      "description": "可预览的图片。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 13,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本用法"
+        },
+        {
+          "slug": "fallback",
+          "source": "./demo/fallback.vue",
+          "label": "容错处理"
+        },
+        {
+          "slug": "placeholder",
+          "source": "./demo/placeholder.vue",
+          "label": "渐进加载"
+        },
+        {
+          "slug": "preview-group",
+          "source": "./demo/preview-group.vue",
+          "label": "多张图片预览"
+        },
+        {
+          "slug": "preview-group-visible",
+          "source": "./demo/preview-group-visible.vue",
+          "label": "相册模式"
+        },
+        {
+          "slug": "previewSrc",
+          "source": "./demo/previewSrc.vue",
+          "label": "自定义预览图片"
+        },
+        {
+          "slug": "controlled-preview",
+          "source": "./demo/controlled-preview.vue",
+          "label": "受控的预览"
+        },
+        {
+          "slug": "toolbarRender",
+          "source": "./demo/toolbarRender.vue",
+          "label": "自定义工具栏"
+        },
+        {
+          "slug": "imageRender",
+          "source": "./demo/imageRender.vue",
+          "label": "自定义预览内容"
+        },
+        {
+          "slug": "mask",
+          "source": "./demo/mask.vue",
+          "label": "预览遮罩"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "nested",
+          "source": "./demo/nested.vue",
+          "label": "嵌套"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "listy",
+      "title": "Listy",
+      "subtitle": "虚拟列表",
+      "description": "高性能列表，支持分组，并可为长列表开启虚拟滚动。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 11,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基础用法"
+        },
+        {
+          "slug": "row-hoverable-debug",
+          "source": "./demo/row-hoverable-debug.vue",
+          "label": "关闭行悬浮效果"
+        },
+        {
+          "slug": "virtual",
+          "source": "./demo/virtual.vue",
+          "label": "虚拟滚动"
+        },
+        {
+          "slug": "horizontal",
+          "source": "./demo/horizontal.vue",
+          "label": "横向滚动"
+        },
+        {
+          "slug": "group",
+          "source": "./demo/group.vue",
+          "label": "分组与吸顶"
+        },
+        {
+          "slug": "scroll-to",
+          "source": "./demo/scroll-to.vue",
+          "label": "滚动控制"
+        },
+        {
+          "slug": "rich",
+          "source": "./demo/rich.vue",
+          "label": "复杂内容"
+        },
+        {
+          "slug": "drag-sorting",
+          "source": "./demo/drag-sorting.vue",
+          "label": "拖拽排序"
+        },
+        {
+          "slug": "infinite",
+          "source": "./demo/infinite.vue",
+          "label": "无限加载"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "popover",
+      "title": "Popover",
+      "subtitle": "气泡卡片",
+      "description": "点击/鼠标移入元素，弹出气泡式的卡片浮层。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 9,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "trigger-type",
+          "source": "./demo/trigger-type.vue",
+          "label": "三种触发方式"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "位置"
+        },
+        {
+          "slug": "arrow",
+          "source": "./demo/arrow.vue",
+          "label": "箭头展示"
+        },
+        {
+          "slug": "shift",
+          "source": "./demo/shift.vue",
+          "label": "贴边偏移"
+        },
+        {
+          "slug": "control",
+          "source": "./demo/control.vue",
+          "label": "从浮层内关闭"
+        },
+        {
+          "slug": "hover-with-click",
+          "source": "./demo/hover-with-click.vue",
+          "label": "悬停点击弹出窗口"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "qr-code",
+      "title": "QRCode",
+      "subtitle": "二维码",
+      "description": "能够将文本转换生成二维码的组件，支持自定义配色和 Logo 配置。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 12,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "base",
+          "source": "./demo/base.vue",
+          "label": "基本使用"
+        },
+        {
+          "slug": "icon",
+          "source": "./demo/icon.vue",
+          "label": "带 Icon 的例子"
+        },
+        {
+          "slug": "status",
+          "source": "./demo/status.vue",
+          "label": "不同的状态"
+        },
+        {
+          "slug": "customStatusRender",
+          "source": "./demo/customStatusRender.vue",
+          "label": "自定义状态渲染器"
+        },
+        {
+          "slug": "type",
+          "source": "./demo/type.vue",
+          "label": "自定义渲染类型"
+        },
+        {
+          "slug": "customSize",
+          "source": "./demo/customSize.vue",
+          "label": "自定义尺寸"
+        },
+        {
+          "slug": "customColor",
+          "source": "./demo/customColor.vue",
+          "label": "自定义颜色"
+        },
+        {
+          "slug": "download",
+          "source": "./demo/download.vue",
+          "label": "下载二维码"
+        },
+        {
+          "slug": "errorLevel",
+          "source": "./demo/errorLevel.vue",
+          "label": "纠错比例"
+        },
+        {
+          "slug": "Popover",
+          "source": "./demo/Popover.vue",
+          "label": "高级用法"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "segmented",
+      "title": "Segmented",
+      "subtitle": "分段控制器",
+      "description": "用于展示多个选项并允许用户选择其中单个选项。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 13,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "vertical",
+          "source": "./demo/vertical.vue",
+          "label": "垂直方向"
+        },
+        {
+          "slug": "block",
+          "source": "./demo/block.vue",
+          "label": "block 分段选择器"
+        },
+        {
+          "slug": "shape",
+          "source": "./demo/shape.vue",
+          "label": "胶囊形状"
+        },
+        {
+          "slug": "custom",
+          "source": "./demo/custom.vue",
+          "label": "自定义渲染"
+        },
+        {
+          "slug": "dynamic",
+          "source": "./demo/dynamic.vue",
+          "label": "动态数据"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "不可用"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "三种大小"
+        },
+        {
+          "slug": "with-icon",
+          "source": "./demo/with-icon.vue",
+          "label": "设置图标"
+        },
+        {
+          "slug": "icon-only",
+          "source": "./demo/icon-only.vue",
+          "label": "只设置图标"
+        },
+        {
+          "slug": "with-name",
+          "source": "./demo/with-name.vue",
+          "label": "配合name使用"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "statistic",
+      "title": "Statistic",
+      "subtitle": "统计数值",
+      "description": "展示统计数值。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 6,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "unit",
+          "source": "./demo/unit.vue",
+          "label": "单位"
+        },
+        {
+          "slug": "card",
+          "source": "./demo/card.vue",
+          "label": "在卡片中使用"
+        },
+        {
+          "slug": "timer",
+          "source": "./demo/timer.vue",
+          "label": "计时器"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "table",
+      "title": "Table",
+      "subtitle": "表格",
+      "description": "展示行列数据。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 47,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基础用法"
+        },
+        {
+          "slug": "bordered",
+          "source": "./demo/bordered.vue",
+          "label": "带边框"
+        },
+        {
+          "slug": "ajax",
+          "source": "./demo/ajax.vue",
+          "label": "异步数据"
+        },
+        {
+          "slug": "pagination",
+          "source": "./demo/pagination.vue",
+          "label": "分页"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "尺寸"
+        },
+        {
+          "slug": "sticky",
+          "source": "./demo/sticky.vue",
+          "label": "粘性表头"
+        },
+        {
+          "slug": "fixed-header",
+          "source": "./demo/fixed-header.vue",
+          "label": "固定表头"
+        },
+        {
+          "slug": "auto-height",
+          "source": "./demo/auto-height.vue",
+          "label": "自动高度"
+        },
+        {
+          "slug": "fixed-columns",
+          "source": "./demo/fixed-columns.vue",
+          "label": "固定列"
+        },
+        {
+          "slug": "fixed-columns-header",
+          "source": "./demo/fixed-columns-header.vue",
+          "label": "固定列与表头"
+        },
+        {
+          "slug": "fixed-gapped-columns",
+          "source": "./demo/fixed-gapped-columns.vue",
+          "label": "超宽固定列"
+        },
+        {
+          "slug": "narrow",
+          "source": "./demo/narrow.vue",
+          "label": "窄屏表格"
+        },
+        {
+          "slug": "responsive",
+          "source": "./demo/responsive.vue",
+          "label": "响应式"
+        },
+        {
+          "slug": "grouping-columns",
+          "source": "./demo/grouping-columns.vue",
+          "label": "分组表头"
+        },
+        {
+          "slug": "colspan-rowspan",
+          "source": "./demo/colspan-rowspan.vue",
+          "label": "合并单元格"
+        },
+        {
+          "slug": "summary",
+          "source": "./demo/summary.vue",
+          "label": "汇总行"
+        },
+        {
+          "slug": "custom-empty",
+          "source": "./demo/custom-empty.vue",
+          "label": "自定义空状态"
+        },
+        {
+          "slug": "custom-filter-panel",
+          "source": "./demo/custom-filter-panel.vue",
+          "label": "自定义筛选"
+        },
+        {
+          "slug": "custom-filter-close",
+          "source": "./demo/custom-filter-close.vue",
+          "label": "关闭自定义筛选面板"
+        },
+        {
+          "slug": "filter-search",
+          "source": "./demo/filter-search.vue",
+          "label": "筛选搜索"
+        },
+        {
+          "slug": "filter-in-tree",
+          "source": "./demo/filter-in-tree.vue",
+          "label": "树形筛选"
+        },
+        {
+          "slug": "head",
+          "source": "./demo/head.vue",
+          "label": "排序与筛选"
+        },
+        {
+          "slug": "multiple-sorter",
+          "source": "./demo/multiple-sorter.vue",
+          "label": "多列排序"
+        },
+        {
+          "slug": "order-column",
+          "source": "./demo/order-column.vue",
+          "label": "列顺序"
+        },
+        {
+          "slug": "hidden-columns",
+          "source": "./demo/hidden-columns.vue",
+          "label": "隐藏列"
+        },
+        {
+          "slug": "drag-sorting",
+          "source": "./demo/drag-sorting.vue",
+          "label": "拖动行排序"
+        },
+        {
+          "slug": "drag-sorting-handler",
+          "source": "./demo/drag-sorting-handler.vue",
+          "label": "拖动手柄排序"
+        },
+        {
+          "slug": "resizable-column",
+          "source": "./demo/resizable-column.vue",
+          "label": "调整列宽"
+        },
+        {
+          "slug": "edit-row",
+          "source": "./demo/edit-row.vue",
+          "label": "整行编辑"
+        },
+        {
+          "slug": "edit-cell",
+          "source": "./demo/edit-cell.vue",
+          "label": "单元格编辑"
+        },
+        {
+          "slug": "ellipsis",
+          "source": "./demo/ellipsis.vue",
+          "label": "超出省略"
+        },
+        {
+          "slug": "ellipsis-custom-tooltip",
+          "source": "./demo/ellipsis-custom-tooltip.vue",
+          "label": "自定义省略提示"
+        },
+        {
+          "slug": "expand",
+          "source": "./demo/expand.vue",
+          "label": "可展开行"
+        },
+        {
+          "slug": "expand-all",
+          "source": "./demo/expand-all.vue",
+          "label": "展开全部行"
+        },
+        {
+          "slug": "expand-sticky",
+          "source": "./demo/expand-sticky.vue",
+          "label": "展开与粘性表头"
+        },
+        {
+          "slug": "nested-table",
+          "source": "./demo/nested-table.vue",
+          "label": "嵌套表格"
+        },
+        {
+          "slug": "tree-data",
+          "source": "./demo/tree-data.vue",
+          "label": "树形数据"
+        },
+        {
+          "slug": "row-selection",
+          "source": "./demo/row-selection.vue",
+          "label": "行选择"
+        },
+        {
+          "slug": "row-selection-row-click",
+          "source": "./demo/row-selection-row-click.vue",
+          "label": "点击行选中"
+        },
+        {
+          "slug": "row-selection-custom",
+          "source": "./demo/row-selection-custom.vue",
+          "label": "自定义选择"
+        },
+        {
+          "slug": "row-selection-and-operation",
+          "source": "./demo/row-selection-and-operation.vue",
+          "label": "选择与操作"
+        },
+        {
+          "slug": "reset-filter",
+          "source": "./demo/reset-filter.vue",
+          "label": "重置筛选"
+        },
+        {
+          "slug": "virtual-list",
+          "source": "./demo/virtual-list.vue",
+          "label": "虚拟列表"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义样式"
+        },
+        {
+          "slug": "dynamic-settings",
+          "source": "./demo/dynamic-settings.vue",
+          "label": "动态配置"
+        },
+        {
+          "slug": "cell-slot",
+          "source": "./demo/cell-slot.vue",
+          "label": "表头与单元格插槽"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "tag",
+      "title": "Tag",
+      "subtitle": "标签",
+      "description": "进行标记和分类的小标签。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 10,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "colorful",
+          "source": "./demo/colorful.vue",
+          "label": "多彩标签"
+        },
+        {
+          "slug": "control",
+          "source": "./demo/control.vue",
+          "label": "动态添加和删除"
+        },
+        {
+          "slug": "checkable",
+          "source": "./demo/checkable.vue",
+          "label": "可选择标签"
+        },
+        {
+          "slug": "icon",
+          "source": "./demo/icon.vue",
+          "label": "图标按钮"
+        },
+        {
+          "slug": "status",
+          "source": "./demo/status.vue",
+          "label": "预设状态的标签"
+        },
+        {
+          "slug": "customize",
+          "source": "./demo/customize.vue",
+          "label": "自定义关闭按钮"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "禁用标签"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "timeline",
+      "title": "Timeline",
+      "subtitle": "时间轴",
+      "description": "垂直展示的时间流信息。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 14,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本用法"
+        },
+        {
+          "slug": "variant",
+          "source": "./demo/variant.vue",
+          "label": "变体样式"
+        },
+        {
+          "slug": "pending",
+          "source": "./demo/pending.vue",
+          "label": "等待及排序"
+        },
+        {
+          "slug": "alternate",
+          "source": "./demo/alternate.vue",
+          "label": "交替展现"
+        },
+        {
+          "slug": "horizontal",
+          "source": "./demo/horizontal.vue",
+          "label": "水平布局"
+        },
+        {
+          "slug": "custom",
+          "source": "./demo/custom.vue",
+          "label": "自定义时间轴点"
+        },
+        {
+          "slug": "dot-render",
+          "source": "./demo/dot-render.vue",
+          "label": "自定义渲染函数"
+        },
+        {
+          "slug": "sfc",
+          "source": "./demo/sfc.vue",
+          "label": "SFC 模式"
+        },
+        {
+          "slug": "end",
+          "source": "./demo/end.vue",
+          "label": "另一侧时间轴点"
+        },
+        {
+          "slug": "title",
+          "source": "./demo/title.vue",
+          "label": "标题"
+        },
+        {
+          "slug": "title-span",
+          "source": "./demo/title-span.vue",
+          "label": "标题占比"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义化自定义"
+        },
+        {
+          "slug": "semantic",
+          "source": "./demo/semantic.vue",
+          "label": "语义化结构"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "tooltip",
+      "title": "Tooltip",
+      "subtitle": "文字提示",
+      "description": "简单的文字提示气泡框。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 12,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "smooth-transition",
+          "source": "./demo/smooth-transition.vue",
+          "label": "平滑过渡"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "位置"
+        },
+        {
+          "slug": "arrow",
+          "source": "./demo/arrow.vue",
+          "label": "箭头展示"
+        },
+        {
+          "slug": "shift",
+          "source": "./demo/shift.vue",
+          "label": "贴边偏移"
+        },
+        {
+          "slug": "force-align",
+          "source": "./demo/force-align.vue",
+          "label": "布局变化后重新对齐"
+        },
+        {
+          "slug": "colorful",
+          "source": "./demo/colorful.vue",
+          "label": "多彩文字提示"
+        },
+        {
+          "slug": "disabled",
+          "source": "./demo/disabled.vue",
+          "label": "禁用"
+        },
+        {
+          "slug": "disabled-children",
+          "source": "./demo/disabled-children.vue",
+          "label": "禁用子组件"
+        },
+        {
+          "slug": "wrap-custom-component",
+          "source": "./demo/wrap-custom-component.vue",
+          "label": "自定义子组件"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "tour",
+      "title": "Tour",
+      "subtitle": "漫游式引导",
+      "description": "用于分步引导用户了解产品功能的气泡组件。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 9,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "non-modal",
+          "source": "./demo/non-modal.vue",
+          "label": "非模态"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "位置"
+        },
+        {
+          "slug": "mask",
+          "source": "./demo/mask.vue",
+          "label": "自定义遮罩样式"
+        },
+        {
+          "slug": "indicator",
+          "source": "./demo/indicator.vue",
+          "label": "自定义指示器"
+        },
+        {
+          "slug": "actions-render",
+          "source": "./demo/actions-render.vue",
+          "label": "自定义操作按钮"
+        },
+        {
+          "slug": "gap",
+          "source": "./demo/gap.vue",
+          "label": "自定义高亮区域的样式"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "tree",
+      "title": "Tree",
+      "subtitle": "树形控件",
+      "description": "多层次的结构列表。",
+      "group": "数据展示",
+      "groupOrder": 5,
+      "demoCount": 16,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "basic-controlled",
+          "source": "./demo/basic-controlled.vue",
+          "label": "受控操作示例"
+        },
+        {
+          "slug": "draggable",
+          "source": "./demo/draggable.vue",
+          "label": "拖动示例"
+        },
+        {
+          "slug": "dynamic",
+          "source": "./demo/dynamic.vue",
+          "label": "异步数据加载"
+        },
+        {
+          "slug": "search",
+          "source": "./demo/search.vue",
+          "label": "可搜索"
+        },
+        {
+          "slug": "line",
+          "source": "./demo/line.vue",
+          "label": "连接线"
+        },
+        {
+          "slug": "customized-icon",
+          "source": "./demo/customized-icon.vue",
+          "label": "自定义图标"
+        },
+        {
+          "slug": "directory",
+          "source": "./demo/directory.vue",
+          "label": "目录"
+        },
+        {
+          "slug": "switcher-icon",
+          "source": "./demo/switcher-icon.vue",
+          "label": "自定义展开/折叠图标"
+        },
+        {
+          "slug": "virtual-scroll",
+          "source": "./demo/virtual-scroll.vue",
+          "label": "虚拟滚动"
+        },
+        {
+          "slug": "scroll-to",
+          "source": "./demo/scroll-to.vue",
+          "label": "滚动到嵌套节点"
+        },
+        {
+          "slug": "block-node",
+          "source": "./demo/block-node.vue",
+          "label": "占据整行"
+        },
+        {
+          "slug": "big-data",
+          "source": "./demo/big-data.vue",
+          "label": "大数据"
+        },
+        {
+          "slug": "multiple-line",
+          "source": "./demo/multiple-line.vue",
+          "label": "多行"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "alert",
+      "title": "Alert",
+      "subtitle": "警告提示",
+      "description": "警告提示，展现需要关注的信息。",
+      "group": "反馈",
+      "groupOrder": 6,
+      "demoCount": 14,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "style",
+          "source": "./demo/style.vue",
+          "label": "更多类型"
+        },
+        {
+          "slug": "filled",
+          "source": "./demo/filled.vue",
+          "label": "无边框"
+        },
+        {
+          "slug": "closable",
+          "source": "./demo/closable.vue",
+          "label": "可关闭"
+        },
+        {
+          "slug": "description",
+          "source": "./demo/description.vue",
+          "label": "含辅助性文字"
+        },
+        {
+          "slug": "icon",
+          "source": "./demo/icon.vue",
+          "label": "图标"
+        },
+        {
+          "slug": "banner",
+          "source": "./demo/banner.vue",
+          "label": "顶部公告"
+        },
+        {
+          "slug": "loop-banner",
+          "source": "./demo/loop-banner.vue",
+          "label": "轮播公告"
+        },
+        {
+          "slug": "smooth-closed",
+          "source": "./demo/smooth-closed.vue",
+          "label": "平滑卸载"
+        },
+        {
+          "slug": "custom-icon",
+          "source": "./demo/custom-icon.vue",
+          "label": "自定义图标"
+        },
+        {
+          "slug": "action",
+          "source": "./demo/action.vue",
+          "label": "自定义操作"
+        },
+        {
+          "slug": "component-token",
+          "source": "./demo/component-token.vue",
+          "label": "组件 Token"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "drawer",
+      "title": "Drawer",
+      "subtitle": "抽屉",
+      "description": "屏幕边缘滑出的浮层面板。",
+      "group": "反馈",
+      "groupOrder": 6,
+      "demoCount": 14,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic-right",
+          "source": "./demo/basic-right.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "自定义位置"
+        },
+        {
+          "slug": "resizable",
+          "source": "./demo/resizable.vue",
+          "label": "可调整大小"
+        },
+        {
+          "slug": "loading",
+          "source": "./demo/loading.vue",
+          "label": "加载中"
+        },
+        {
+          "slug": "extra",
+          "source": "./demo/extra.vue",
+          "label": "额外操作"
+        },
+        {
+          "slug": "render-in-current",
+          "source": "./demo/render-in-current.vue",
+          "label": "渲染在当前容器"
+        },
+        {
+          "slug": "form-in-drawer",
+          "source": "./demo/form-in-drawer.vue",
+          "label": "抽屉内表单"
+        },
+        {
+          "slug": "user-profile",
+          "source": "./demo/user-profile.vue",
+          "label": "抽屉预览"
+        },
+        {
+          "slug": "multi-level-drawer",
+          "source": "./demo/multi-level-drawer.vue",
+          "label": "多层抽屉"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "预设尺寸"
+        },
+        {
+          "slug": "mask",
+          "source": "./demo/mask.vue",
+          "label": "遮罩"
+        },
+        {
+          "slug": "closable-placement",
+          "source": "./demo/closable-placement.vue",
+          "label": "关闭按钮位置"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构样式"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "message",
+      "title": "Message",
+      "subtitle": "全局提示",
+      "description": "全局展示操作反馈信息。",
+      "group": "反馈",
+      "groupOrder": 6,
+      "demoCount": 11,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "hooks",
+          "source": "./demo/hooks.vue",
+          "label": "Hooks 用法（推荐）"
+        },
+        {
+          "slug": "other",
+          "source": "./demo/other.vue",
+          "label": "其他类型"
+        },
+        {
+          "slug": "duration",
+          "source": "./demo/duration.vue",
+          "label": "自定义时长"
+        },
+        {
+          "slug": "stack",
+          "source": "./demo/stack.vue",
+          "label": "堆叠消息"
+        },
+        {
+          "slug": "loading",
+          "source": "./demo/loading.vue",
+          "label": "加载中"
+        },
+        {
+          "slug": "thenable",
+          "source": "./demo/thenable.vue",
+          "label": "Promise 接口"
+        },
+        {
+          "slug": "custom-style",
+          "source": "./demo/custom-style.vue",
+          "label": "自定义样式"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义化结构样式"
+        },
+        {
+          "slug": "update",
+          "source": "./demo/update.vue",
+          "label": "更新消息内容"
+        },
+        {
+          "slug": "info",
+          "source": "./demo/info.vue",
+          "label": "静态方法（不推荐）"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "modal",
+      "title": "Modal",
+      "subtitle": "对话框",
+      "description": "展示一个对话框，提供标题、内容区、操作区。",
+      "group": "反馈",
+      "groupOrder": 6,
+      "demoCount": 18,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "async",
+          "source": "./demo/async.vue",
+          "label": "异步关闭"
+        },
+        {
+          "slug": "footer",
+          "source": "./demo/footer.vue",
+          "label": "自定义页脚"
+        },
+        {
+          "slug": "mask",
+          "source": "./demo/mask.vue",
+          "label": "遮罩"
+        },
+        {
+          "slug": "loading",
+          "source": "./demo/loading.vue",
+          "label": "加载中"
+        },
+        {
+          "slug": "footer-render",
+          "source": "./demo/footer-render.vue",
+          "label": "自定义页脚渲染函数"
+        },
+        {
+          "slug": "hooks",
+          "source": "./demo/hooks.vue",
+          "label": "使用 hooks 获得上下文"
+        },
+        {
+          "slug": "locale",
+          "source": "./demo/locale.vue",
+          "label": "国际化"
+        },
+        {
+          "slug": "manual",
+          "source": "./demo/manual.vue",
+          "label": "手动更新和移除"
+        },
+        {
+          "slug": "position",
+          "source": "./demo/position.vue",
+          "label": "自定义位置"
+        },
+        {
+          "slug": "button-props",
+          "source": "./demo/button-props.vue",
+          "label": "自定义页脚按钮属性"
+        },
+        {
+          "slug": "modal-render",
+          "source": "./demo/modal-render.vue",
+          "label": "自定义渲染对话框"
+        },
+        {
+          "slug": "width",
+          "source": "./demo/width.vue",
+          "label": "自定义模态的宽度"
+        },
+        {
+          "slug": "static-info",
+          "source": "./demo/static-info.vue",
+          "label": "静态方法"
+        },
+        {
+          "slug": "confirm",
+          "source": "./demo/confirm.vue",
+          "label": "静态确认对话框"
+        },
+        {
+          "slug": "confirm-router",
+          "source": "./demo/confirm-router.vue",
+          "label": "销毁确认对话框"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "notification",
+      "title": "Notification",
+      "subtitle": "通知提醒框",
+      "description": "全局展示通知提醒信息。",
+      "group": "反馈",
+      "groupOrder": 6,
+      "demoCount": 14,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "hooks",
+          "source": "./demo/hooks.vue",
+          "label": "Hooks 用法（推荐）"
+        },
+        {
+          "slug": "duration",
+          "source": "./demo/duration.vue",
+          "label": "自动关闭延时"
+        },
+        {
+          "slug": "with-icon",
+          "source": "./demo/with-icon.vue",
+          "label": "带图标的通知"
+        },
+        {
+          "slug": "with-btn",
+          "source": "./demo/with-btn.vue",
+          "label": "自定义操作按钮"
+        },
+        {
+          "slug": "custom-icon",
+          "source": "./demo/custom-icon.vue",
+          "label": "自定义图标"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "位置"
+        },
+        {
+          "slug": "custom-style",
+          "source": "./demo/custom-style.vue",
+          "label": "自定义样式"
+        },
+        {
+          "slug": "update",
+          "source": "./demo/update.vue",
+          "label": "更新通知内容"
+        },
+        {
+          "slug": "stack",
+          "source": "./demo/stack.vue",
+          "label": "堆叠"
+        },
+        {
+          "slug": "show-with-progress",
+          "source": "./demo/show-with-progress.vue",
+          "label": "显示进度条"
+        },
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "静态方法（不推荐）"
+        },
+        {
+          "slug": "progress-color",
+          "source": "./demo/progress-color.vue",
+          "label": "自定义进度条颜色"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义化结构样式"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "popconfirm",
+      "title": "Popconfirm",
+      "subtitle": "气泡确认框",
+      "description": "点击元素，弹出气泡式的确认框。",
+      "group": "反馈",
+      "groupOrder": 6,
+      "demoCount": 10,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "locale",
+          "source": "./demo/locale.vue",
+          "label": "国际化"
+        },
+        {
+          "slug": "placement",
+          "source": "./demo/placement.vue",
+          "label": "位置"
+        },
+        {
+          "slug": "shift",
+          "source": "./demo/shift.vue",
+          "label": "贴边偏移"
+        },
+        {
+          "slug": "dynamic-trigger",
+          "source": "./demo/dynamic-trigger.vue",
+          "label": "条件触发"
+        },
+        {
+          "slug": "icon",
+          "source": "./demo/icon.vue",
+          "label": "自定义 Icon 图标"
+        },
+        {
+          "slug": "async",
+          "source": "./demo/async.vue",
+          "label": "异步关闭"
+        },
+        {
+          "slug": "promise",
+          "source": "./demo/promise.vue",
+          "label": "基于 Promise 的异步关闭"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "progress",
+      "title": "Progress",
+      "subtitle": "进度条",
+      "description": "展示操作的当前进度。",
+      "group": "反馈",
+      "groupOrder": 6,
+      "demoCount": 17,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "line",
+          "source": "./demo/line.vue",
+          "label": "进度条"
+        },
+        {
+          "slug": "circle",
+          "source": "./demo/circle.vue",
+          "label": "进度圈"
+        },
+        {
+          "slug": "line-mini",
+          "source": "./demo/line-mini.vue",
+          "label": "小型进度条"
+        },
+        {
+          "slug": "circle-micro",
+          "source": "./demo/circle-micro.vue",
+          "label": "响应式进度圈"
+        },
+        {
+          "slug": "circle-mini",
+          "source": "./demo/circle-mini.vue",
+          "label": "小型进度圈"
+        },
+        {
+          "slug": "dynamic",
+          "source": "./demo/dynamic.vue",
+          "label": "动态展示"
+        },
+        {
+          "slug": "format",
+          "source": "./demo/format.vue",
+          "label": "自定义文字格式"
+        },
+        {
+          "slug": "dashboard",
+          "source": "./demo/dashboard.vue",
+          "label": "仪表盘"
+        },
+        {
+          "slug": "segment",
+          "source": "./demo/segment.vue",
+          "label": "分段进度条"
+        },
+        {
+          "slug": "linecap",
+          "source": "./demo/linecap.vue",
+          "label": "边缘形状"
+        },
+        {
+          "slug": "gradient-line",
+          "source": "./demo/gradient-line.vue",
+          "label": "自定义进度条渐变色"
+        },
+        {
+          "slug": "steps",
+          "source": "./demo/steps.vue",
+          "label": "步骤进度条"
+        },
+        {
+          "slug": "circle-steps",
+          "source": "./demo/circle-steps.vue",
+          "label": "步骤进度圈"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "尺寸"
+        },
+        {
+          "slug": "info-position",
+          "source": "./demo/info-position.vue",
+          "label": "改变进度数值位置"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构样式"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "result",
+      "title": "Result",
+      "subtitle": "结果",
+      "description": "用于反馈一系列操作任务的处理结果。",
+      "group": "反馈",
+      "groupOrder": 6,
+      "demoCount": 10,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "success",
+          "source": "./demo/success.vue",
+          "label": "Success"
+        },
+        {
+          "slug": "info",
+          "source": "./demo/info.vue",
+          "label": "Info"
+        },
+        {
+          "slug": "warning",
+          "source": "./demo/warning.vue",
+          "label": "Warning"
+        },
+        {
+          "slug": "403",
+          "source": "./demo/403.vue",
+          "label": "403"
+        },
+        {
+          "slug": "404",
+          "source": "./demo/404.vue",
+          "label": "404"
+        },
+        {
+          "slug": "500",
+          "source": "./demo/500.vue",
+          "label": "500"
+        },
+        {
+          "slug": "error",
+          "source": "./demo/error.vue",
+          "label": "Error"
+        },
+        {
+          "slug": "customIcon",
+          "source": "./demo/customIcon.vue",
+          "label": "自定义 icon"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "skeleton",
+      "title": "Skeleton",
+      "subtitle": "骨架屏",
+      "description": "在需要等待加载内容的位置提供一个占位图形组合。",
+      "group": "反馈",
+      "groupOrder": 6,
+      "demoCount": 8,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "complex",
+          "source": "./demo/complex.vue",
+          "label": "复杂的组合"
+        },
+        {
+          "slug": "active",
+          "source": "./demo/active.vue",
+          "label": "动画效果"
+        },
+        {
+          "slug": "element",
+          "source": "./demo/element.vue",
+          "label": "按钮/头像/输入框/图像/自定义节点"
+        },
+        {
+          "slug": "children",
+          "source": "./demo/children.vue",
+          "label": "包含子组件"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        },
+        {
+          "slug": "_semantic_element",
+          "source": "./demo/_semantic_element.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "spin",
+      "title": "Spin",
+      "subtitle": "加载中",
+      "description": "用于页面和区块的加载中状态。",
+      "group": "反馈",
+      "groupOrder": 6,
+      "demoCount": 11,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本用法"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "各种大小"
+        },
+        {
+          "slug": "nested",
+          "source": "./demo/nested.vue",
+          "label": "卡片加载中"
+        },
+        {
+          "slug": "tip",
+          "source": "./demo/tip.vue",
+          "label": "自定义描述文案"
+        },
+        {
+          "slug": "delay-and-debounce",
+          "source": "./demo/delay-and-debounce.vue",
+          "label": "延迟"
+        },
+        {
+          "slug": "custom-indicator",
+          "source": "./demo/custom-indicator.vue",
+          "label": "自定义指示符"
+        },
+        {
+          "slug": "percent",
+          "source": "./demo/percent.vue",
+          "label": "进度"
+        },
+        {
+          "slug": "style-class",
+          "source": "./demo/style-class.vue",
+          "label": "自定义语义结构的样式和类"
+        },
+        {
+          "slug": "fullscreen",
+          "source": "./demo/fullscreen.vue",
+          "label": "全屏"
+        },
+        {
+          "slug": "list-debug",
+          "source": "./demo/list-debug.vue",
+          "label": "嵌套调试"
+        },
+        {
+          "slug": "_semantic",
+          "source": "./demo/_semantic.vue",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "slug": "watermark",
+      "title": "Watermark",
+      "subtitle": "水印",
+      "description": "给页面的某个区域加上水印。",
+      "group": "反馈",
+      "groupOrder": 6,
+      "demoCount": 5,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "multi-line",
+          "source": "./demo/multi-line.vue",
+          "label": "多行水印"
+        },
+        {
+          "slug": "image",
+          "source": "./demo/image.vue",
+          "label": "图片水印"
+        },
+        {
+          "slug": "custom",
+          "source": "./demo/custom.vue",
+          "label": "自定义配置"
+        },
+        {
+          "slug": "portal",
+          "source": "./demo/portal.vue",
+          "label": "Modal 与 Drawer"
+        }
+      ]
+    },
+    {
+      "slug": "overview",
+      "title": "组件总览",
+      "subtitle": "",
+      "description": "",
+      "group": "其他",
+      "groupOrder": 7,
+      "demoCount": 0,
+      "migratedDemos": [],
+      "demos": []
+    },
+    {
+      "slug": "affix",
+      "title": "Affix",
+      "subtitle": "固钉",
+      "description": "将页面元素钉在可视范围。",
+      "group": "其他",
+      "groupOrder": 7,
+      "demoCount": 3,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本"
+        },
+        {
+          "slug": "on-change",
+          "source": "./demo/on-change.vue",
+          "label": "固定状态改变的回调"
+        },
+        {
+          "slug": "target",
+          "source": "./demo/target.vue",
+          "label": "滚动容器"
+        }
+      ]
+    },
+    {
+      "slug": "app",
+      "title": "App",
+      "subtitle": "包裹组件",
+      "description": "提供重置样式和提供消费上下文的默认环境。",
+      "group": "其他",
+      "groupOrder": 7,
+      "demoCount": 2,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基本用法"
+        },
+        {
+          "slug": "config",
+          "source": "./demo/config.vue",
+          "label": "Hooks 配置"
+        }
+      ]
+    },
+    {
+      "slug": "border-beam",
+      "title": "BorderBeam",
+      "subtitle": "边框流光",
+      "description": "为容器边框提供持续流动的装饰性高亮效果。",
+      "group": "其他",
+      "groupOrder": 7,
+      "demoCount": 10,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "basic",
+          "source": "./demo/basic.vue",
+          "label": "基础用法"
+        },
+        {
+          "slug": "hover",
+          "source": "./demo/hover.vue",
+          "label": "鼠标悬浮时显示"
+        },
+        {
+          "slug": "count",
+          "source": "./demo/count.vue",
+          "label": "多条流光"
+        },
+        {
+          "slug": "custom-container",
+          "source": "./demo/custom-container.vue",
+          "label": "自定义容器"
+        },
+        {
+          "slug": "customized-color",
+          "source": "./demo/customized-color.vue",
+          "label": "渐变色"
+        },
+        {
+          "slug": "duration",
+          "source": "./demo/duration.vue",
+          "label": "动画时长"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "尺寸"
+        },
+        {
+          "slug": "line-width",
+          "source": "./demo/line-width.vue",
+          "label": "线宽"
+        },
+        {
+          "slug": "non-uniform-radius",
+          "source": "./demo/non-uniform-radius.vue",
+          "label": "不规则圆角"
+        },
+        {
+          "slug": "component-token",
+          "source": "./demo/component-token.vue",
+          "label": "组件 Token"
+        }
+      ]
+    },
+    {
+      "slug": "config-provider",
+      "title": "ConfigProvider",
+      "subtitle": "全局化配置",
+      "description": "为组件提供统一的全局化配置。",
+      "group": "其他",
+      "groupOrder": 7,
+      "demoCount": 8,
+      "migratedDemos": [],
+      "demos": [
+        {
+          "slug": "locale",
+          "source": "./demo/locale.vue",
+          "label": "国际化"
+        },
+        {
+          "slug": "direction",
+          "source": "./demo/direction.vue",
+          "label": "方向"
+        },
+        {
+          "slug": "size",
+          "source": "./demo/size.vue",
+          "label": "组件尺寸"
+        },
+        {
+          "slug": "theme",
+          "source": "./demo/theme.vue",
+          "label": "主题"
+        },
+        {
+          "slug": "wave",
+          "source": "./demo/wave.vue",
+          "label": "自定义波纹"
+        },
+        {
+          "slug": "holder-render",
+          "source": "./demo/holder-render.vue",
+          "label": "静态方法"
+        },
+        {
+          "slug": "use-config",
+          "source": "./demo/use-config.vue",
+          "label": "获取配置"
+        },
+        {
+          "slug": "focus-outline",
+          "source": "./demo/focus-outline.vue",
+          "label": "聚焦描边"
+        }
+      ]
+    }
+  ]
+}

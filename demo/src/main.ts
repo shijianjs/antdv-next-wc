@@ -54,11 +54,17 @@ function slot(name: string, ...children: Array<Node | string>): HTMLElement {
 }
 
 function section(title: string, hint: string, ...children: HTMLElement[]): HTMLElement {
-  return el('section', {class: 'section'}, el('h2', {}, title), el('p', {class: 'hint'}, hint), ...children);
+  return el(
+    'antdwc-card',
+    {class: 'demo-section'},
+    slot('title', title),
+    el('p', {class: 'demo-hint'}, hint),
+    ...children,
+  );
 }
 
 function row(...children: Array<Node | string>): HTMLElement {
-  return el('div', {class: 'row'}, ...children);
+  return el('antdwc-flex', {gap: 'middle', wrap: true, class: 'demo-row'}, ...children);
 }
 
 const logBox = el('div', {class: 'log'}, '事件会出现在这里：@antdwc-*');
@@ -110,7 +116,7 @@ const buttons = section(
     el('antdwc-tag', {color: 'volcano', closable: true}, 'closable'),
     el('antdwc-badge', {count: 5}, el('antdwc-avatar', {shape: 'square', size: 40}, 'A')),
     el('antdwc-badge', {dot: true}, 'dot'),
-    el('antdwc-avatar', {size: 40, style: 'background:#1677ff'}, 'U'),
+    el('antdwc-avatar', {size: 40, class: 'demo-avatar-accent'}, 'U'),
   ),
 );
 
@@ -135,7 +141,7 @@ const flexDemo = section(
   ),
   el(
     'antdwc-row',
-    {gutter: 12, style: 'margin-top:12px'},
+    {gutter: 12, class: 'demo-stack-12'},
     el('antdwc-col', {span: 8}, el('antdwc-card', {}, 'span 8')),
     el('antdwc-col', {span: 8}, el('antdwc-card', {}, 'span 8')),
     el('antdwc-col', {span: 8}, el('antdwc-card', {}, 'span 8')),
@@ -152,7 +158,7 @@ const alertDemo = section(
   ),
   el(
     'antdwc-card',
-    {style: 'margin-top:12px', hoverable: true},
+    {class: 'demo-stack-12', hoverable: true},
     slot('title', 'Card title'),
     slot('extra', el('antdwc-typography-link', {href: '#data'}, 'more')),
     'Card body：默认插槽仍然是 light DOM 内容。',
@@ -160,7 +166,7 @@ const alertDemo = section(
   el(
     'antdwc-descriptions',
     {
-      style: 'margin-top:12px',
+      class: 'demo-stack-12',
       bordered: true,
       column: 3,
       items: [
@@ -179,15 +185,15 @@ const inputs = section(
   '4 · 表单控件（属性 + DOM 字段）',
   'v-model 在 WC 里对应「value 属性 + antdwc-update-value 事件」；options/items 这类数组用 DOM 字段赋值。',
   row(
-    el('antdwc-input', {placeholder: 'basic input', style: 'width:220px'}),
+    el('antdwc-input', {placeholder: 'basic input', class: 'demo-control-basic'}),
     el('antdwc-input', {placeholder: 'with prefix', prefix: ''}),
-    el('antdwc-input-search', {placeholder: 'search', enterButton: true, style: 'width:240px'}),
+    el('antdwc-input-search', {placeholder: 'search', enterButton: true, class: 'demo-control-search'}),
     el('antdwc-input-password', {placeholder: 'password'}),
   ),
   row(
     el('antdwc-input-number', {min: 0, max: 10, value: 3}),
     el('antdwc-select', {
-      style: 'width:180px',
+      class: 'demo-control-select',
       value: 'bj',
       options: [
         {value: 'bj', label: 'Beijing'},
@@ -212,7 +218,7 @@ const inputs = section(
     }),
   ),
   row(
-    el('antdwc-textarea', {rows: 2, placeholder: 'textarea', style: 'width:360px'}),
+    el('antdwc-textarea', {rows: 2, placeholder: 'textarea', class: 'demo-control-textarea'}),
   ),
 );
 
@@ -243,7 +249,7 @@ const navDemo = section(
   el(
     'antdwc-steps',
     {
-      style: 'margin-top:16px',
+      class: 'demo-stack-16',
       current: 1,
       items: [
         {title: 'Finished', content: 'done'},
@@ -255,7 +261,7 @@ const navDemo = section(
   el(
     'antdwc-menu',
     {
-      style: 'margin-top:16px;max-width:320px',
+      class: 'demo-stack-16-menu',
       mode: 'inline',
       items: [
         {key: 'mail', label: 'Mail'},
@@ -275,7 +281,7 @@ const navDemo = section(
   el(
     'antdwc-collapse',
     {
-      style: 'margin-top:16px',
+      class: 'demo-stack-16',
       defaultActiveKey: ['1'],
       items: [
         {key: '1', label: 'This is panel header 1', children: 'Panel content 1'},
@@ -286,7 +292,7 @@ const navDemo = section(
   el(
     'antdwc-timeline',
     {
-      style: 'margin-top:16px',
+      class: 'demo-stack-16',
       items: [
         {color: 'blue', children: 'Create a services site 2026-01-01'},
         {color: 'green', children: 'Solve initial network problems 2026-01-02'},
@@ -297,7 +303,7 @@ const navDemo = section(
   el(
     'antdwc-breadcrumb',
     {
-      style: 'margin-top:16px',
+      class: 'demo-stack-16',
       items: [{title: 'Home'}, {title: 'Application'}, {title: 'Detail'}],
     },
   ),
@@ -327,21 +333,21 @@ const feedback = section(
   el(
     'antdwc-flex',
     {gap: 32, wrap: true},
-    el('antdwc-progress', {percent: 68, style: 'width:220px'}),
+    el('antdwc-progress', {percent: 68, class: 'demo-control-progress'}),
     el('antdwc-progress', {type: 'circle', percent: 42, size: 120}),
     el('antdwc-statistic', {title: 'Active users', value: 112893, precision: 0}),
     el('antdwc-rate', {value: 3}),
-    el('antdwc-slider', {value: 40, style: 'width:200px'}),
+    el('antdwc-slider', {value: 40, class: 'demo-control-slider'}),
     el('antdwc-qrcode', {value: 'https://antdv-next.com', size: 120}),
   ),
   el(
     'antdwc-result',
-    {status: 'success', style: 'margin-top:16px'},
+    {status: 'success', class: 'demo-stack-16'},
     slot('title', 'Successfully purchased'),
     slot('subTitle', 'Order: 20261123'),
     slot('extra', el('antdwc-button', {type: 'primary'}, 'Go console')),
   ),
-  el('antdwc-skeleton', {active: true, style: 'margin-top:16px'}),
+  el('antdwc-skeleton', {active: true, class: 'demo-stack-16'}),
 );
 
 // ---------------------------------------------------------------- typography
@@ -353,15 +359,15 @@ const typography = section(
   el('antdwc-typography-paragraph', {copyable: true}, 'A paragraph with copyable support.'),
   el(
     'antdwc-layout',
-    {style: 'margin-top:16px;border-radius:8px;overflow:hidden'},
-    el('antdwc-layout-header', {style: 'background:#1677ff;color:#fff'}, 'Header'),
+    {class: 'demo-layout-frame'},
+    el('antdwc-layout-header', {}, 'Header'),
     el(
       'antdwc-layout',
       {},
-      el('antdwc-layout-sider', {width: 120, style: 'background:#001529;color:#fff'}, 'Sider'),
-      el('antdwc-layout-content', {style: 'background:#fff;min-height:80px'}, 'Content'),
+      el('antdwc-layout-sider', {width: 120}, 'Sider'),
+      el('antdwc-layout-content', {}, 'Content'),
     ),
-    el('antdwc-layout-footer', {style: 'text-align:center'}, 'Footer'),
+    el('antdwc-layout-footer', {}, 'Footer'),
   ),
 );
 
@@ -516,7 +522,7 @@ tree.treeData = treeData;
 tree.defaultExpandAll = true;
 
 const treeSelect = el<HTMLElement & {treeData: unknown[]; value: string}>('antdwc-tree-select', {
-  style: 'width: 220px',
+  class: 'demo-control-tree',
 });
 treeSelect.treeData = treeData;
 treeSelect.value = 'button';
@@ -528,10 +534,10 @@ const treeSection = section(
 );
 
 // ---------------------------------------------------------------- pickers
-const datePicker = el('antdwc-date-picker', {style: 'width: 180px', placeholder: 'Date'});
-const rangePicker = el('antdwc-range-picker', {style: 'width: 260px'});
-const timePicker = el('antdwc-time-picker', {style: 'width: 160px', placeholder: 'Time'});
-const timeRangePicker = el('antdwc-time-range-picker', {style: 'width: 220px'});
+const datePicker = el('antdwc-date-picker', {class: 'demo-control-date', placeholder: 'Date'});
+const rangePicker = el('antdwc-range-picker', {class: 'demo-control-range'});
+const timePicker = el('antdwc-time-picker', {class: 'demo-control-time', placeholder: 'Time'});
+const timeRangePicker = el('antdwc-time-range-picker', {class: 'demo-control-time-range'});
 
 const pickerSection = section(
   '13 · DatePicker / RangePicker / TimePicker',
@@ -541,7 +547,7 @@ const pickerSection = section(
 
 // ---------------------------------------------------------------- input popups
 const autoComplete = el<HTMLElement & {options: unknown[]}>('antdwc-auto-complete', {
-  style: 'width: 200px',
+  class: 'demo-control-autocomplete',
   placeholder: 'AutoComplete',
 });
 autoComplete.options = [
@@ -551,7 +557,7 @@ autoComplete.options = [
 ];
 
 const cascader = el<HTMLElement & {options: unknown[]}>('antdwc-cascader', {
-  style: 'width: 220px',
+  class: 'demo-control-cascader',
   placeholder: 'Cascader',
 });
 cascader.options = [
@@ -568,7 +574,7 @@ cascader.options = [
 ];
 
 const mentions = el<HTMLElement & {options: unknown[]}>('antdwc-mentions', {
-  style: 'width: 220px',
+  class: 'demo-control-mentions',
   placeholder: 'Type @ to mention',
 });
 mentions.options = [
@@ -617,7 +623,7 @@ const navigationSection = section(
 // ---------------------------------------------------------------- effects
 const masonry = el<HTMLElement & {items: unknown[]; columns: number; gutter: number}>(
   'antdwc-masonry',
-  {style: 'width: 360px'},
+  {class: 'demo-control-masonry'},
 );
 masonry.columns = 2;
 masonry.gutter = 12;
@@ -627,7 +633,7 @@ masonry.items = [
   {key: 'c', data: {}, height: 72, children: 'Masonry C'},
 ];
 
-const borderBeam = el('antdwc-border-beam', {style: 'width: 240px'}, 'BorderBeam content');
+const borderBeam = el('antdwc-border-beam', {class: 'demo-control-border-beam'}, 'BorderBeam content');
 
 const effectsSection = section(
   '16 · Masonry / BorderBeam',
@@ -639,13 +645,13 @@ const effectsSection = section(
 const affix = el<HTMLElement & {offsetBottom: number}>(
   'antdwc-affix',
   // Fixed bottom content overlays the rest of the page; let clicks pass through.
-  {style: 'pointer-events: none'},
+  {class: 'demo-watermark'},
   el('antdwc-button', {type: 'primary'}, 'Affix at bottom'),
 );
 affix.offsetBottom = 10;
 
 const listy = el<HTMLElement & {items: string[]; height: number}>('antdwc-listy', {
-  style: 'width: 300px',
+  class: 'demo-control-listy',
 });
 listy.height = 220;
 listy.items = Array.from({length: 8}, (_, index) => `Listy row ${index + 1}`);
@@ -696,17 +702,17 @@ const tourSection = section(
 // ---------------------------------------------------------------- containers
 const carousel = el(
   'antdwc-carousel',
-  {dots: true, style: 'width: 360px'},
-  el('div', {style: 'height: 140px; background: #1677ff; color: #fff; display: flex; align-items: center; justify-content: center;'}, 'Slide 1'),
-  el('div', {style: 'height: 140px; background: #52c41a; color: #fff; display: flex; align-items: center; justify-content: center;'}, 'Slide 2'),
-  el('div', {style: 'height: 140px; background: #faad14; color: #fff; display: flex; align-items: center; justify-content: center;'}, 'Slide 3'),
+  {dots: true, class: 'demo-control-carousel'},
+  el('div', {class: 'demo-slide demo-slide-blue'}, 'Slide 1'),
+  el('div', {class: 'demo-slide demo-slide-green'}, 'Slide 2'),
+  el('div', {class: 'demo-slide demo-slide-gold'}, 'Slide 3'),
 );
 
 const splitter = el(
   'antdwc-splitter',
-  {style: 'width: 360px; height: 140px'},
-  el('div', {style: 'height: 100%; background: #e6f4ff; display: flex; align-items: center; justify-content: center;'}, 'Panel A'),
-  el('div', {style: 'height: 100%; background: #f6ffed; display: flex; align-items: center; justify-content: center;'}, 'Panel B'),
+  {class: 'demo-control-splitter'},
+  el('div', {class: 'demo-panel demo-panel-blue'}, 'Panel A'),
+  el('div', {class: 'demo-panel demo-panel-green'}, 'Panel B'),
 );
 
 const containersSection = section(

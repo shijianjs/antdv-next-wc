@@ -33,32 +33,133 @@ body {
   flex-wrap: wrap;
 }
 
-.section {
+.demo-section {
+  display: block;
   margin-top: 40px;
-  padding: 24px;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.04);
 }
 
-.section h2 {
-  margin: 0 0 6px;
-  font-size: 18px;
-}
-
-.section .hint {
+.demo-hint {
   margin: 0 0 18px;
   color: rgba(0, 0, 0, 0.55);
   font-size: 13px;
   line-height: 1.6;
 }
 
-.section .row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
+.demo-row {
   margin-bottom: 14px;
+}
+
+.demo-avatar-accent {
+  background: #1677ff;
+}
+
+.demo-stack-12 {
+  margin-top: 12px;
+}
+
+.demo-stack-16 {
+  margin-top: 16px;
+}
+
+.demo-stack-16-menu {
+  margin-top: 16px;
+  max-width: 320px;
+}
+
+.demo-layout-frame {
+  margin-top: 16px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.demo-control-basic,
+.demo-control-autocomplete,
+.demo-control-cascader,
+.demo-control-mentions,
+.demo-control-time-range,
+.demo-control-progress,
+.demo-control-tree {
+  width: 220px;
+}
+
+.demo-control-tree {
+  align-self: flex-start;
+}
+
+.demo-control-search {
+  width: 240px;
+}
+
+.demo-control-select,
+.demo-control-date {
+  width: 180px;
+}
+
+.demo-control-time {
+  width: 160px;
+}
+
+.demo-control-range {
+  width: 260px;
+}
+
+.demo-control-textarea,
+.demo-control-masonry,
+.demo-control-carousel,
+.demo-control-listy {
+  width: 360px;
+}
+
+.demo-control-slider {
+  width: 200px;
+}
+
+.demo-control-border-beam {
+  width: 240px;
+}
+
+.demo-control-splitter {
+  width: 360px;
+  height: 140px;
+}
+
+.demo-watermark {
+  pointer-events: none;
+}
+
+.demo-slide {
+  height: 140px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.demo-slide-blue {
+  background: #1677ff;
+}
+
+.demo-slide-green {
+  background: #52c41a;
+}
+
+.demo-slide-gold {
+  background: #faad14;
+}
+
+.demo-panel {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.demo-panel-blue {
+  background: #e6f4ff;
+}
+
+.demo-panel-green {
+  background: #f6ffed;
 }
 
 .grid {

@@ -1,0 +1,7 @@
+.input-demo-control {
+  width: min(280px, 100%);
+}
+
+.input-demo-search {
+  width: min(360px, 100%);
+}

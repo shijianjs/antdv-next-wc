@@ -129,12 +129,31 @@ flowchart LR
 The full component list, exclusions and limitations live in
 [docs/development/coverage.md](docs/development/coverage.md) (Chinese).
 
+## Documentation site
+
+`site/` is the new home for upstream docs plus demos: page bodies come from `antdv-next/docs`, while
+navigation, layout and every example use `antdwc-*` and plain DOM — no Docusaurus, no Vue component
+tree. It doubles as a stress test for the wrapper.
+
+```mermaid
+flowchart LR
+  A["upstream docs Markdown"] --> B["catalog + hash router"]
+  B --> C["marked tokens → DOM"]
+  C --> D["demo registry"]
+  D --> E["antdwc-* examples"]
+```
+
+Button / Flex / Input have 11 migrated official demos; the rest stay listed with a “not migrated yet”
+note and a link to their Vue source. See [site/README.md](site/README.md) for the workflow.
+
 ## Repository
 
 ```text
 packages/antdv-next-wc/   the library (Vite ESM + tsc declarations)
-demo/                     Vite demo, plain DOM
+demo/                     stress-test demo, plain DOM, all tags
+site/                     docs + demo site (upstream Markdown + antdwc-*)
 docs/development/         progress and coverage
+docs/build/               demo / site build output
 ```
 
 ```bash
@@ -142,6 +161,7 @@ pnpm install
 pnpm test
 pnpm typecheck
 pnpm demo        # http://localhost:5173
+pnpm site        # library + docs site → docs/build/site
 pnpm build
 ```
 

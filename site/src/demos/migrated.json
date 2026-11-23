@@ -1,0 +1,5 @@
+{
+  "button": ["basic", "color-variant", "size", "disabled"],
+  "flex": ["basic", "gap", "wrap"],
+  "input": ["basic", "size", "search-input", "password-input"]
+}

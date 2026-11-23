@@ -1,0 +1,20 @@
+import {buttonDemos} from './button';
+import {flexDemos} from './flex';
+import {inputDemos} from './input';
+import type {CatalogDemo, CatalogEntry} from '../docs/catalog';
+import type {DemoDefinition} from '../docs/demo/types';
+
+const demos = [...buttonDemos, ...flexDemos, ...inputDemos];
+
+const byKey = new Map(demos.map(demo => [`${demo.component}/${demo.slug}`, demo]));
+
+export function demoFor(component: string, slug: string): DemoDefinition | undefined {
+  return byKey.get(`${component}/${slug}`);
+}
+
+/** Upstream demos that have no WC implementation yet, in upstream order. */
+export function missingDemos(entry: CatalogEntry): CatalogDemo[] {
+  return entry.demos.filter(demo => !byKey.has(`${entry.slug}/${demo.slug}`));
+}
+
+export const migratedDemoCount = demos.length;

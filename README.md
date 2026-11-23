@@ -129,12 +129,30 @@ flowchart LR
 
 完整组件清单、排除项与已知限制见 [docs/development/coverage.md](docs/development/coverage.md)。
 
+## 文档站
+
+`site/` 是官方文档 + demo 的新外壳：正文直接来自上游 `antdv-next/docs`，页面和演示全部用
+`antdwc-*` 与原生 DOM，不依赖 Docusaurus 或 Vue 组件树。它同时是这套 WC 包装的压测场。
+
+```mermaid
+flowchart LR
+  A["上游 docs Markdown"] --> B["catalog + 路由"]
+  B --> C["marked token → DOM"]
+  C --> D["demo registry"]
+  D --> E["antdwc-* 演示"]
+```
+
+当前已迁移 Button / Flex / Input 的 11 个官方 demo，其余在上游清单里带「尚未迁移」标记并链到
+Vue 源码。迁移方式与目录约定见 [site/README.md](site/README.md)。
+
 ## 仓库
 
 ```text
 packages/antdv-next-wc/   库（Vite ESM + tsc 声明）
-demo/                     Vite 演示（纯 DOM）
+demo/                     Vite 压测 demo（纯 DOM，覆盖全部标签）
+site/                     文档 + demo 站点（上游 Markdown + antdwc-*）
 docs/development/         进度与覆盖清单
+docs/build/               demo / site 构建产物
 ```
 
 ```bash
@@ -142,6 +160,7 @@ pnpm install
 pnpm test
 pnpm typecheck
 pnpm demo        # http://localhost:5173
+pnpm site        # 库 + 文档站，产物 docs/build/site
 pnpm build
 ```
 

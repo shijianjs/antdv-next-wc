@@ -1,0 +1,52 @@
+.demo-panel {
+  display: block;
+}
+
+.demo-panel-preview {
+  margin: 8px 0 16px;
+}
+
+.demo-panel-description {
+  margin: 0;
+  color: var(--docs-text-secondary);
+  line-height: 1.7;
+}
+
+.demo-panel-code {
+  margin-top: 8px;
+}
+
+.demo-panel-code summary {
+  color: var(--docs-text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.demo-panel-code pre {
+  margin: 10px 0 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #dbe7ff;
+  font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.demo-migration {
+  margin: 16px 0 12px;
+}
+
+.demo-migration-list {
+  margin-top: 10px;
+}
+
+.demo-migration-list summary {
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.demo-migration-links {
+  margin-top: 12px;
+}

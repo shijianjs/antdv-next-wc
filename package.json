@@ -13,6 +13,8 @@
     "test": "pnpm --filter antdv-next-wc test",
     "demo": "pnpm --filter @antdv-next-wc/demo dev",
     "demo:build": "pnpm --filter @antdv-next-wc/demo build",
+    "site:dev": "pnpm --filter @antdv-next-wc/site dev",
+    "site:import": "pnpm --filter @antdv-next-wc/site import-docs",
     "site": "node scripts/build-site.mjs"
   },
   "devDependencies": {

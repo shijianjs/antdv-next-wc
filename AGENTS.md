@@ -15,8 +15,8 @@ pnpm monorepo：
 | 路径 | 包名 | 说明 |
 | --- | --- | --- |
 | `packages/antdv-next-wc/` | `antdv-next-wc` | 库。Vite lib 出 ESM（`preserveModules`），`tsc` 出 `.d.ts` |
-| `demo/` | `@antdv-next-wc/demo` | Vite 演示，纯 DOM 写法，产物写 `docs/build/demo` |
-| `docs/` | 未建 | Docusaurus 文档站（中英双语），覆盖稳定后再做 |
+| `demo/` | `@antdv-next-wc/demo` | 压测 demo：纯 DOM、覆盖全部标签，产物写 `docs/build/demo` |
+| `site/` | `@antdv-next-wc/site` | 文档站：上游 Markdown + `antdwc-*` 演示，产物写 `docs/build/site` |
 
 以后包装别的模块时，在 `packages/` 下新增包，沿用同一套 workspace。
 
@@ -29,8 +29,11 @@ pnpm test             # 库的 vitest（jsdom）
 pnpm typecheck        # 所有包 tsc --noEmit
 pnpm demo             # demo dev server（http://localhost:5173）
 pnpm demo:build       # demo 产物 → docs/build/demo
-pnpm site             # scripts/build-site.mjs：库 → demo
+pnpm site:import      # 复制上游 docs pages、生成 site/src/docs/catalog.json
+pnpm site             # 库 build + 文档站 build（docs/build/site）
+pnpm --filter @antdv-next-wc/site dev   # 文档站 dev（http://127.0.0.1:5174）
 node scripts/verify-demo.mjs   # Playwright 无头验证 demo（需先起 pnpm demo）
+node scripts/verify-site.mjs   # Playwright 无头验证文档站（需先起 site dev）
 ```
 
 生产产物验证：
@@ -44,6 +47,33 @@ node scripts/verify-demo.mjs http://localhost:4173/antdv-next-wc/demo/
 不会再下载，优先用缓存。截图写到 `docs/build/demo-verify.png`（已 gitignore）。检查项包括：
 每个宿主都有 shadow root、shadow 内有内容与样式、Primary 按钮实际着色、message/notification
 服务能弹到 `document.body`。
+
+## 文档站（`site/`）
+
+```mermaid
+flowchart LR
+  A["antdv-next/docs/src/pages"] --> B["import-docs.mjs"]
+  B --> C["catalog.json"]
+  B --> D["reference/upstream/pages"]
+  C --> E["hash 路由<br/>#/components/&lt;slug&gt;"]
+  E --> F["marked token → DOM"]
+  F --> G["demo registry"]
+  G --> H["src/demos/&lt;component&gt;/*.ts"]
+  H --> I["antdwc-* 元素"]
+```
+
+- **正文来自上游 Markdown，页面自己建 DOM。** `marked` 只给 token，渲染器逐 token 建真实节点，
+  禁止 `innerHTML`；`/components/...` 链接改写成 hash 路由。
+- **demo 只写纯 WC / 原生 DOM。** 不复制上游 `.vue`，也不在 Vue SFC 里塞 `antdwc-*`。
+  未迁移的 `<demo>` 进折叠列表并链到上游源码，不伪造预览。
+- **`reference/upstream/pages` 只读。** 要更新就重跑 `pnpm site:import`，不要在里面改内容。
+- **样式走语义组件与页面 sheet。** 静态外观写在 `app.css` / 页面 `*.css`，不要往 `el()` 里塞
+  `style`；结构型 `antdwc-layout-*` 是 `display: contents`，不适合做 sticky 侧栏，外壳用原生
+  `header / aside / main`，内部仍用 `antdwc-menu` 等组件。
+- **主题在构造前决定。** `configureAntdwc` 不会更新已构造元素；切换暗色时持久化后 reload，
+  保证所有 shadow root 一起换 token。
+- **验收用真实浏览器。** `node scripts/verify-site.mjs <url>` 检查宿主数量、内联样式、路由、
+  搜索、主题和截图；不要只看 typecheck。
 
 ## 核心契约（改工厂之前先读）
 

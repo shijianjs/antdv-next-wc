@@ -1,6 +1,6 @@
-// Build the Pages artifact. Today that is the demo only; when the Docusaurus
-// site lands it must be built first, because the demo writes into its
-// `docs/build/demo` and empties that directory (`emptyOutDir`).
+// Build the Pages artifact: the library first, then the WC-native docs site.
+// The old standalone demo still builds through `pnpm demo:build`; it is no
+// longer part of the docs artifact now that `site` owns both docs and demos.
 import {spawnSync} from 'node:child_process'
 
 function run(...args) {
@@ -11,4 +11,4 @@ function run(...args) {
 }
 
 run('build')
-run('demo:build')
+run('--filter', '@antdv-next-wc/site', 'build')

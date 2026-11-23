@@ -1,0 +1,7 @@
+.flex-demo-item {
+  flex: 1 1 120px;
+}
+
+.flex-demo-wide {
+  width: 100%;
+}

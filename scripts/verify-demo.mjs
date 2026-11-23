@@ -66,6 +66,7 @@ const report = await page.evaluate(() => {
       return button ? getComputedStyle(button).backgroundColor : ''
     })(),
     bodyTextLength: document.body.innerText.trim().length,
+    lightInlineStyles: document.querySelectorAll('#root [style]').length,
     demoRootChildren: document.querySelector('#root')?.children.length ?? -1,
   }
 })
@@ -505,6 +506,7 @@ if (problems.length) {
 await browser.close()
 if (
   report.bodyTextLength === 0 ||
+  report.lightInlineStyles > 0 ||
   report.missingDefinition.length > 0 ||
   report.hostTags < 40 ||
   report.shadowHosts !== report.hostTags ||

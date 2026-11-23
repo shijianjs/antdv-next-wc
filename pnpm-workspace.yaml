@@ -4,6 +4,7 @@
 packages:
   - 'packages/*'
   - 'demo'
+  - 'site'
 
 # pnpm does not run dependency install scripts unless each one is decided here.
 # esbuild's postinstall downloads its platform binary, without which Vite
