@@ -179,6 +179,20 @@
     "size",
     "text"
   ],
+  "radio": [
+    "basic",
+    "disabled",
+    "radiogroup",
+    "radiogroup-more",
+    "radiogroup-block",
+    "radiogroup-options",
+    "radiobutton",
+    "radiogroup-with-name",
+    "size",
+    "radiobutton-solid",
+    "_semantic",
+    "_semantic_group"
+  ],
   "empty": [
     "basic",
     "simple",

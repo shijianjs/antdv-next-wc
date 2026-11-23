@@ -1,0 +1,32 @@
+.radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.radio-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.radio-split {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.radio-split > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.radio-more-input {
+  width: 220px;
+  margin-top: 8px;
+}
+
+.radio-block {
+  width: 100%;
+}

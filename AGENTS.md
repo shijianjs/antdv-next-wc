@@ -215,6 +215,13 @@ flowchart LR
    `antdwc-border-beam` 自身在 `antdwc.css` 里是 `display:block; position:relative`，等于替子容器
    提供定位上下文；页面 CSS 进不了 shadow，不要再给子容器写 `position:relative` 期望生效。
    `count` 会生成多条 `.ant-border-beam`，验收时 `.ant-border-beam` 数不等于宿主数。
+7.21 **RadioGroup 的组状态只在 `options` 路径上可靠。** 直接把 `antdwc-radio` / `antdwc-radio-button`
+   写在 `antdwc-radio-group` 下，每个子元素是独立的 Vue 应用，拿不到 RadioGroup 通过 provide 注入的
+   组上下文，checked、disabled、name 都不会联动；需要组语义时一律把选项交给 `options` 并由
+   `optionType: 'button'` / `buttonStyle: 'solid'` 表达按钮形态。`labelRender` 是 scoped slot，WC 下
+   不可用，label 只能用文本（图标用 emoji 占位）。单 Radio 用 `antdwc-update-checked`（detail 布尔），
+   RadioGroup 用 `antdwc-change`（detail 是 `{target: {value}}`）。按钮选项的选中类是
+   `.ant-radio-button-wrapper-checked`，普通选项才是 `.ant-radio-wrapper-checked`，验收按形态分开查。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

@@ -2286,6 +2286,125 @@ try {
   await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/border-beam-basic.png'})
   await page.locator('antdwc-card.demo-panel').nth(4).screenshot({path: 'docs/build/border-beam-color.png'})
 
+  await page.goto(`${base}#/components/radio`, {waitUntil: 'networkidle'})
+  await page.waitForSelector('antdwc-card.demo-panel')
+  const radioPanels = page.locator('antdwc-card.demo-panel')
+  const radioCount = await radioPanels.count()
+  const radioSummary = await page.evaluate(() => ({
+    radios: document.querySelectorAll('antdwc-radio').length,
+    groups: document.querySelectorAll('antdwc-radio-group').length,
+    buttons: document.querySelectorAll('antdwc-radio-button').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    groupValues: [...document.querySelectorAll('antdwc-radio-group')].map(group => group.value),
+  }))
+  console.log('radio', JSON.stringify({panels: radioCount, ...radioSummary}))
+  if (radioCount !== 12) throw new Error(`expected 12 radio demos, got ${radioCount}`)
+  if (radioSummary.radios !== 4 || radioSummary.groups !== 20 || radioSummary.buttons !== 0) {
+    throw new Error(`unexpected radio instance counts: ${JSON.stringify(radioSummary)}`)
+  }
+  if (radioSummary.styles !== 0) throw new Error('radio demos leave light-DOM inline styles')
+
+  const radioBasic = radioPanels.nth(0).locator('antdwc-radio').first()
+  await radioBasic.locator('label').click()
+  await page.waitForTimeout(100)
+  const radioBasicState = await radioBasic.evaluate(element => ({
+    checked: element.checked,
+    checkedClass: element.shadowRoot?.querySelector('.ant-radio-wrapper')?.className.includes('checked'),
+  }))
+  console.log('radio basic', JSON.stringify(radioBasicState))
+  if (!radioBasicState.checked || !radioBasicState.checkedClass) {
+    throw new Error(`radio basic did not stay checked: ${JSON.stringify(radioBasicState)}`)
+  }
+
+  const radioToggle = radioPanels.nth(1).locator('antdwc-button').first()
+  await radioToggle.locator('button').click()
+  await page.waitForTimeout(100)
+  const radioDisabledState = await page.evaluate(() => ({
+    label: [...document.querySelectorAll('antdwc-button')].find(button => button.textContent.includes('Toggle'))
+      ?.textContent,
+    disabled: [...document.querySelectorAll('antdwc-radio')].slice(1, 3).map(radio => radio.disabled),
+  }))
+  console.log('radio disabled', JSON.stringify(radioDisabledState))
+  if (radioDisabledState.label !== 'Toggle disabled' || radioDisabledState.disabled.some(Boolean)) {
+    throw new Error(`radio disabled toggle failed: ${JSON.stringify(radioDisabledState)}`)
+  }
+
+  const radioMorePanel = radioPanels.nth(3)
+  await radioMorePanel.locator('antdwc-radio-group').first().locator('label').filter({hasText: 'More'}).click()
+  await page.waitForTimeout(120)
+  const radioMoreState = await radioMorePanel.evaluate(panel => {
+    const group = panel.querySelector('antdwc-radio-group')
+    const input = panel.querySelector('.radio-more-input')
+    const wrapper = group?.shadowRoot?.querySelectorAll('.ant-radio-wrapper')
+    return {
+      value: group?.value,
+      hidden: input?.hidden,
+      checked: [...(wrapper ?? [])].find(node => node.textContent.includes('More'))
+        ?.className.includes('checked'),
+    }
+  })
+  console.log('radio more', JSON.stringify(radioMoreState))
+  if (radioMoreState.value !== 'More' || radioMoreState.hidden || !radioMoreState.checked) {
+    throw new Error(`radio more input did not reveal: ${JSON.stringify(radioMoreState)}`)
+  }
+
+  const radioNamed = await radioPanels.nth(7).locator('antdwc-radio-group').first().evaluate(group => ({
+    value: group.value,
+    names: [...group.shadowRoot.querySelectorAll('input')].map(input => input.name),
+  }))
+  console.log('radio named', JSON.stringify(radioNamed))
+  if (!radioNamed.names.every(name => name === 'radiogroup') || radioNamed.names.length !== 4) {
+    throw new Error(`radio group name did not reach inputs: ${JSON.stringify(radioNamed)}`)
+  }
+
+  const radioSemantic = await radioPanels.nth(11).locator('antdwc-radio-group').first().evaluate(group => {
+    const root = group.shadowRoot?.querySelector('.radio-group-semantic-root')
+    const item = group.shadowRoot?.querySelector('.radio-group-semantic-item')
+    const label = group.shadowRoot?.querySelector('.radio-group-semantic-label')
+    return {
+      background: root ? getComputedStyle(root).backgroundColor : undefined,
+      itemBorder: item ? getComputedStyle(item).borderStyle : undefined,
+      labelColor: label ? getComputedStyle(label).color : undefined,
+      itemCount: group.shadowRoot?.querySelectorAll('.radio-group-semantic-item').length,
+    }
+  })
+  console.log('radio semantic', JSON.stringify(radioSemantic))
+  if (!radioSemantic.background?.includes('246, 255, 237')) {
+    throw new Error(`radio group semantic root style missing: ${JSON.stringify(radioSemantic)}`)
+  }
+  if (radioSemantic.itemBorder !== 'dashed' || radioSemantic.itemCount !== 2) {
+    throw new Error(`radio group semantic items are wrong: ${JSON.stringify(radioSemantic)}`)
+  }
+  if (!radioSemantic.labelColor?.includes('56, 158, 13')) {
+    throw new Error(`radio group semantic label style missing: ${JSON.stringify(radioSemantic)}`)
+  }
+
+  const radioCodeErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (radioCodeErrors.length) throw new Error(`radio demos do not parse:\n${radioCodeErrors.join('\n')}`)
+  const radioRunErrors = []
+  for (let index = 0; index < radioCount; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) radioRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('radio run', JSON.stringify({errors: radioRunErrors}))
+  if (radioRunErrors.length) throw new Error(`radio playground failed:\n${radioRunErrors.join('\n')}`)
+  await radioPanels.first().screenshot({path: 'docs/build/radio-basic.png'})
+  await radioPanels.nth(3).screenshot({path: 'docs/build/radio-more.png'})
+  await radioPanels.nth(11).screenshot({path: 'docs/build/radio-semantic.png'})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
