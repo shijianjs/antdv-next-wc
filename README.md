@@ -6,7 +6,7 @@
 Web Components**：不需要 Vue，也不需要构建框架，在原生 DOM、React、Svelte、Kotlin/JS 里都能直接用
 `<antdwc-button>`、`<antdwc-select>` 这样的标签。
 
-> 本地试验阶段：覆盖 70 个组件目录中的 66 个（64 个标签族 + message / notification 服务），暂未发布 npm。
+> 本地试验阶段：覆盖 70 个组件目录中的 67 个（65 个标签族 + message / notification 服务），暂未发布 npm。
 
 ## 为什么
 
@@ -51,6 +51,30 @@ tabs.items = [
   {key: '1', label: 'Tab 1', children: 'content 1'},
   {key: '2', label: 'Tab 2', children: 'content 2'},
 ]
+```
+
+表单不依赖 DOM 祖先：`antdwc-form` 只持有 controller，`antdwc-form-item` 自包含，用 property
+显式注册。字段可以不是 form 的后代，也可以在 shadow DOM 里：
+
+```html
+<antdwc-form id="profile" layout="vertical"></antdwc-form>
+
+<antdwc-form-item id="name-field" label="用户名" name="username" required>
+  <antdwc-input placeholder="至少 3 个字符"></antdwc-input>
+</antdwc-form-item>
+
+<script>
+  const form = document.getElementById('profile')
+  const field = document.getElementById('name-field')
+  field.controller = form.controller
+  field.rules = [{min: 3, message: '用户名至少 3 个字符'}]
+
+  // 汇总校验 / 取全部值 / 重置
+  form.controller.validate().then((result) => {
+    console.log(result.valid, result.values, result.errors)
+    form.controller.resetFields()
+  })
+</script>
 ```
 
 具名插槽仍是宿主 light DOM 里的 `slot="name"`，由浏览器投影进 shadow：

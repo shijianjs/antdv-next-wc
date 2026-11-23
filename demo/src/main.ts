@@ -715,6 +715,82 @@ const containersSection = section(
   row(carousel, splitter),
 );
 
+// ---------------------------------------------------------------- form
+const form = el('antdwc-form', {layout: 'vertical'});
+const formStatus = el('p', {class: 'muted'}, '提交后由 form.controller 汇总字段值和错误。');
+const usernameItem = el(
+  'antdwc-form-item',
+  {
+    label: '用户名',
+    name: 'username',
+    required: true,
+    rules: [{min: 3, message: '用户名至少 3 个字符'}],
+    help: '留空或少于 3 个字符都会失败',
+  },
+  el('antdwc-input', {placeholder: '请输入用户名'}),
+);
+const emailItem = el(
+  'antdwc-form-item',
+  {
+    label: '邮箱',
+    name: 'email',
+    required: true,
+    rules: [{type: 'email', message: '邮箱格式不正确'}],
+  },
+  el('antdwc-input', {placeholder: 'name@example.com'}),
+);
+
+const formSubmit = el('antdwc-button', {type: 'primary'}, '提交表单');
+const formReset = el('antdwc-button', {}, '重置');
+formSubmit.addEventListener('antdwc-click', async () => {
+  const result = await (form as any).controller.validate();
+  formStatus.textContent = result.valid
+    ? `通过：${JSON.stringify(result.values)}`
+    : `失败：${result.errors.map((error: any) => error.message).join('；')}`;
+});
+formReset.addEventListener('antdwc-click', () => {
+  (form as any).controller.resetFields();
+  formStatus.textContent = '已重置。';
+});
+
+const nicknameItem = el(
+  'antdwc-form-item',
+  {
+    label: '昵称（独立 form-item）',
+    name: 'nickname',
+    required: true,
+    layout: 'vertical',
+    rules: [{min: 2, message: '昵称至少 2 个字符'}],
+    help: '没有 controller，自己校验、自己显示错误。',
+  },
+  el('antdwc-input', {placeholder: '脱离 form 使用'}),
+);
+const nicknameStatus = el('p', {class: 'muted'}, '独立字段尚未校验。');
+const nicknameCheck = el('antdwc-button', {}, '单独校验');
+nicknameCheck.addEventListener('antdwc-click', async () => {
+  const ok = await (nicknameItem as any).validate();
+  nicknameStatus.textContent = ok
+    ? '独立字段通过。'
+    : `独立字段失败：${(nicknameItem as any).getErrors().join('；')}`;
+});
+
+const formSection = section(
+  '21 · Form / FormItem（显式 controller）',
+  'form 只持有 controller，不要求字段是它的 DOM 后代；form-item 是独立元素，用 item.controller = form.controller 显式注册。两者都在 shadow DOM 中，不依赖 closest / provide。',
+  row(form),
+  el(
+    'div',
+    {class: 'form-grid'},
+    usernameItem,
+    emailItem,
+  ),
+  row(formSubmit, formReset),
+  formStatus,
+  el('div', {class: 'form-grid standalone-form'}, nicknameItem),
+  row(nicknameCheck),
+  nicknameStatus,
+);
+
 // ---------------------------------------------------------------- services
 const messageButton = el('antdwc-button', {type: 'primary'}, 'message.success');
 messageButton.addEventListener('antdwc-click', () => {
@@ -734,12 +810,23 @@ notifyButton.addEventListener('antdwc-click', () => {
 });
 
 const services = section(
-  '21 · Message / Notification（服务 API）',
+  '22 · Message / Notification（服务 API）',
   '这两个不是标签，而是全局服务：holder 自动挂到 document.body，任何框架都能直接调用。',
   row(messageButton, notificationButton, notifyButton),
 );
 
 // ---------------------------------------------------------------- assemble
-const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, pickerSection, inputPopupSection, navigationSection, effectsSection, interactionSection, uploadSection, tourSection, containersSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
+const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, pickerSection, inputPopupSection, navigationSection, effectsSection, interactionSection, uploadSection, tourSection, containersSection, formSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
 page.append(logBox);
 root.append(page);
+
+// Form items are deliberately outside <antdwc-form>'s light DOM; the only
+// connection is this explicit JavaScript object.
+function bindFormItems(): void {
+  const controller = (form as any).controller;
+  if (!controller) return;
+  (usernameItem as any).controller = controller;
+  (emailItem as any).controller = controller;
+}
+bindFormItems();
+queueMicrotask(bindFormItems);

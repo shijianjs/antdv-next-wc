@@ -75,6 +75,11 @@ node scripts/verify-demo.mjs http://localhost:4173/antdv-next-wc/demo/
    `<slot>` 只算一个 vnode；这两个标签把 light DOM 每个子元素克隆成独立 vnode。Splitter 还需要
    `cloneChildComponent: SplitterPanel`，因为它的面板内容从 child 的 `children.default` 取。克隆只复制
    tag / 属性 / 文本，事件监听和组件语义不复制，只适合纯展示子项。
+9.2 **表单不靠上下文继承。** `antdwc-form` 只持有 `controller`（可选空壳），`antdwc-form-item` 自包含并
+   通过 `item.controller = form.controller` 显式注册。不要用 `provides`、`closest('antdwc-form')`，也
+   不要把「字段必须在 form 的 light DOM 里」当契约。字段值从 `antdwc-update-value` /
+   `antdwc-update-checked` 冒泡，错误由 item 自己写 `validateStatus` / `help`；第一版只做
+   `registerField` / `validate` / `getFieldsValue` / `resetFields`，不实现动态依赖 / `scrollToError`。
 10. **原生成员冲突。** 与 `HTMLElement` / `Element` / `Node` 原型同名的 prop（`id` / `title` / `scrollWidth`、
     方法 `scroll`）一律从 props 表剔除，避免把原生成员换成属性访问器；`ariaLabel` 这类 ARIA 反射 prop 同样剔除
     （它们本来就是原生属性），`children` 也剔除、子内容走原生 slot。唯一例外是只读的 `prefix`：
@@ -139,6 +144,9 @@ packages/antdv-next-wc/src/
   `deriveProps` 给 identity 版本，需要定制渲染时走 `itemRender` slot。
 - **`required: true` 的上游 prop 在 wrapper 里一律改成非必填**：自定义元素属性天然可能缺席，
   必填交给内部组件校验或 `deriveProps` 补齐，否则外层 CE 会刷必填警告。
+- **`useHost()` 只在 `defineCustomElement` 的根组件里可用**：包在工厂里的子桥接组件拿不到宿主。
+  需要 host 的自定义绑定用工厂的 `hostProp`（例如 `{hostProp: 'antdwcHost'}`），该 prop 不会声明成
+  元素属性；不要改为在子组件里调 `useHost()` 或从 `getCurrentInstance()` 反推。
 - **jsdom 缺 `matchMedia` / `ResizeObserver` / Constructable Stylesheet**：`test/setup.ts` 已补前两者；
   样式 sheet 在 jsdom 下静默跳过，测试只断言 shadow 内的 class/DOM，不依赖实际样式。
 - **`Space` 不可包装**：间距依赖逐 child 包装 item，slot 投影无法还原；用 `antdwc-flex` 代替。

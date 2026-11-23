@@ -72,6 +72,14 @@ export interface AntdwcElementOptions {
    * child in the host's light DOM.
    */
   deriveProps?: (host: HTMLElement) => Record<string, unknown>;
+  /**
+   * Internal prop that receives the custom element host itself. It is passed to
+   * the wrapped component but is never declared on the element: used by
+   * multi-part elements whose inner bridge component needs the host to expose
+   * methods or hold shared state without relying on `useHost` in a child
+   * component.
+   */
+  hostProp?: string;
 }
 
 function pascalCase(tag: string): string {
@@ -131,10 +139,15 @@ function isAriaProp(name: string): boolean {
   return /^aria[A-Z]/.test(name) || name.startsWith('aria-');
 }
 
-function declarableProps(comp: Component, extra: Record<string, unknown>): Record<string, unknown> {
+function declarableProps(
+  comp: Component,
+  extra: Record<string, unknown>,
+  internal: Set<string>,
+): Record<string, unknown> {
   const merged = {...normalizeProps(comp), ...extra};
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(merged)) {
+    if (internal.has(key)) continue;
     if (RESERVED_PROP_NAMES.has(key) || NON_DECLARABLE_PROP_NAMES.has(key) || isAriaProp(key)) continue;
     out[key] = value;
   }
@@ -410,7 +423,11 @@ export function defineAntdwcElement(
   options: AntdwcElementOptions,
 ): VueElementConstructor {
   const slotNames = Array.from(new Set(['default', ...(options.slots ?? [])]));
-  const declared = declarableProps(component, options.extraProps ?? {});
+  const declared = declarableProps(
+    component,
+    options.extraProps ?? {},
+    new Set(options.hostProp ? [options.hostProp] : []),
+  );
   const props = relaxPropTypes(declared);
   const supportsPopupContainer = 'getPopupContainer' in declared;
   const supportsContainer = 'getContainer' in declared;
@@ -493,6 +510,8 @@ export function defineAntdwcElement(
           filterAttrs(attrs as Record<string, unknown>),
           forwarded,
         );
+
+        if (options.hostProp) (merged as any)[options.hostProp] = host;
 
         // antd's own popup container defaults to `document.body`, outside the
         // shadow root and therefore outside its styles. Keep popups inside.

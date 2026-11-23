@@ -21,6 +21,15 @@ export {AntdwcDivider} from './divider';
 export {AntdwcDropdown} from './popup';
 export {AntdwcEmpty} from './empty';
 export {AntdwcFlex} from './flex';
+export {AntdwcForm, AntdwcFormItem} from './form';
+export type {
+  AntdwcFormController,
+  AntdwcFormError,
+  AntdwcFormField,
+  AntdwcFormName,
+  AntdwcFormRule,
+  AntdwcFormValidateResult,
+} from './form';
 export {
   AntdwcCol,
   AntdwcRow,
@@ -89,6 +98,7 @@ import {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePi
 import {AntdwcAutoComplete, AntdwcCascader, AntdwcColorPicker, AntdwcMentions} from './input-popup';
 import {AntdwcEmpty} from './empty';
 import {AntdwcFlex} from './flex';
+import {AntdwcForm, AntdwcFormItem} from './form';
 import {AntdwcCol, AntdwcRow} from './grid';
 import {AntdwcInput} from './input';
 import {AntdwcInputNumber} from './input-number';
@@ -166,6 +176,8 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-flex': AntdwcFlex,
   'antdwc-float-button': AntdwcFloatButton,
   'antdwc-float-button-back-top': AntdwcFloatButtonBackTop,
+  'antdwc-form': AntdwcForm,
+  'antdwc-form-item': AntdwcFormItem,
   'antdwc-image': AntdwcImage,
   'antdwc-input': AntdwcInput,
   'antdwc-input-number': AntdwcInputNumber,
@@ -260,6 +272,8 @@ declare module 'vue' {
     'antdwc-flex': typeof AntdwcFlex;
     'antdwc-float-button': typeof AntdwcFloatButton;
     'antdwc-float-button-back-top': typeof AntdwcFloatButtonBackTop;
+    'antdwc-form': typeof AntdwcForm;
+    'antdwc-form-item': typeof AntdwcFormItem;
     'antdwc-image': typeof AntdwcImage;
     'antdwc-input': typeof AntdwcInput;
     'antdwc-input-number': typeof AntdwcInputNumber;

@@ -6,9 +6,9 @@
 pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，暂不 push。
 
 - 总计：70
-- 已完成：66（64 个标签族 + `message` / `notification` 服务）
+- 已完成：67（65 个标签族 + `message` / `notification` 服务）
 - 明确不做：3（`config-provider` / `app` / `space`）
-- 待完成：1
+- 待完成：0
 
 详细清单与判据：[docs/development/coverage.md](docs/development/coverage.md)
 
@@ -17,7 +17,7 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [x] 弹层类：`tooltip` / `popover` / `popconfirm` / `dropdown`
 - [x] 遮罩类：`modal` / `drawer` / `tour`
 - [x] 数据展示：`table` / `calendar` / `image` / `watermark` / `tree` / `tree-select` / `listy` / `masonry` / `border-beam` / `carousel` / `splitter`
-- [ ] 表单类：`form` / `form-item`（跨 CE 的 context 桥接验证）
+- [x] 表单类：`form` / `form-item`（显式 controller；form-item 自包含、可独立使用）
 - [x] 选择器：`date-picker` / `range-picker` / `time-picker` / `time-range-picker`
 - [x] 输入浮层：`auto-complete` / `cascader` / `mentions` / `color-picker`
 - [x] 其余：`transfer` / `mentions` / `upload`

@@ -67,6 +67,19 @@ body {
   gap: 16px;
 }
 
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  max-width: 720px;
+  margin-bottom: 14px;
+}
+
+.form-grid.standalone-form {
+  max-width: 360px;
+  margin-top: 18px;
+}
+
 .log {
   margin-top: 16px;
   padding: 12px 14px;

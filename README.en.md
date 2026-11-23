@@ -6,7 +6,7 @@ Framework-agnostic **Web Components** built from
 [antdv-next](https://github.com/antdv-next/antdv-next) (Ant Design Vue). No Vue, no framework —
 `<antdwc-button>`, `<antdwc-select>` and friends work in plain DOM, React, Svelte, Kotlin/JS alike.
 
-> Local experiment: 66 of the 70 upstream component directories are covered (64 tag families plus the
+> Local experiment: 67 of the 70 upstream component directories are covered (65 tag families plus the
 > message / notification services); not published to npm yet.
 
 ## Why
@@ -51,6 +51,31 @@ tabs.items = [
   {key: '1', label: 'Tab 1', children: 'content 1'},
   {key: '2', label: 'Tab 2', children: 'content 2'},
 ]
+```
+
+Forms do not depend on DOM ancestry: `antdwc-form` only holds a controller, `antdwc-form-item` is
+self-contained and registers through an explicit property. Fields may live outside the form, or in
+their own shadow roots:
+
+```html
+<antdwc-form id="profile" layout="vertical"></antdwc-form>
+
+<antdwc-form-item id="name-field" label="Username" name="username" required>
+  <antdwc-input placeholder="At least 3 characters"></antdwc-input>
+</antdwc-form-item>
+
+<script>
+  const form = document.getElementById('profile')
+  const field = document.getElementById('name-field')
+  field.controller = form.controller
+  field.rules = [{min: 3, message: 'At least 3 characters'}]
+
+  // validate all fields / read values / reset
+  form.controller.validate().then((result) => {
+    console.log(result.valid, result.values, result.errors)
+    form.controller.resetFields()
+  })
+</script>
 ```
 
 Named slots stay in the host light DOM with a `slot` attribute and are projected into the shadow:

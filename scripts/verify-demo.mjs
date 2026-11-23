@@ -378,6 +378,98 @@ const interaction = {
   })),
 }
 
+const formHost = page.locator('antdwc-form').first()
+await formHost.scrollIntoViewIfNeeded()
+const formState = await formHost.evaluate((el) => ({
+  controller: Boolean(el.controller),
+  fields: el.controller?.fieldCount ?? -1,
+  lightChildren: el.children.length,
+  shadowForm: el.shadowRoot?.querySelectorAll('form').length ?? 0,
+  shadowStyleTags: el.shadowRoot?.querySelectorAll('style').length ?? 0,
+}))
+
+const formItems = await page.locator('antdwc-form-item').evaluateAll((els) =>
+  els.map((el) => ({
+    controller: Boolean(el.controller),
+    shadowFormItem: el.shadowRoot?.querySelectorAll('.ant-form-item').length ?? 0,
+  })),
+)
+
+const clickButton = async (text) => {
+  const button = page.locator('antdwc-button').filter({ hasText: text }).first()
+  await button.evaluate((el) => {
+    el.shadowRoot?.querySelector('button')?.click()
+  })
+  await page.waitForTimeout(300)
+}
+
+await clickButton('提交表单')
+const formAfterInvalidSubmit = await page.locator('antdwc-form-item').evaluateAll((els) =>
+  els.map((el) => ({
+    errors: el.shadowRoot?.querySelectorAll('.ant-form-item-explain-error').length ?? 0,
+    text: [...(el.shadowRoot?.querySelectorAll('.ant-form-item-explain-error') ?? [])]
+      .map((node) => node.textContent?.trim())
+      .join('|'),
+  })),
+)
+
+await page
+  .locator('antdwc-form-item')
+  .nth(0)
+  .locator('antdwc-input')
+  .locator('input')
+  .fill('alice')
+await page
+  .locator('antdwc-form-item')
+  .nth(1)
+  .locator('antdwc-input')
+  .locator('input')
+  .fill('alice@example.com')
+await clickButton('提交表单')
+const formAfterValidSubmit = {
+  status: await page.locator('p.muted').filter({ hasText: '通过：' }).first().textContent(),
+  errors: await page.locator('antdwc-form-item').evaluateAll((els) =>
+    els.reduce(
+      (sum, el) => sum + (el.shadowRoot?.querySelectorAll('.ant-form-item-explain-error').length ?? 0),
+      0,
+    ),
+  ),
+}
+
+await clickButton('单独校验')
+const standaloneBefore = await page.locator('p.muted').filter({ hasText: '独立字段失败：' }).first().textContent()
+await page
+  .locator('antdwc-form-item')
+  .nth(2)
+  .locator('antdwc-input')
+  .locator('input')
+  .fill('bob')
+await clickButton('单独校验')
+const standaloneAfter = await page.locator('p.muted').filter({ hasText: '独立字段通过。' }).first().textContent()
+
+await clickButton('重置')
+const formAfterReset = {
+  itemValue: await page.locator('antdwc-form-item').nth(0).evaluate((el) => el.getValue?.()),
+  controlValue: await page.locator('antdwc-form-item').nth(0).locator('antdwc-input').evaluate((el) => el.value),
+  username: await page
+    .locator('antdwc-form-item')
+    .nth(0)
+    .locator('antdwc-input')
+    .locator('input')
+    .inputValue(),
+  status: await page.locator('p.muted').filter({ hasText: '已重置。' }).first().textContent(),
+}
+
+const formCheck = {
+  host: formState,
+  items: formItems,
+  invalidSubmit: formAfterInvalidSubmit,
+  validSubmit: formAfterValidSubmit,
+  standaloneBefore,
+  standaloneAfter,
+  afterReset: formAfterReset,
+}
+
 console.log(
   JSON.stringify(
     {
@@ -398,6 +490,7 @@ console.log(
       upload,
       tour,
       containers,
+      form: formCheck,
     },
     null,
     2,
@@ -480,7 +573,22 @@ if (
   containers.splitter.root === 0 ||
   containers.splitter.panels !== 2 ||
   containers.splitter.bars !== 1 ||
-  !containers.splitter.text
+  !containers.splitter.text ||
+  !formCheck.host.controller ||
+  formCheck.host.fields !== 2 ||
+  formCheck.host.lightChildren !== 0 ||
+  formCheck.host.shadowForm !== 1 ||
+  formCheck.items.length !== 3 ||
+  formCheck.items.filter((item) => item.controller).length !== 2 ||
+  formCheck.items.some((item) => item.shadowFormItem !== 1) ||
+  formCheck.invalidSubmit[0].errors === 0 ||
+  formCheck.invalidSubmit[1].errors === 0 ||
+  !formCheck.validSubmit.status?.includes('通过') ||
+  formCheck.validSubmit.errors !== 0 ||
+  !formCheck.standaloneBefore?.includes('失败') ||
+  !formCheck.standaloneAfter?.includes('通过') ||
+  formCheck.afterReset.username !== '' ||
+  !formCheck.afterReset.status?.includes('已重置')
 ) {
   process.exitCode = 1
 }

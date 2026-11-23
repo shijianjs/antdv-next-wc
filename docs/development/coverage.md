@@ -16,20 +16,20 @@
 | 状态 | 数量 |
 |---|---:|
 | 总计 | 70 |
-| 已完成 | 66 |
+| 已完成 | 67 |
 | 明确不做 | 3 |
-| 待完成 | 1 |
+| 待完成 | 0 |
 
-`66 + 3 + 1 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
+`67 + 3 + 0 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
 `antdwcMessage` / `antdwcNotification`。
 
-## 已完成（66）
+## 已完成（67）
 
-标签形态（64 个目录 / 81 个标签）：
+标签形态（65 个目录 / 83 个标签）：
 
 `affix` `alert` `anchor` `auto-complete` `avatar` `badge` `border-beam` `breadcrumb` `button`
 `calendar` `card` `carousel` `cascader` `checkbox` `collapse` `color-picker` `date-picker`
-`descriptions` `divider` `drawer` `dropdown` `empty` `flex` `float-button` `grid` `image` `input`
+`descriptions` `divider` `drawer` `dropdown` `empty` `flex` `float-button` `form` `grid` `image` `input`
 `input-number` `layout` `listy` `masonry` `menu` `mentions` `modal` `pagination` `popconfirm`
 `popover` `progress` `qrcode` `radio` `range-picker` `rate` `result` `segmented` `select` `skeleton`
 `slider` `spin` `splitter` `statistic` `steps` `switch` `table` `tabs` `tag` `time-picker`
@@ -49,15 +49,6 @@ holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调�
 | `config-provider` | 全局配置入口改由 `configureAntdwc()` 记录并在每个 shadow 内用 `ConfigProvider` 应用。Vue 的 provide/inject 不能跨自定义元素边界，树内 provider 元素无法可靠作用于内部组件 |
 | `app` | `App` 的价值在 `useApp()` 提供的 message/notification/modal 上下文，跨 CE 边界取不到；服务 API 直接走 `antdwcMessage` / `antdwcNotification` |
 | `space` | 间距实现是「把每个 child 包进 `.ant-space-item`」。每个元素只有一个经 slot 投影的 child，间距语义无法还原；等价能力由 `antdwc-flex`（`gap` 生效）承担 |
-
-## 待完成（1）
-
-### 数据录入 / 选择
-
-- [ ] `form`
-
-阻塞说明：`form` / `form-item` 需要跨 CE 传递 antd 的 Form context（wrapper 实例与内部组件实例的
-`provides` 桥接），尚未找到可靠方式。这是清单里最后一个未完成项。
 
 ## 已知的子组件缺口
 
@@ -193,6 +184,35 @@ slot 投影无法还原 vnode。统一改用 `items` / `options` 等 **DOM 字�
 这些标签在 `antdwc.css` 里设 `display: contents`。`Layout` 还需要知道有没有 Sider，antd 从 vnode 判断，
 工厂提供 `deriveProps(host)`，`layout.ts` 检查宿主 light DOM 子节点后传 `hasSider`。
 
+### 表单：显式 controller，而不是上下文继承
+
+Vue 的 `provide/inject` 不能穿过自定义元素的 shadow 边界；要求 `form-item` 必须是 `form` 的 light DOM
+后代、再用 `closest` 找宿主，也会把字段绑在 DOM 结构上。表单因此拆成「可选控制器 + 自包含字段」：
+
+```mermaid
+flowchart LR
+  F["antdwc-form<br/>空壳 + controller"] -->|"item.controller = form.controller"| I["antdwc-form-item<br/>自己的 value / rules / errors"]
+  I --> C["插槽里的控件<br/>antdwc-input 等"]
+  C -->|"antdwc-update-value<br/>bubbles + composed"| I
+  I -->|registerField| F
+  F -->|"validate() 遍历已注册字段"| I
+  I -->|"validateRules()"| I
+  I -->|"validateStatus / help"| C
+```
+
+- `antdwc-form` 只渲染一个 `display: contents` 的 `<form>` 壳，持有 `controller` 并派发
+  `antdwc-finish` / `antdwc-finish-failed`。它不要求字段在它的 light DOM 里，甚至可以是空的。
+- `antdwc-form-item` 自己渲染 `FormItem`、持有 `name` / `value` / `rules` / `errors` / `validating`，
+  自己调用 `antdv-next/dist/form/utils/validateUtil` 的 `validateRules`。没有 `controller` 时也能单独
+  `validate()` / `reset()` / `getValue()`。
+- 控件值从 `antdwc-update-value` / `antdwc-update-checked`（`composed: true`）冒泡进字段；错误通过
+  `FormItem` 的 `validateStatus` / `help` 显示，并把 `status="error"` 回写到插槽控件。
+- `controller` API：`registerField()` / `validate()` / `getFieldsValue()` / `getFieldValue()` /
+  `resetFields()`。第一版只做扁平与数组 name、同步规则、validate / reset；动态依赖、`scrollToError`、
+  复杂 `FormInstance` 语义未实现。
+- 工厂的 `hostProp` 只用于把宿主元素传给内部桥接组件（`antdwcHost`），不会成为元素属性；桥接组件
+  不使用 `useHost()`，因为 `useHost()` 只在 `defineCustomElement` 的根组件里可用。
+
 ### 样式与配置
 
 - `src/antdwc.css` 只做宿主 display 默认值。
@@ -219,15 +239,15 @@ slot 投影无法还原 vnode。统一改用 `items` / `options` 等 **DOM 字�
 | 命令 | 结果 |
 |---|---|
 | `pnpm typecheck` | lib + demo 均通过 |
-| `pnpm test` | 4 个测试文件、96 个用例通过（jsdom；断言查 shadow root） |
+| `pnpm test` | 5 个测试文件、100 个用例通过（jsdom；断言查 shadow root） |
 | `pnpm build` | Vite lib ESM + `preserveModules`，`dist/antdwc.css`，声明齐全 |
 | `pnpm demo:build` | demo 产物写入 `docs/build/demo` |
-| `node scripts/verify-demo.mjs`（dev） | 78 种宿主标签、78 个 shadow root、shared style 生效（Primary 按钮 `rgb(22,119,255)`）；弹层 / Modal / Drawer / 日期面板 / 输入浮层 / Upload / Tour / Carousel / Splitter 均在 shadow 内命中 |
-| `vite preview --base /antdv-next-wc/demo/` + 同一脚本 | 78 种标签、无缺失定义、无控制台错误/警告；服务 API 正常 |
-| 目视 | 全页截图 `docs/build/demo-verify.png` 覆盖 1–21 节 |
+| `node scripts/verify-demo.mjs`（dev） | 80 种宿主标签、80 个 shadow root、shared style 生效（Primary 按钮 `rgb(22,119,255)`）；弹层 / Modal / Drawer / 日期面板 / 输入浮层 / Upload / Tour / Carousel / Splitter / Form 均在 shadow 内命中 |
+| `vite preview --base /antdv-next-wc/demo/` + 同一脚本 | 80 种标签、无缺失定义、无控制台错误/警告；Form 的 2 个显式注册字段 + 1 个独立字段、校验 / 重置 / 提交均通过；服务 API 正常 |
+| 目视 | 全页截图 `docs/build/demo-verify.png` 覆盖 1–22 节 |
 
 ## 下一步（按优先级）
 
-1. `form` / `form-item`：尝试 `provides` 原型链桥接，跑通校验与提交；这是清单里最后一个组件。
-2. Docusaurus 文档站（`docs/`，中英双语）与包 README；覆盖稳定后再做。
-3. 发布流程（tag + npm trusted publishing）。
+1. Docusaurus 文档站（`docs/`，中英双语）与包 README；覆盖稳定后再做。
+2. 发布流程（tag + npm trusted publishing）。
+3. 如有需要，再补 `FormInstance` 的动态依赖、`scrollToError` 与更多控件值适配（Switch / Checkbox 等）。
