@@ -32,10 +32,10 @@
 | 组件目录（站点导航） | 72 |
 | 分组 | 7 |
 | 官方 `<demo>` 条目 | 947 |
-| 已迁移为纯 WC demo | 162 |
-| 未迁移 | 785 |
+| 已迁移为纯 WC demo | 172 |
+| 未迁移 | 775 |
 
-已迁移：`affix` 3/3、`alert` 14/14、`avatar` 7/7、`breadcrumb` 9/9、`button` 15/15、`checkbox` 9/9、`descriptions` 10/10、`divider` 9/9、`empty` 7/7、`flex` 5/5、`input` 24/24、`popover` 9/9、`rate` 9/9、`switch` 8/8、`tag` 10/10、`timeline` 14/14。未迁移条目仍显示在组件页，折叠列出并链接到
+已迁移：`affix` 3/3、`alert` 14/14、`avatar` 7/7、`breadcrumb` 9/9、`button` 15/15、`checkbox` 9/9、`descriptions` 10/10、`divider` 9/9、`empty` 7/7、`flex` 5/5、`input` 24/24、`layout` 10/10、`popover` 9/9、`rate` 9/9、`switch` 8/8、`tag` 10/10、`timeline` 14/14。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
 ## 已完成（67）
@@ -265,3 +265,4 @@ flowchart LR
 1. Docusaurus 文档站（`docs/`，中英双语）与包 README；覆盖稳定后再做。
 2. 发布流程（tag + npm trusted publishing）。
 3. 如有需要，再补 `FormInstance` 的动态依赖、`scrollToError` 与更多控件值适配（Switch / Checkbox 等）。
+

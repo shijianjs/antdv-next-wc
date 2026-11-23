@@ -149,6 +149,18 @@
     "on-change",
     "target"
   ],
+  "layout": [
+    "basic",
+    "collapsible-overlay",
+    "custom-trigger",
+    "fixed-sider",
+    "fixed",
+    "responsive",
+    "side",
+    "top-side-2",
+    "top-side",
+    "top"
+  ],
   "popover": [
     "basic",
     "trigger-type",

@@ -71,3 +71,13 @@ antdwc-layout-footer,
 antdwc-layout-sider {
   display: contents;
 }
+
+/*
+ * With the child hosts flattened, the nested `antdwc-layout` box is the real
+ * flex item. It must grow into the remaining width, otherwise a Sider + Content
+ * row collapses to max-content and leaves a blank strip.
+ */
+antdwc-layout {
+  flex: 1 1 auto;
+  min-width: 0;
+}

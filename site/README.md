@@ -119,7 +119,7 @@ props，并 `Omit` 掉 `HTMLElement` 同名成员，避免 `VueElementConstructo
 
 ## 当前迁移进度
 
-上游 72 个组件、947 条 `<demo>`。已登记 **162** 条：
+上游 72 个组件、947 条 `<demo>`。已登记 **172** 条：
 
 | 组件 | 已迁移 | 上游总数 |
 | --- | --- | --- |
@@ -134,13 +134,14 @@ props，并 `Omit` 掉 `HTMLElement` 同名成员，避免 `VueElementConstructo
 | Empty | 7 | 7 |
 | Flex | 5 | 5 |
 | Input | 24 | 24 |
+| Layout | 10 | 10 |
 | Popover | 9 | 9 |
 | Rate | 9 | 9 |
 | Switch | 8 | 8 |
 | Tag | 10 | 10 |
 | Timeline | 14 | 14 |
 
-剩余 785 条按组件批次推进：每批先补 `<demo>` 的 `render` + `code`，再更新 `migrated.json`，
+剩余 775 条按组件批次推进：每批先补 `<demo>` 的 `render` + `code`，再更新 `migrated.json`，
 最后跑 `typecheck` / `build` / `verify-site`。完整清单在 `src/docs/catalog.json`。
 
 ## 命令
@@ -164,3 +165,4 @@ node scripts/verify-site.mjs http://127.0.0.1:5174/
 - 暗色主题在元素构造前读取 localStorage 并 `configureAntdwc`，切换后整页 reload，
   让所有 shadow root 用同一套 token 重建。
 - 主 chunk 目前约 3.2MB（含 `antdv-next` 组件实现），拆包留到内容稳定后再做。
+

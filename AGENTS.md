@@ -110,7 +110,14 @@ flowchart LR
 6. **复合组件用 DOM 字段，不跟 slot 死磕。** Tabs / Steps / Menu / Collapse / Descriptions /
    Timeline / Breadcrumb 走 `items`，Select 走 `options`；属性传数组不现实，用 property。
 7. **结构型组件注意宿主盒。** `antdwc-col`、`antdwc-layout-*` 在 `src/antdwc.css` 里是
-   `display: contents`；`Layout` 通过 `deriveProps(host)` 读宿主直接子节点决定 `hasSider`。
+   `display: contents`，把 shadow 内的 `.ant-col` / `.ant-layout-*` 提升成父布局的 flex item；
+   `Layout` 通过 `deriveProps(host)` 读宿主直接子节点决定 `hasSider`。`antdwc-layout` 自身还要
+   `flex: 1 1 auto; min-width: 0`，否则「Sider + 内层 Layout」里的内层 Layout 只占 max-content，
+   右侧会留下空白条。`Layout` / `Header` / `Content` / `Footer` 上游只有 `rootClass`，页面 CSS
+   穿不进 shadow，工厂因此补了 typed `styles.root → 根节点 style` 的桥（Sider 原生就有 `styles`）。
+7.1 **包的 CSS 必须显式进站点。** `sideEffects` 写成 `"**/*.css"`；站点把包 alias 到源码入口时
+   Vite 仍会丢掉 `antdwc.css`，所以 `site/src/main.ts` 额外显式 import 一次。少了这份 CSS，宿主
+   `display: contents`、`antdwc-flex` 的 block 等默认规则全不生效，Layout 会整片塌掉。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

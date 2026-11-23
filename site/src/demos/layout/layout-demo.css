@@ -1,0 +1,111 @@
+.layout-logo,
+.layout-logo-vertical {
+  background: rgb(255 255 255 / 0.2);
+  border-radius: 6px;
+}
+
+.layout-logo {
+  flex: 0 0 120px;
+  width: 120px;
+  height: 32px;
+  margin: 16px 24px 16px 0;
+}
+
+.layout-logo-vertical {
+  height: 32px;
+  margin: 16px;
+}
+
+.layout-basic {
+  width: 100%;
+}
+
+.layout-basic-item {
+  width: calc(50% - 8px);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.layout-menu-fill {
+  flex: 1;
+  min-width: 0;
+}
+
+.layout-breadcrumb {
+  margin: 16px 0;
+}
+
+.layout-top-card {
+  min-height: 280px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.layout-side-card {
+  min-height: 360px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.layout-responsive-card,
+.layout-overlay-card {
+  padding: 24px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.layout-responsive-card {
+  min-height: 360px;
+}
+
+.layout-overlay-card {
+  min-height: 240px;
+}
+
+.layout-fixed-card {
+  min-height: 380px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.layout-fixed-sider-card {
+  padding: 24px;
+  text-align: center;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.layout-demo-body {
+  padding: 0 48px;
+}
+
+.layout-demo-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px;
+}
+
+.layout-demo-content {
+  min-height: 280px;
+  padding: 24px;
+}
+
+.layout-demo-footer {
+  text-align: center;
+}
+
+.layout-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.layout-status {
+  margin-top: 8px;
+  color: rgb(0 0 0 / 0.45);
+  font-size: 12px;
+}

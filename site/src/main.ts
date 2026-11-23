@@ -1,4 +1,7 @@
 import 'antdv-next/dist/reset.css'
+// The site aliases the package to its source entry, so import the host defaults
+// explicitly instead of relying on the package-side import surviving the alias.
+import '../../packages/antdv-next-wc/src/antdwc.css'
 import { antdwcTheme, configureAntdwc, registerAntdwc } from 'antdv-next-wc'
 
 registerAntdwc()

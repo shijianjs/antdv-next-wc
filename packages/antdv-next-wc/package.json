@@ -10,7 +10,7 @@
     "directory": "packages/antdv-next-wc"
   },
   "sideEffects": [
-    "./dist/**/*.css"
+    "**/*.css"
   ],
   "exports": {
     ".": {

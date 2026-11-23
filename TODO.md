@@ -40,8 +40,8 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - 上游 `docs/src/pages`：1301 个文件已复制到 `site/reference/upstream/pages`
 - 组件目录：72 个（7 个分组）
 - `<demo>` 条目：947 个
-- 已迁移：162 个（Affix 3 / Alert 14 / Avatar 7 / Breadcrumb 9 / Button 15 / Checkbox 9 / Descriptions 10 / Divider 9 / Empty 7 / Flex 5 / Input 24 / Popover 9 / Rate 9 / Switch 8 / Tag 10 / Timeline 14）
-- 未迁移：785 个，页面里折叠列出并链接到上游 `.vue` 源码
+- 已迁移：172 个（Affix 3 / Alert 14 / Avatar 7 / Breadcrumb 9 / Button 15 / Checkbox 9 / Descriptions 10 / Divider 9 / Empty 7 / Flex 5 / Input 24 / Layout 10 / Popover 9 / Rate 9 / Switch 8 / Tag 10 / Timeline 14）
+- 未迁移：775 个，页面里折叠列出并链接到上游 `.vue` 源码
 
 ### 注意事项
 
@@ -50,3 +50,4 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - 排除项理由必须具体（`config-provider` / `app` / `space`）。
 - 本地验证优先：`pnpm test` + `pnpm typecheck` + `node scripts/verify-demo.mjs`；生产再跑 preview。
 - 不 push；提交按项目约定（当前为本地试验阶段）。
+

@@ -9,6 +9,7 @@ import { dividerDemos } from './divider'
 import { emptyDemos } from './empty'
 import { flexDemos } from './flex'
 import { inputDemos } from './input'
+import { layoutDemos } from './layout'
 import { popoverDemos } from './popover'
 import { rateDemos } from './rate'
 import { switchDemos } from './switch'
@@ -29,6 +30,7 @@ const demos = [
   ...emptyDemos,
   ...flexDemos,
   ...inputDemos,
+  ...layoutDemos,
   ...popoverDemos,
   ...rateDemos,
   ...switchDemos,

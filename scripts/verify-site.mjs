@@ -674,6 +674,85 @@ try {
   console.log('avatar responsive', JSON.stringify(responsiveSize))
   if (responsiveSize?.xxl !== 100) throw new Error(`avatar responsive size is wrong: ${JSON.stringify(responsiveSize)}`)
 
+  await page.goto(`${base}#/components/layout`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(700)
+  const layouts = await page.evaluate(() => ({
+    demos: document.querySelectorAll('antdwc-card.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('layout', JSON.stringify(layouts))
+  await page.screenshot({path: 'docs/build/site-layout.png', fullPage: false})
+  const layoutRunErrors = []
+  for (let index = 0; index < layouts.demos; index += 1) {
+    const panel = page.locator('antdwc-card.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) layoutRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('layout run', JSON.stringify({errors: layoutRunErrors}))
+  if (layoutRunErrors.length) throw new Error(`layout playground failed:\n${layoutRunErrors.join('\n')}`)
+
+  const sideLayoutPanel = page.locator('antdwc-card.demo-panel').nth(4)
+  const sideLayoutSider = sideLayoutPanel.locator('antdwc-layout-sider').first()
+  const sideIconBefore = await sideLayoutSider.locator('[slot="trigger"]').textContent()
+  await sideLayoutSider.locator('.ant-layout-sider-trigger').first().click({force: true})
+  await page.waitForTimeout(350)
+  const sideInteraction = await sideLayoutSider.evaluate((host) => ({
+    icon: host.querySelector('[slot="trigger"]')?.textContent,
+    width: host.shadowRoot?.querySelector('.ant-layout-sider')?.getBoundingClientRect().width,
+  }))
+  console.log('layout side', JSON.stringify({before: sideIconBefore, ...sideInteraction}))
+  if (sideIconBefore !== '‹' || sideInteraction.icon !== '›' || sideInteraction.width !== 80) {
+    throw new Error(`layout side trigger did not collapse: ${JSON.stringify({before: sideIconBefore, ...sideInteraction})}`)
+  }
+
+  const customTriggerPanel = page.locator('antdwc-card.demo-panel').nth(5)
+  const customTriggerSider = customTriggerPanel.locator('antdwc-layout-sider').first()
+  await customTriggerPanel.locator('antdwc-button').first().click({force: true})
+  await page.waitForTimeout(350)
+  const customInteraction = await customTriggerSider.evaluate((host) => ({
+    collapsed: host.collapsed,
+    icon: host.ownerDocument.querySelectorAll('antdwc-card.demo-panel')[5].querySelector('antdwc-button [slot="icon"]')?.textContent,
+  }))
+  console.log('layout custom', JSON.stringify(customInteraction))
+  if (customInteraction.collapsed !== true || customInteraction.icon !== '☷') {
+    throw new Error(`layout custom trigger did not collapse: ${JSON.stringify(customInteraction)}`)
+  }
+
+  const responsiveLayoutPanel = page.locator('antdwc-card.demo-panel').nth(7)
+  await page.setViewportSize({width: 800, height: 900})
+  await page.waitForTimeout(500)
+  const breakpointStatus = await responsiveLayoutPanel.locator('.layout-status').textContent()
+  console.log('layout responsive', JSON.stringify({status: breakpointStatus}))
+  if (!(breakpointStatus?.includes('已触发') || breakpointStatus?.includes('responsive'))) {
+    throw new Error(`responsive breakpoint did not fire: ${breakpointStatus}`)
+  }
+  await page.setViewportSize({width: 1440, height: 1000})
+  await page.waitForTimeout(300)
+
+  const fixedSiderLayoutPanel = page.locator('antdwc-card.demo-panel').nth(9)
+  const fixedSiderViewport = await fixedSiderLayoutPanel.locator('antdwc-layout-sider').first().evaluate((host) => {
+    const root = host.shadowRoot?.querySelector('.ant-layout-sider')
+    return {
+      height: root?.getBoundingClientRect().height,
+      overflow: root ? getComputedStyle(root).overflow : null,
+    }
+  })
+  console.log('layout fixed-sider', JSON.stringify(fixedSiderViewport))
+  if (Math.round(fixedSiderViewport.height) !== 420 || fixedSiderViewport.overflow !== 'auto') {
+    throw new Error(`fixed-sider viewport is wrong: ${JSON.stringify(fixedSiderViewport)}`)
+  }
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
@@ -737,6 +816,9 @@ try {
   if (avatars.demos !== 7) throw new Error(`expected 7 avatar demos, got ${avatars.demos}`)
   if (avatars.errors.length) throw new Error(`avatar demos do not parse:\n${avatars.errors.join('\n')}`)
   if (avatars.styles) throw new Error(`avatar demos leave light-DOM inline styles: ${avatars.styles}`)
+  if (layouts.demos !== 10) throw new Error(`expected 10 layout demos, got ${layouts.demos}`)
+  if (layouts.errors.length) throw new Error(`layout demos do not parse:\n${layouts.errors.join('\n')}`)
+  if (layouts.styles) throw new Error(`layout demos leave light-DOM inline styles: ${layouts.styles}`)
   if (input.errors.length) throw new Error(`input demos do not parse:\n${input.errors.join('\n')}`)
   if (!input.hash.includes('/components/input')) throw new Error(`menu navigation failed: ${input.hash}`)
   if (filtered !== 1) throw new Error(`expected one Table menu item, got ${filtered}`)
