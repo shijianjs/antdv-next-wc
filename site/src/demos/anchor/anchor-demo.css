@@ -1,0 +1,94 @@
+.anchor-stage {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.anchor-stage > antdwc-anchor {
+  flex: 0 0 190px;
+}
+
+.anchor-horizontal-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.anchor-horizontal-stage antdwc-anchor {
+  order: -1;
+  width: 100%;
+}
+
+.anchor-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 300px;
+  overflow: auto;
+  border: 1px solid rgba(5, 5, 5, 0.08);
+  border-radius: 8px;
+  scroll-behavior: smooth;
+}
+
+.anchor-section {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.anchor-section[data-tone='0'] {
+  background: rgba(255, 0, 0, 0.04);
+}
+
+.anchor-section[data-tone='1'] {
+  background: rgba(0, 255, 0, 0.04);
+}
+
+.anchor-section[data-tone='2'] {
+  background: rgba(0, 0, 255, 0.04);
+}
+
+.anchor-status {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.03);
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.anchor-static-note {
+  margin-top: 12px;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+}
+
+.anchor-target-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.anchor-target-stage .anchor-scroll {
+  height: 280px;
+  margin-top: 0;
+}
+
+.anchor-target-band {
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.anchor-style-stage {
+  height: 300px;
+  overflow: auto;
+  border-radius: 8px;
+}

@@ -1,5 +1,6 @@
 import { alertDemos } from './alert'
 import { affixDemos } from './affix'
+import { anchorDemos } from './anchor'
 import { avatarDemos } from './avatar'
 import { badgeDemos } from './badge'
 import { breadcrumbDemos } from './breadcrumb'
@@ -24,6 +25,7 @@ import type { DemoDefinition } from '../docs/demo/types'
 const demos = [
   ...affixDemos,
   ...alertDemos,
+  ...anchorDemos,
   ...avatarDemos,
   ...badgeDemos,
   ...breadcrumbDemos,

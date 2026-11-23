@@ -55,6 +55,12 @@ export interface AntdwcElementOptions {
    */
   cloneDefaultChildren?: boolean;
   /**
+   * With `cloneDefaultChildren`, wrap each cloned child in this component.
+   * Splitter only reads content from the child vnode's `children.default`
+   * slots object, so its light-DOM children must become `SplitterPanel` vnodes.
+   */
+  cloneChildComponent?: Component;
+  /**
    * Props copied from each light-DOM child when `cloneDefaultChildren` is on.
    * Attributes already survive cloning; programmatic props such as an antd
    * component's `styles` object do not, because cloneNode only reads attrs.
@@ -63,11 +69,12 @@ export interface AntdwcElementOptions {
    */
   cloneProps?: string[];
   /**
-   * With `cloneDefaultChildren`, wrap each cloned child in this component.
-   * Splitter only reads content from the child vnode's `children.default`
-   * slots object, so its light-DOM children must become `SplitterPanel` vnodes.
+   * Whether a component's `getContainer` prop means "portal target". It does for
+   * Modal / Drawer, but Anchor's `getContainer` is the scroll container it
+   * tracks. Leave that one to the caller instead of rewriting it to the shadow
+   * popup host.
    */
-  cloneChildComponent?: Component;
+  autoContainer?: boolean;
   /** Exposed methods of the wrapped component to mirror on the element. */
   expose?: string[];
   /** Override the event prefix; `false` keeps the original event names. */
@@ -467,7 +474,7 @@ export function defineAntdwcElement<C extends Component>(
   );
   const props = relaxPropTypes(declared);
   const supportsPopupContainer = 'getPopupContainer' in declared;
-  const supportsContainer = 'getContainer' in declared;
+  const supportsContainer = 'getContainer' in declared && options.autoContainer !== false
 
   const excluded = new Set(options.excludeEvents ?? []);
   const events = Array.from(

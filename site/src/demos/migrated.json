@@ -211,6 +211,18 @@
     "style-class",
     "_semantic"
   ],
+  "anchor": [
+    "basic",
+    "horizontal",
+    "static",
+    "onClick",
+    "customizeHighlight",
+    "targetOffset",
+    "onChange",
+    "replace",
+    "style-class",
+    "_semantic"
+  ],
   "avatar": [
     "basic",
     "type",

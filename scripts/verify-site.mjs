@@ -959,6 +959,99 @@ try {
   await badgeChangePanel.screenshot({path: 'docs/build/badge-change.png'})
   await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/badge-basic.png'})
 
+  await page.goto(`${base}#/components/anchor`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(700)
+  const anchors = await page.evaluate(() => ({
+    demos: document.querySelectorAll('antdwc-card.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: [...document.querySelectorAll('.demo-code-editor')].flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('anchor', JSON.stringify(anchors))
+  await page.screenshot({path: 'docs/build/site-anchor.png', fullPage: false})
+  if (anchors.demos !== 10) throw new Error(`expected 10 anchor demos, got ${anchors.demos}`)
+  if (anchors.styles) throw new Error(`anchor demos leave light-DOM inline styles: ${anchors.styles}`)
+  if (anchors.errors.length) throw new Error(`anchor demos do not parse:\n${anchors.errors.join('\n')}`)
+
+  const anchorRunErrors = []
+  for (let index = 0; index < anchors.demos; index += 1) {
+    const panel = page.locator('antdwc-card.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) anchorRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('anchor run', JSON.stringify({errors: anchorRunErrors}))
+  if (anchorRunErrors.length) throw new Error(`anchor playground failed:\n${anchorRunErrors.join('\n')}`)
+
+  const basicAnchor = page.locator('antdwc-card.demo-panel').first()
+  const basicAnchorHost = basicAnchor.locator('antdwc-anchor')
+  const basicAnchorScroll = basicAnchor.locator('.anchor-scroll')
+  const basicAnchorDims = await basicAnchor.evaluate(host => {
+    const scroll = host.querySelector('.anchor-scroll')
+    const anchor = host.querySelector('antdwc-anchor')
+    return {
+      scrollHeight: scroll?.scrollHeight,
+      scrollWidth: scroll?.clientWidth,
+      anchorWidth: anchor?.getBoundingClientRect().width,
+      anchorHeight: anchor?.getBoundingClientRect().height,
+    }
+  })
+  console.log('anchor dims', JSON.stringify(basicAnchorDims))
+  await basicAnchorScroll.evaluate(element => { element.scrollTop = 0 })
+  await basicAnchorHost.getByText('Part 2', {exact: true}).click()
+  await page.waitForTimeout(700)
+  const basicAnchorAfter = {
+    hash: await page.evaluate(() => location.hash),
+    scrollTop: await basicAnchorScroll.evaluate(element => element.scrollTop),
+    active: await basicAnchorHost.evaluate(host => host.shadowRoot?.querySelector('.ant-anchor-link-active')?.textContent ?? null),
+  }
+  console.log('anchor basic', JSON.stringify(basicAnchorAfter))
+  if (basicAnchorAfter.scrollTop < 200) {
+    throw new Error(`anchor click did not scroll local container: ${JSON.stringify(basicAnchorAfter)}`)
+  }
+  if (basicAnchorAfter.hash !== '#/components/anchor') {
+    throw new Error(`anchor click rewrote the site hash route: ${basicAnchorAfter.hash}`)
+  }
+  if (basicAnchorAfter.active !== 'Part 2') {
+    throw new Error(`anchor active link is wrong: ${basicAnchorAfter.active}`)
+  }
+  await basicAnchor.screenshot({path: 'docs/build/anchor-basic.png'})
+
+  const highlightAnchor = page.locator('antdwc-card.demo-panel').nth(4)
+  const highlightActive = await highlightAnchor.locator('antdwc-anchor').evaluate(host =>
+    host.shadowRoot?.querySelector('.ant-anchor-link-active')?.textContent ?? null)
+  console.log('anchor highlight', JSON.stringify({active: highlightActive}))
+  if (highlightActive !== 'Static demo') {
+    throw new Error(`getCurrentAnchor did not fix the active link: ${highlightActive}`)
+  }
+  await highlightAnchor.screenshot({path: 'docs/build/anchor-highlight.png'})
+
+  const changeAnchor = page.locator('antdwc-card.demo-panel').nth(6)
+  await changeAnchor.locator('antdwc-anchor').getByText('Static demo', {exact: true}).click()
+  await page.waitForTimeout(700)
+  const changeAnchorStatus = await changeAnchor.locator('.anchor-status').textContent()
+  const changeAnchorHash = await page.evaluate(() => location.hash)
+  console.log('anchor change', JSON.stringify({status: changeAnchorStatus, hash: changeAnchorHash}))
+  if (changeAnchorStatus?.trim() !== 'change: #anchor-change-2') {
+    throw new Error(`anchor change event did not reach the host: ${changeAnchorStatus}`)
+  }
+  if (changeAnchorHash !== '#/components/anchor') {
+    throw new Error(`anchor change demo rewrote the hash route: ${changeAnchorHash}`)
+  }
+  await changeAnchor.screenshot({path: 'docs/build/anchor-change.png'})
+  await page.locator('antdwc-card.demo-panel').nth(1).screenshot({path: 'docs/build/anchor-horizontal.png'})
+  await page.locator('antdwc-card.demo-panel').nth(5).screenshot({path: 'docs/build/anchor-target.png'})
+  await page.locator('antdwc-card.demo-panel').nth(8).screenshot({path: 'docs/build/anchor-style.png'})
+  await page.locator('antdwc-card.demo-panel').nth(9).screenshot({path: 'docs/build/anchor-semantic.png'})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

@@ -16,6 +16,8 @@ export const AntdwcFloatButtonBackTop: AntdwcElement<typeof BackTop> = element('
 /** Anchor is driven by `items`; the `item` slot only replaces one link's content. */
 export const AntdwcAnchor: AntdwcElement<typeof Anchor> = element('antdwc-anchor', Anchor, {
   slots: ['item'],
+  // Anchor's `getContainer` is the scrolling element it watches, not a portal.
+  autoContainer: false,
 });
 
 /**

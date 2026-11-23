@@ -143,6 +143,13 @@ flowchart LR
    `text` 走命名插槽（`slot('text', 'Hippies')`）或 `text` prop，`color` 为 `pink` / `red` / `cyan` /
    `green` / `purple` / `orange` 等预设色，`placement` 缺省 `end`。宿主块级宽度由外层容器决定，
    验收要同时读 ribbon host、`.ant-ribbon-wrapper` 与内部 card 的宽度，三者一致才说明没有断链。
+7.8 **Anchor 的 `getContainer` 是滚动容器，不是弹层容器。** 工厂默认会把任何声明了 `getContainer`
+   的组件指向 shadow 内的 popup host；Anchor 必须用 `autoContainer: false` 跳过这一步，否则它会去
+   监听一个空的弹层 div。demo 里把 `getContainer` 设成卡片内 `.anchor-scroll`，并用
+   `antdwc-click` 的 `preventDefault()` 拦掉 `pushState` / `replaceState`：站点是 hash 路由，锚点
+   真实写 history 会把 `#/components/anchor` 换成 `#part-1`，整页直接失去路由。`affix` 在卡片内
+   一律关掉，否则目录浮到视口。`getCurrentAnchor` / `styles` 这类函数 prop 只能通过元素属性赋值，
+   不能写成 HTML attribute。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。
