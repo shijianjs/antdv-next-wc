@@ -1,5 +1,6 @@
 import type {VueElementConstructor} from 'vue';
 
+export {AntdwcAffix} from './affix';
 export {AntdwcAlert} from './alert';
 export {AntdwcAvatar} from './avatar';
 export {AntdwcBadge} from './badge';
@@ -11,6 +12,7 @@ export {AntdwcCollapse} from './collapse';
 export {AntdwcDescriptions} from './descriptions';
 export {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
 export {AntdwcBorderBeam, AntdwcMasonry} from './effects';
+export {AntdwcListy} from './listy';
 export {AntdwcAnchor, AntdwcFloatButton, AntdwcFloatButtonBackTop, AntdwcTransfer} from './navigation';
 export {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
 export {AntdwcAutoComplete, AntdwcCascader, AntdwcColorPicker, AntdwcMentions} from './input-popup';
@@ -53,6 +55,7 @@ export {AntdwcTable} from './table';
 export {AntdwcTabs} from './tabs';
 export {AntdwcTag} from './tag';
 export {AntdwcTooltip} from './popup';
+export {AntdwcTour} from './tour';
 export {AntdwcTextarea} from './textarea';
 export {AntdwcTimeline} from './timeline';
 export {AntdwcTree, AntdwcTreeSelect} from './tree';
@@ -62,7 +65,9 @@ export {
   AntdwcTypographyText,
   AntdwcTypographyTitle,
 } from './typography';
+export {AntdwcUpload} from './upload';
 
+import {AntdwcAffix} from './affix';
 import {AntdwcAlert} from './alert';
 import {AntdwcAvatar} from './avatar';
 import {AntdwcBadge} from './badge';
@@ -75,6 +80,7 @@ import {AntdwcDescriptions} from './descriptions';
 import {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
 import {AntdwcDivider} from './divider';
 import {AntdwcBorderBeam, AntdwcMasonry} from './effects';
+import {AntdwcListy} from './listy';
 import {AntdwcAnchor, AntdwcFloatButton, AntdwcFloatButtonBackTop, AntdwcTransfer} from './navigation';
 import {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
 import {AntdwcAutoComplete, AntdwcCascader, AntdwcColorPicker, AntdwcMentions} from './input-popup';
@@ -96,6 +102,7 @@ import {AntdwcMenu} from './menu';
 import {AntdwcDrawer, AntdwcModal} from './modal';
 import {AntdwcPagination} from './pagination';
 import {AntdwcPopconfirm, AntdwcPopover, AntdwcTooltip, AntdwcDropdown} from './popup';
+import {AntdwcTour} from './tour';
 import {AntdwcProgress} from './progress';
 import {AntdwcQrcode} from './qrcode';
 import {AntdwcRadio, AntdwcRadioButton, AntdwcRadioGroup} from './radio';
@@ -121,12 +128,14 @@ import {
   AntdwcTypographyText,
   AntdwcTypographyTitle,
 } from './typography';
+import {AntdwcUpload} from './upload';
 
 /**
  * Every element this package ships, keyed by tag. Each module registers itself
  * on import; this map is for "define all" convenience and for lookups.
  */
 export const antdwcElements: Record<string, VueElementConstructor> = {
+  'antdwc-affix': AntdwcAffix,
   'antdwc-alert': AntdwcAlert,
   'antdwc-anchor': AntdwcAnchor,
   'antdwc-auto-complete': AntdwcAutoComplete,
@@ -162,6 +171,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-layout-footer': AntdwcLayoutFooter,
   'antdwc-layout-header': AntdwcLayoutHeader,
   'antdwc-layout-sider': AntdwcLayoutSider,
+  'antdwc-listy': AntdwcListy,
   'antdwc-masonry': AntdwcMasonry,
   'antdwc-menu': AntdwcMenu,
   'antdwc-mentions': AntdwcMentions,
@@ -194,6 +204,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-time-range-picker': AntdwcTimeRangePicker,
   'antdwc-timeline': AntdwcTimeline,
   'antdwc-tooltip': AntdwcTooltip,
+  'antdwc-tour': AntdwcTour,
   'antdwc-transfer': AntdwcTransfer,
   'antdwc-tree': AntdwcTree,
   'antdwc-tree-select': AntdwcTreeSelect,
@@ -202,6 +213,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-typography-paragraph': AntdwcTypographyParagraph,
   'antdwc-typography-text': AntdwcTypographyText,
   'antdwc-typography-title': AntdwcTypographyTitle,
+  'antdwc-upload': AntdwcUpload,
 };
 
 /** Defines every element (idempotent). Optional `tags` narrows the set. */
@@ -215,6 +227,7 @@ export function registerAntdwc(tags?: string[]): void {
 
 declare module 'vue' {
   interface GlobalComponents {
+    'antdwc-affix': typeof AntdwcAffix;
     'antdwc-alert': typeof AntdwcAlert;
     'antdwc-anchor': typeof AntdwcAnchor;
     'antdwc-auto-complete': typeof AntdwcAutoComplete;
@@ -250,6 +263,7 @@ declare module 'vue' {
     'antdwc-layout-footer': typeof AntdwcLayoutFooter;
     'antdwc-layout-header': typeof AntdwcLayoutHeader;
     'antdwc-layout-sider': typeof AntdwcLayoutSider;
+    'antdwc-listy': typeof AntdwcListy;
     'antdwc-masonry': typeof AntdwcMasonry;
     'antdwc-menu': typeof AntdwcMenu;
     'antdwc-mentions': typeof AntdwcMentions;
@@ -282,6 +296,7 @@ declare module 'vue' {
     'antdwc-time-range-picker': typeof AntdwcTimeRangePicker;
     'antdwc-timeline': typeof AntdwcTimeline;
     'antdwc-tooltip': typeof AntdwcTooltip;
+    'antdwc-tour': typeof AntdwcTour;
     'antdwc-transfer': typeof AntdwcTransfer;
     'antdwc-tree': typeof AntdwcTree;
     'antdwc-tree-select': typeof AntdwcTreeSelect;
@@ -290,5 +305,6 @@ declare module 'vue' {
     'antdwc-typography-paragraph': typeof AntdwcTypographyParagraph;
     'antdwc-typography-text': typeof AntdwcTypographyText;
     'antdwc-typography-title': typeof AntdwcTypographyTitle;
+    'antdwc-upload': typeof AntdwcUpload;
   }
 }

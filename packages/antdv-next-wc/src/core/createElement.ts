@@ -143,14 +143,17 @@ function declaresNumber(type: unknown): boolean {
 function relaxPropTypes(props: Record<string, any>): Record<string, any> {
   const out: Record<string, any> = {};
   for (const [key, opt] of Object.entries(props)) {
-    if (opt && typeof opt === 'object' && !Array.isArray(opt) && declaresNumber(opt.type)) {
-      const type = opt.type;
+    const relaxed = opt && typeof opt === 'object' && !Array.isArray(opt) && ('required' in opt)
+      ? {...opt, required: false}
+      : opt;
+    if (relaxed && typeof relaxed === 'object' && !Array.isArray(relaxed) && declaresNumber(relaxed.type)) {
+      const type = relaxed.type;
       const widened = Array.isArray(type) ? [...type, String] : [type, String];
-      out[key] = {...opt, type: widened};
-    } else if (declaresNumber(opt)) {
-      out[key] = [opt, String];
+      out[key] = {...relaxed, type: widened};
+    } else if (declaresNumber(relaxed)) {
+      out[key] = [relaxed, String];
     } else {
-      out[key] = opt;
+      out[key] = relaxed;
     }
   }
   return out;
@@ -296,12 +299,12 @@ function watchShadowRoot(root: ShadowRoot): void {
       if (record.type === 'characterData') {
         return (record.target.parentElement as Element | null)?.matches('style[data-token-hash]') ?? false;
       }
-      if (record.target instanceof Element && record.target.matches('style[data-token-hash]')) {
+      if (typeof Element !== 'undefined' && record.target instanceof Element && record.target.matches('style[data-token-hash]')) {
         return true;
       }
       return Array.from(record.addedNodes).some(
         node =>
-          node.nodeType === Node.ELEMENT_NODE &&
+          node.nodeType === 1 &&
           ((node as Element).matches('style[data-token-hash]') ||
             (node as Element).querySelector('style[data-token-hash]') !== null),
       );

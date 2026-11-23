@@ -615,7 +615,10 @@ const navigationSection = section(
 );
 
 // ---------------------------------------------------------------- effects
-const masonry = el<HTMLElement & {items: unknown[]; columns: number; gutter: number}>('antdwc-masonry');
+const masonry = el<HTMLElement & {items: unknown[]; columns: number; gutter: number}>(
+  'antdwc-masonry',
+  {style: 'width: 360px'},
+);
 masonry.columns = 2;
 masonry.gutter = 12;
 masonry.items = [
@@ -630,6 +633,64 @@ const effectsSection = section(
   '16 · Masonry / BorderBeam',
   'Masonry 用 items（含 children / height）排版；BorderBeam 用默认插槽包住内容并绘制动画边框。',
   row(masonry, borderBeam),
+);
+
+// ---------------------------------------------------------------- interaction
+const affix = el<HTMLElement & {offsetBottom: number}>(
+  'antdwc-affix',
+  // Fixed bottom content overlays the rest of the page; let clicks pass through.
+  {style: 'pointer-events: none'},
+  el('antdwc-button', {type: 'primary'}, 'Affix at bottom'),
+);
+affix.offsetBottom = 10;
+
+const listy = el<HTMLElement & {items: string[]; height: number}>('antdwc-listy', {
+  style: 'width: 300px',
+});
+listy.height = 220;
+listy.items = Array.from({length: 8}, (_, index) => `Listy row ${index + 1}`);
+
+const interactionSection = section(
+  '17 · Affix / Listy',
+  'Affix 把默认插槽内容钉在视口；Listy 用 items 渲染虚拟列表。两者都包在自己的 shadow root 内。',
+  row(affix, listy),
+);
+
+const upload = el<HTMLElement & {beforeUpload: () => boolean}>(
+  'antdwc-upload',
+  {accept: '.txt'},
+  el('antdwc-button', {}, 'Upload file'),
+);
+// Returning false keeps the demo offline while still adding the file to the list.
+upload.beforeUpload = () => false;
+
+const uploadSection = section(
+  '18 · Upload',
+  'Upload 的默认插槽是触发按钮；beforeUpload 是函数，作为 DOM property 传入以避免真实上传。',
+  row(upload),
+);
+
+// ---------------------------------------------------------------- tour
+const tourTarget = el('antdwc-button', {type: 'primary'}, 'Tour target');
+const tour = el<HTMLElement & {mask: boolean; open: boolean; steps: unknown[]}>('antdwc-tour');
+tour.mask = false;
+tour.open = false;
+tour.steps = [
+  {
+    title: 'Step 1',
+    description: 'Tour panel renders inside this element shadow root.',
+    target: tourTarget,
+  },
+];
+const tourButton = el('antdwc-button', {}, 'Start tour');
+tourButton.addEventListener('click', () => {
+  tour.open = true;
+});
+
+const tourSection = section(
+  '19 · Tour',
+  'steps 通过 DOM property 传入，target 直接是页面上的元素；面板用 getPopupContainer 落到宿主 shadow 内。',
+  row(tourTarget, tourButton, tour),
 );
 
 // ---------------------------------------------------------------- services
@@ -651,12 +712,12 @@ notifyButton.addEventListener('antdwc-click', () => {
 });
 
 const services = section(
-  '17 · Message / Notification（服务 API）',
+  '20 · Message / Notification（服务 API）',
   '这两个不是标签，而是全局服务：holder 自动挂到 document.body，任何框架都能直接调用。',
   row(messageButton, notificationButton, notifyButton),
 );
 
 // ---------------------------------------------------------------- assemble
-const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, pickerSection, inputPopupSection, navigationSection, effectsSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
+const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, pickerSection, inputPopupSection, navigationSection, effectsSection, interactionSection, uploadSection, tourSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
 page.append(logBox);
 root.append(page);

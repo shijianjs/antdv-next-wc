@@ -6,7 +6,7 @@ Framework-agnostic **Web Components** built from
 [antdv-next](https://github.com/antdv-next/antdv-next) (Ant Design Vue). No Vue, no framework —
 `<antdwc-button>`, `<antdwc-select>` and friends work in plain DOM, React, Svelte, Kotlin/JS alike.
 
-> Local experiment: 60 of the 70 upstream component directories are covered (58 tag families plus the
+> Local experiment: 64 of the 70 upstream component directories are covered (62 tag families plus the
 > message / notification services); not published to npm yet.
 
 ## Why

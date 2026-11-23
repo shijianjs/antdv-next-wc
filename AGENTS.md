@@ -127,6 +127,14 @@ packages/antdv-next-wc/src/
 - **Vue dev 警告**：`prefix` conflict、InputNumber 卸载钩子的 jsdom 警告，都不是阻塞问题。
   ColorPicker 打开面板时还会出现上游 `ColorSlider` 的 `Missing required prop "min"/"max"` 警告
   （antdv-next 1.8.2 内部问题）；production 构建不输出，别在包装层补这些内部 props。
+- **Tour 的 dev 警告**：目标是页面 light DOM、面板在宿主 shadow 内，antd 会报
+  `trigger element and popup element should in same shadow root`；面板与文案仍正常，production 不输出。
+- **`Affix` 的 `offsetTop` 不能做元素 prop**：它与原生只读的 `HTMLElement.offsetTop` 同名，已被
+  props 过滤规则剔除。demo 用 `offsetBottom` 演示；要做顶部吸附得另加不冲突的别名。
+- **`Listy` 需要函数 props**：上游要 `rowKey` 和 `itemRender`；跨 CE 不传函数，`listy.ts` 用
+  `deriveProps` 给 identity 版本，需要定制渲染时走 `itemRender` slot。
+- **`required: true` 的上游 prop 在 wrapper 里一律改成非必填**：自定义元素属性天然可能缺席，
+  必填交给内部组件校验或 `deriveProps` 补齐，否则外层 CE 会刷必填警告。
 - **jsdom 缺 `matchMedia` / `ResizeObserver` / Constructable Stylesheet**：`test/setup.ts` 已补前两者；
   样式 sheet 在 jsdom 下静默跳过，测试只断言 shadow 内的 class/DOM，不依赖实际样式。
 - **`Space` 不可包装**：间距依赖逐 child 包装 item，slot 投影无法还原；用 `antdwc-flex` 代替。

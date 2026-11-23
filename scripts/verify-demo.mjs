@@ -221,7 +221,11 @@ const pickers = []
 {
   for (const tag of ['antdwc-date-picker', 'antdwc-range-picker', 'antdwc-time-picker', 'antdwc-time-range-picker']) {
     const host = page.locator(tag).first()
-    await host.scrollIntoViewIfNeeded()
+    await host.evaluate((el) => {
+      const top = el.getBoundingClientRect().top + window.scrollY
+      window.scrollTo({top: top - window.innerHeight / 2, behavior: 'instant'})
+    })
+    await page.waitForTimeout(150)
     const box = await host.boundingBox()
     if (box) await page.mouse.click(box.x + 40, box.y + box.height / 2)
     await page.waitForTimeout(400)
@@ -247,7 +251,11 @@ const inputPopups = []
   ]
   for (const {tag, panel} of cases) {
     const host = page.locator(tag).first()
-    await host.scrollIntoViewIfNeeded()
+    await host.evaluate((el) => {
+      const top = el.getBoundingClientRect().top + window.scrollY
+      window.scrollTo({top: top - window.innerHeight / 2, behavior: 'instant'})
+    })
+    await page.waitForTimeout(150)
     const box = await host.boundingBox()
     if (box) await page.mouse.click(box.x + Math.min(20, box.width / 2), box.y + box.height / 2)
     await page.waitForTimeout(400)
@@ -312,6 +320,48 @@ const effects = {
   })),
 }
 
+const uploadHost = page.locator('antdwc-upload').first()
+await uploadHost.scrollIntoViewIfNeeded()
+await uploadHost.locator('input[type="file"]').setInputFiles({
+  name: 'verify.txt',
+  mimeType: 'text/plain',
+  buffer: Buffer.from('antdv-next-wc'),
+})
+await page.waitForTimeout(300)
+const upload = await uploadHost.evaluate((el) => ({
+  trigger: el.shadowRoot?.querySelectorAll('.ant-upload').length ?? 0,
+  input: el.shadowRoot?.querySelectorAll('input[type="file"]').length ?? 0,
+  items: el.shadowRoot?.querySelectorAll('.ant-upload-list-item-container').length ?? 0,
+  text: el.shadowRoot?.textContent?.includes('verify.txt') ?? false,
+}))
+
+const tourHost = page.locator('antdwc-tour').first()
+await tourHost.scrollIntoViewIfNeeded()
+await tourHost.evaluate((el) => {
+  el.open = true
+})
+await page.waitForTimeout(500)
+const tour = await tourHost.evaluate((el) => ({
+  panel: el.shadowRoot?.querySelectorAll('.ant-tour').length ?? 0,
+  popupContainer: Boolean(el.shadowRoot?.querySelector('div[data-antdwc-popup]')),
+  text: el.shadowRoot?.textContent?.includes('Tour panel') ?? false,
+}))
+await tourHost.evaluate((el) => {
+  el.open = false
+})
+
+const interaction = {
+  affix: await page.locator('antdwc-affix').first().evaluate((el) => ({
+    root: el.shadowRoot?.querySelectorAll('div').length ?? 0,
+    text: el.textContent?.includes('Affix at bottom') ?? false,
+  })),
+  listy: await page.locator('antdwc-listy').first().evaluate((el) => ({
+    root: el.shadowRoot?.querySelectorAll('.ant-listy').length ?? 0,
+    rows: el.shadowRoot?.querySelectorAll('.ant-listy-item').length ?? 0,
+    text: el.shadowRoot?.textContent?.includes('Listy row') ?? false,
+  })),
+}
+
 console.log(
   JSON.stringify(
     {
@@ -328,6 +378,9 @@ console.log(
       inputPopups,
       navigation,
       effects,
+      interaction,
+      upload,
+      tour,
     },
     null,
     2,
@@ -392,7 +445,18 @@ if (
   navigation.transfer.items < 3 ||
   effects.masonry.items < 3 ||
   effects.borderBeam.root === 0 ||
-  !effects.borderBeam.text
+  !effects.borderBeam.text ||
+  interaction.affix.root === 0 ||
+  !interaction.affix.text ||
+  interaction.listy.root === 0 ||
+  interaction.listy.rows < 4 ||
+  upload.trigger === 0 ||
+  upload.input === 0 ||
+  upload.items === 0 ||
+  !upload.text ||
+  tour.panel === 0 ||
+  !tour.popupContainer ||
+  !tour.text
 ) {
   process.exitCode = 1
 }

@@ -16,24 +16,24 @@
 | 状态 | 数量 |
 |---|---:|
 | 总计 | 70 |
-| 已完成 | 60 |
+| 已完成 | 64 |
 | 明确不做 | 3 |
-| 待完成 | 7 |
+| 待完成 | 3 |
 
-`60 + 3 + 7 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
+`64 + 3 + 3 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
 `antdwcMessage` / `antdwcNotification`。
 
-## 已完成（60）
+## 已完成（64）
 
-标签形态（58 个目录 / 75 个标签）：
+标签形态（62 个目录 / 79 个标签）：
 
-`alert` `anchor` `auto-complete` `avatar` `badge` `border-beam` `breadcrumb` `button` `calendar`
-`card` `cascader` `checkbox` `collapse` `color-picker` `date-picker` `descriptions` `divider`
-`drawer` `dropdown` `empty` `flex` `float-button` `grid` `image` `input` `input-number` `layout`
-`masonry` `menu` `mentions` `modal` `pagination` `popconfirm` `popover` `progress` `qrcode`
-`radio` `range-picker` `rate` `result` `segmented` `select` `skeleton` `slider` `spin` `statistic`
-`steps` `switch` `table` `tabs` `tag` `time-picker` `time-range-picker` `timeline` `tooltip`
-`transfer` `tree` `tree-select` `typography` `watermark`
+`affix` `alert` `anchor` `auto-complete` `avatar` `badge` `border-beam` `breadcrumb` `button`
+`calendar` `card` `cascader` `checkbox` `collapse` `color-picker` `date-picker` `descriptions`
+`divider` `drawer` `dropdown` `empty` `flex` `float-button` `grid` `image` `input` `input-number`
+`layout` `listy` `masonry` `menu` `mentions` `modal` `pagination` `popconfirm` `popover` `progress`
+`qrcode` `radio` `range-picker` `rate` `result` `segmented` `select` `skeleton` `slider` `spin`
+`statistic` `steps` `switch` `table` `tabs` `tag` `time-picker` `time-range-picker` `timeline`
+`tooltip` `tour` `transfer` `tree` `tree-select` `typography` `upload` `watermark`
 
 服务形态（2 个目录）：
 
@@ -49,29 +49,23 @@ holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调�
 | `app` | `App` 的价值在 `useApp()` 提供的 message/notification/modal 上下文，跨 CE 边界取不到；服务 API 直接走 `antdwcMessage` / `antdwcNotification` |
 | `space` | 间距实现是「把每个 child 包进 `.ant-space-item`」。每个元素只有一个经 slot 投影的 child，间距语义无法还原；等价能力由 `antdwc-flex`（`gap` 生效）承担 |
 
-## 待完成（7）
-
-### 弹层 / 浮层
-
-- [ ] `tour`
+## 待完成（3）
 
 ### 数据录入 / 选择
 
 - [ ] `form`
-- [ ] `upload`
 
 ### 数据展示 / 容器
 
 - [ ] `carousel`
 - [ ] `splitter`
 
-### 导航 / 交互 / 新组件
+阻塞说明：
 
-- [ ] `affix`
-- [ ] `listy`
-
-阻塞说明：`form` 与 `form-item` 需要跨 CE 传递 antd 的 Form context（wrapper 实例与内部组件实例的
-`provides` 桥接），尚未验证；其余项主要是尚未实现，不是技术阻塞。
+- `form` / `form-item`：antd 的 Form context（wrapper 实例与内部组件实例的 `provides`）不能跨
+  自定义元素边界，尚未找到可靠桥接方式。
+- `carousel` / `splitter`：两者都按真实 child vnode 数量工作；当前工厂的默认插槽只有一个出口，
+  只能把一个 vnode 交给上游，无法还原多子项布局。
 
 ## 已知的子组件缺口
 
@@ -162,6 +156,7 @@ Modal / Drawer 的对话框背景与宽度，并用关闭按钮验证 `antdwc-up
 | 属性是字符串，但 antd 只要 Number | `relaxPropTypes` 放宽 wrapper 接受 String；`coerceNumbers` 在 setup 里把纯数字字符串转成 number |
 | prop 与原生成员同名（`id` / `title` / `scrollWidth` / 方法 `scroll`） | 从声明表剔除，避免覆盖原生属性或方法。Table 虚拟滚动暂不支持；普通表格、Tree 布局不受影响 |
 | prop 与只读原生属性同名（`Node.prefix`） | 保留声明。Vue dev 下有一条 conflict 警告，属已知噪音。ColorPicker 打开面板时还有上游 `ColorSlider` 的 `Missing required prop "min"/"max"` dev 警告，production 无 |
+| `required: true` 的上游 prop | wrapper 声明一律改为非必填：自定义元素的属性天然可能缺席，真正的必填由内部组件自己校验，或由 `deriveProps` 补齐（如 Listy 的 `rowKey` / `itemRender`） |
 | ARIA 反射 prop（`ariaLabel` / `ariaLive`） | 一律剔除：它们本来就是原生属性，声明会产生成批 conflict 警告 |
 | 组件声明 `children` | 一律剔除；子内容走原生 slot，不能变成 prop |
 | `class` / `style` | 不声明为 prop，交给宿主 DOM / Vue 处理 |
@@ -197,22 +192,34 @@ slot 投影无法还原 vnode。统一改用 `items` / `options` 等 **DOM 字�
 - 限制：zeroRuntime 的 `antd.css` 使用默认 `ant` 前缀且是静态表，自定义 `prefixCls` 与运行时的
   组件结构样式变更不适用；能动态变化的是 CSS 变量 token。
 
+### 函数型 props 与特殊组件
+
+- `Listy`：`items` 走 DOM property；上游还要求 `rowKey` 与 `itemRender` 两个函数。跨 CE 无法传
+  函数，`listy.ts` 用 `deriveProps` 提供 identity 版本（`rowKey = item`、`itemRender = String(item)`）。
+  需要自定义渲染时再传 `itemRender` slot。
+- `Affix`：上游 `offsetTop` 与原生只读属性 `HTMLElement.offsetTop` 同名，不能作为元素 prop。
+  demo 改用 `offsetBottom`；需要在顶部吸附时，只能等后续给工厂加一个不冲突的别名。
+- `Tour`：`steps` 是 DOM property，`target` 可以直接是页面元素。面板用 `getPopupContainer` 落在宿主
+  shadow 内。dev 下 antd 会报 `trigger element and popup element should in same shadow root`（目标是
+  light DOM、面板在 shadow 内），production 无该输出，面板与文案正常。
+- `Upload`：默认插槽是触发区；`beforeUpload` 作为 DOM property 传入并返回 `false`，离线演示也能把
+  文件加进列表（verify 用 `setInputFiles` 上传 `verify.txt`）。
+
 ## 验证记录（2026-11-23，shadow 改造后）
 
 | 命令 | 结果 |
 |---|---|
 | `pnpm typecheck` | lib + demo 均通过 |
-| `pnpm test` | 4 个测试文件、60 个用例通过（jsdom；断言查 shadow root） |
+| `pnpm test` | 4 个测试文件、94 个用例通过（jsdom；断言查 shadow root） |
 | `pnpm build` | Vite lib ESM + `preserveModules`，`dist/antdwc.css`，声明齐全 |
 | `pnpm demo:build` | demo 产物写入 `docs/build/demo` |
-| `node scripts/verify-demo.mjs`（dev） | 46 种宿主标签、46 个 shadow root、shared style 生效（Primary 按钮 `rgb(22,119,255)`）；message/notification 各 1 条 |
-| `vite preview --base /antdv-next-wc/demo/` + 同一脚本 | 46 种标签、无缺失定义、无控制台错误/警告；服务 API 正常 |
-| 目视 | 全页截图 `docs/build/demo-verify.png`：按钮/表单/Card/Alert/Tabs/Steps/Menu/Collapse/Timeline/Progress/QRCode/Result/Row-Col/Layout（含 64px Header、Sider）均按 antd 样式渲染 |
+| `node scripts/verify-demo.mjs`（dev） | 76 种宿主标签、76 个 shadow root、shared style 生效（Primary 按钮 `rgb(22,119,255)`）；弹层 / Modal / Drawer / 日期面板 / 输入浮层 / Upload / Tour 均在 shadow 内命中 |
+| `vite preview --base /antdv-next-wc/demo/` + 同一脚本 | 76 种标签、无缺失定义、无控制台错误/警告；服务 API 正常 |
+| 目视 | 全页截图 `docs/build/demo-verify.png` 覆盖 1–19 节 |
 
 ## 下一步（按优先级）
 
-1. 弹层三件套 `tooltip` / `popover` / `popconfirm`：验证 shadow 内 popup 容器与 trigger 事件。
-2. `modal` / `drawer`：确认遮罩、ESC、关闭事件在宿主上的表现。
-3. `form` / `form-item`：尝试 `provides` 原型链桥接，跑通校验与提交。
-4. `table`：`columns` 用字段传，渲染与分页事件。
-5. Docusaurus 文档站（`docs/`，中英双语）与包 README；覆盖稳定后再做。
+1. `form` / `form-item`：尝试 `provides` 原型链桥接，跑通校验与提交；这是剩余项里唯一的 context 难题。
+2. `carousel` / `splitter`：给工厂加「多 child slot」模式，让默认插槽出口能按真实 child 数量交给上游。
+3. Docusaurus 文档站（`docs/`，中英双语）与包 README；覆盖稳定后再做。
+4. 发布流程（tag + npm trusted publishing）。
