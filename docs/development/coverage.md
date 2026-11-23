@@ -32,15 +32,15 @@
 | 组件目录（站点导航） | 72 |
 | 分组 | 7 |
 | 官方 `<demo>` 条目 | 947 |
-| 已迁移为纯 WC demo | 19 |
-| 未迁移 | 928 |
+| 已迁移为纯 WC demo | 40 |
+| 未迁移 | 907 |
 
-已迁移：`button` 4/15、`divider` 8/9、`flex` 3/5、`input` 4/24。未迁移条目仍显示在组件页，折叠列出并链接到
+已迁移：`button` 4/15、`divider` 9/9、`flex` 3/5、`input` 24/24。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
 ## 已完成（67）
 
-标签形态（65 个目录 / 83 个标签）：
+标签形态（65 个目录 / 84 个标签）：
 
 `affix` `alert` `anchor` `auto-complete` `avatar` `badge` `border-beam` `breadcrumb` `button`
 `calendar` `card` `carousel` `cascader` `checkbox` `collapse` `color-picker` `date-picker`

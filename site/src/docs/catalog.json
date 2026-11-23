@@ -315,7 +315,8 @@
         "variant",
         "size",
         "customize-style",
-        "style-calss"
+        "style-calss",
+        "_semantic"
       ],
       "demos": [
         {
@@ -2098,8 +2099,28 @@
       "migratedDemos": [
         "basic",
         "size",
+        "variant",
+        "subcomponent-variant",
+        "compact-style",
         "search-input",
-        "password-input"
+        "search-input-loading",
+        "textarea",
+        "autosize-textarea",
+        "otp",
+        "tooltip",
+        "presuffix",
+        "password-input",
+        "allowClear",
+        "show-count",
+        "advance-count",
+        "status",
+        "focus",
+        "style-class",
+        "_semantic",
+        "_semantic-textarea",
+        "_semantic-search",
+        "_semantic-password",
+        "_semantic-otp"
       ],
       "demos": [
         {

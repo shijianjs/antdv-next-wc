@@ -309,6 +309,10 @@ const inputs = section(
     create('antdwc-input-password', (element) => {
       element.placeholder = 'password'
     }),
+    create('antdwc-input-otp', (element) => {
+      element.length = 6
+      element.defaultValue = '123'
+    }),
   ),
   row(
     create('antdwc-input-number', (element) => {

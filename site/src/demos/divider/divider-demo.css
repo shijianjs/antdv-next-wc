@@ -12,3 +12,39 @@
   height: 50px;
   box-shadow: 0 0 1px red;
 }
+
+.divider-demo-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  color: #4b5563;
+  font-size: 12px;
+}
+
+.divider-demo-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #94a3b8;
+}
+
+.divider-demo-swatch-root {
+  background: #1677ff;
+}
+
+.divider-demo-swatch-rail {
+  background: #52c41a;
+}
+
+.divider-demo-swatch-content {
+  background: #fa8c16;
+}
+
+.docs-dark .divider-demo-legend-chip {
+  border-color: #374151;
+  color: #d1d5db;
+}

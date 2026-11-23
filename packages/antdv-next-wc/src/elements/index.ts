@@ -35,6 +35,7 @@ export {
   AntdwcRow,
 } from './grid';
 export {AntdwcInput} from './input';
+export {AntdwcInputOtp} from './input-otp';
 export {AntdwcInputNumber} from './input-number';
 export {AntdwcInputPassword} from './input-password';
 export {AntdwcInputSearch} from './input-search';
@@ -101,6 +102,7 @@ import {AntdwcFlex} from './flex';
 import {AntdwcForm, AntdwcFormItem} from './form';
 import {AntdwcCol, AntdwcRow} from './grid';
 import {AntdwcInput} from './input';
+import {AntdwcInputOtp} from './input-otp';
 import {AntdwcInputNumber} from './input-number';
 import {AntdwcInputPassword} from './input-password';
 import {AntdwcInputSearch} from './input-search';
@@ -180,6 +182,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-form-item': AntdwcFormItem,
   'antdwc-image': AntdwcImage,
   'antdwc-input': AntdwcInput,
+  'antdwc-input-otp': AntdwcInputOtp,
   'antdwc-input-number': AntdwcInputNumber,
   'antdwc-input-password': AntdwcInputPassword,
   'antdwc-input-search': AntdwcInputSearch,
@@ -276,6 +279,7 @@ declare global {
     'antdwc-form-item': InstanceType<typeof AntdwcFormItem>;
     'antdwc-image': InstanceType<typeof AntdwcImage>;
     'antdwc-input': InstanceType<typeof AntdwcInput>;
+    'antdwc-input-otp': InstanceType<typeof AntdwcInputOtp>;
     'antdwc-input-number': InstanceType<typeof AntdwcInputNumber>;
     'antdwc-input-password': InstanceType<typeof AntdwcInputPassword>;
     'antdwc-input-search': InstanceType<typeof AntdwcInputSearch>;
@@ -364,6 +368,7 @@ declare module 'vue' {
     'antdwc-form-item': typeof AntdwcFormItem;
     'antdwc-image': typeof AntdwcImage;
     'antdwc-input': typeof AntdwcInput;
+    'antdwc-input-otp': typeof AntdwcInputOtp;
     'antdwc-input-number': typeof AntdwcInputNumber;
     'antdwc-input-password': typeof AntdwcInputPassword;
     'antdwc-input-search': typeof AntdwcInputSearch;

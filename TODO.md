@@ -27,7 +27,9 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [x] demo playground：Prism 高亮、可编辑、运行后回灌预览
 - [x] 类型安全 DOM 层：全量 `HTMLElementTagNameMap` + `create(tag, configure)`，删除字符串重载
 - [x] 首批 WC demo：Button 4 / Divider 8 / Flex 3 / Input 4，共 19 个
-- [ ] 其余 928 个官方 demo 分批迁移为纯 WC 实现
+- [x] Input 家族全量：24/24（含 OTP、样式语义、五个 `_semantic`）
+- [x] Divider 全量：9/9（补完 `_semantic`）
+- [ ] 其余 907 个官方 demo 分批迁移为纯 WC 实现
 - [ ] 非组件文档页（`/docs/vue/...`）接入站点
 - [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做
 
@@ -36,8 +38,8 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - 上游 `docs/src/pages`：1301 个文件已复制到 `site/reference/upstream/pages`
 - 组件目录：72 个（7 个分组）
 - `<demo>` 条目：947 个
-- 已迁移：19 个（Button / Divider / Flex / Input）
-- 未迁移：928 个，页面里折叠列出并链接到上游 `.vue` 源码
+- 已迁移：40 个（Button 4 / Divider 9 / Flex 3 / Input 24）
+- 未迁移：907 个，页面里折叠列出并链接到上游 `.vue` 源码
 
 ### 注意事项
 

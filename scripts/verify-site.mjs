@@ -88,10 +88,30 @@ try {
     hash: location.hash,
     demos: document.querySelectorAll('.demo-panel').length,
     migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
     title: document.title,
   }))
   console.log('input', JSON.stringify(input))
   await page.screenshot({path: 'docs/build/site-input.png', fullPage: false})
+
+  const inputRunErrors = []
+  for (let index = 0; index < input.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) inputRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('input run', JSON.stringify({errors: inputRunErrors}))
+  if (inputRunErrors.length) throw new Error(`input playground failed:\n${inputRunErrors.join('\n')}`)
 
   await page.goto(`${base}#/components/divider`, {waitUntil: 'networkidle'})
   await page.waitForTimeout(600)
@@ -108,7 +128,7 @@ try {
     }),
   }))
   console.log('divider', JSON.stringify(divider))
-  if (divider.demos !== 8) throw new Error(`expected 8 divider demos, got ${divider.demos}`)
+  if (divider.demos !== 9) throw new Error(`expected 9 divider demos, got ${divider.demos}`)
   if (divider.errors.length) throw new Error(`divider demos do not parse:\n${divider.errors.join('\n')}`)
 
   await page.locator('antdwc-input-search input').first().fill('table')
@@ -137,7 +157,8 @@ try {
   if (!playground.edited || playground.error) {
     throw new Error(`playground did not update preview: ${JSON.stringify(playground)}`)
   }
-  if (input.demos !== 4) throw new Error(`expected 4 input demos, got ${input.demos}`)
+  if (input.demos !== 24) throw new Error(`expected 24 input demos, got ${input.demos}`)
+  if (input.errors.length) throw new Error(`input demos do not parse:\n${input.errors.join('\n')}`)
   if (!input.hash.includes('/components/input')) throw new Error(`menu navigation failed: ${input.hash}`)
   if (filtered !== 1) throw new Error(`expected one Table menu item, got ${filtered}`)
   if (!dark.dark) throw new Error('dark theme did not apply')
