@@ -1,15 +1,22 @@
-import {el} from '../../dom';
-import './not-found.css';
+import { create } from '../../dom'
+import './not-found.css'
 
 export function notFoundPage(route: string): HTMLElement {
-  return el(
-    'article',
-    {class: 'not-found-page'},
-    el('antdwc-result', {
-      status: '404',
-      title: '404',
-      subTitle: `没有这个文档页面：${route}`,
-    }),
-    el('antdwc-button', {type: 'primary', href: '#/'}, '回到首页'),
-  );
+  return create('article', (element) => {
+    element.className = 'not-found-page'
+    element.append(
+      create('antdwc-result', (element) => {
+        element.status = '404'
+        element.title = '404'
+        element.subTitle = `没有这个文档页面：${route}`
+      }),
+    )
+    element.append(
+      create('antdwc-button', (element) => {
+        element.type = 'primary'
+        element.href = '#/'
+        element.append('回到首页')
+      }),
+    )
+  })
 }

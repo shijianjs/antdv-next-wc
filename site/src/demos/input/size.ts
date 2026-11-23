@@ -1,14 +1,24 @@
-import {el} from '../../dom';
-import type {DemoDefinition} from '../../docs/demo/types';
-import './input-demo.css';
+import { create } from '../../dom'
+import type { DemoDefinition } from '../../docs/demo/types'
+import './input-demo.css'
 
-const code = [
-  "el('antdwc-flex', {vertical: true, gap: 'medium'},",
-  "  el('antdwc-input', {size: 'large', placeholder: 'large size'}),",
-  "  el('antdwc-input', {placeholder: 'default size'}),",
-  "  el('antdwc-input', {size: 'small', placeholder: 'small size'}),",
-  ');',
-].join('\n');
+const code = `return create('antdwc-flex', element => {
+  element.vertical = true
+  element.gap = 'medium'
+  element.append(
+    create('antdwc-input', input => {
+      input.size = 'large'
+      input.placeholder = 'large size'
+    }),
+    create('antdwc-input', input => {
+      input.placeholder = 'default size'
+    }),
+    create('antdwc-input', input => {
+      input.size = 'small'
+      input.placeholder = 'small size'
+    }),
+  )
+})`
 
 /** Size is resolved by the wrapped Input; the page adds no height rule. */
 export const sizeInputDemo: DemoDefinition = {
@@ -18,11 +28,28 @@ export const sizeInputDemo: DemoDefinition = {
   description: 'large / 默认 / small 三种高度全部来自组件本身。',
   code,
   render: () =>
-    el(
-      'antdwc-flex',
-      {vertical: true, gap: 'medium'},
-      el('antdwc-input', {size: 'large', placeholder: 'large size', class: 'input-demo-control'}),
-      el('antdwc-input', {placeholder: 'default size', class: 'input-demo-control'}),
-      el('antdwc-input', {size: 'small', placeholder: 'small size', class: 'input-demo-control'}),
-    ),
-};
+    create('antdwc-flex', (element) => {
+      element.vertical = true
+      element.gap = 'medium'
+      element.append(
+        create('antdwc-input', (element) => {
+          element.size = 'large'
+          element.placeholder = 'large size'
+          element.className = 'input-demo-control'
+        }),
+      )
+      element.append(
+        create('antdwc-input', (element) => {
+          element.placeholder = 'default size'
+          element.className = 'input-demo-control'
+        }),
+      )
+      element.append(
+        create('antdwc-input', (element) => {
+          element.size = 'small'
+          element.placeholder = 'small size'
+          element.className = 'input-demo-control'
+        }),
+      )
+    }),
+}

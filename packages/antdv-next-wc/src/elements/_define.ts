@@ -1,6 +1,10 @@
 import type {Component, VueElementConstructor} from 'vue';
 
-import {defineAntdwcElement, type AntdwcElementOptions} from '../core/createElement';
+import {
+  defineAntdwcElement,
+  type AntdwcComponentProps,
+  type AntdwcElementOptions,
+} from '../core/createElement';
 
 function pascalCase(tag: string): string {
   return tag
@@ -15,11 +19,11 @@ function pascalCase(tag: string): string {
  * tag, and registers it once. Importing an element module is enough to make
  * the tag available; `registerAntdwc()` is only a convenience for "all of them".
  */
-export function element(
+export function element<C extends Component>(
   tag: string,
-  component: Component,
+  component: C,
   options: Omit<AntdwcElementOptions, 'tag' | 'name'> = {},
-): VueElementConstructor {
+): VueElementConstructor<AntdwcComponentProps<C>> {
   const ctor = defineAntdwcElement(component, {tag, name: pascalCase(tag), ...options});
   if (!customElements.get(tag)) customElements.define(tag, ctor);
   return ctor;

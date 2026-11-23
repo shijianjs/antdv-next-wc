@@ -1,14 +1,20 @@
-import {el} from '../../dom';
-import type {DemoDefinition} from '../../docs/demo/types';
-import './flex-demo.css';
+import { create } from '../../dom'
+import type { DemoDefinition } from '../../docs/demo/types'
+import './flex-demo.css'
 
-const code = [
-  "el('antdwc-flex', {wrap: true, gap: 'small'},",
-  "  ...Array.from({length: 24}, (_, index) =>",
-  "    el('antdwc-button', {type: 'primary'}, 'Button ' + (index + 1)),",
-  '  ),',
-  ');',
-].join('\n');
+const code = `return create('antdwc-flex', element => {
+  element.wrap = true
+  element.gap = 'small'
+  element.className = 'flex-demo-wide'
+  for (let index = 0; index < 24; index += 1) {
+    element.append(
+      create('antdwc-button', button => {
+        button.type = 'primary'
+        button.append('Button ' + (index + 1))
+      }),
+    )
+  }
+})`
 
 /** A long row proves wrap works without any CSS from the page. */
 export const wrapFlexDemo: DemoDefinition = {
@@ -18,11 +24,17 @@ export const wrapFlexDemo: DemoDefinition = {
   description: '24 个按钮由 flex 自己换行；页面不写 display/ gap 规则。',
   code,
   render: () =>
-    el(
-      'antdwc-flex',
-      {wrap: true, gap: 'small', class: 'flex-demo-wide'},
-      ...Array.from({length: 24}, (_, index) =>
-        el('antdwc-button', {type: 'primary'}, `Button ${index + 1}`),
-      ),
-    ),
-};
+    create('antdwc-flex', (element) => {
+      element.wrap = true
+      element.gap = 'small'
+      element.className = 'flex-demo-wide'
+      element.append(
+        ...Array.from({ length: 24 }, (_, index) =>
+          create('antdwc-button', (element) => {
+            element.type = 'primary'
+            element.append(`Button ${index + 1}`)
+          }),
+        ),
+      )
+    }),
+}

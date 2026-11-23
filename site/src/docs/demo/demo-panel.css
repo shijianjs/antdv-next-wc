@@ -1,35 +1,161 @@
+.demo-group {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 16px 0 32px;
+  align-items: start;
+}
+
+.demo-group[data-cols='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .demo-group[data-cols='2'] {
+    grid-template-columns: 1fr;
+  }
+}
+
 .demo-panel {
   display: block;
+  border: 1px solid var(--docs-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.demo-panel-title {
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .demo-panel-preview {
-  margin: 8px 0 16px;
+  min-height: 96px;
+  padding: 24px;
+  background: var(--docs-surface);
+  border-bottom: 1px solid var(--docs-border);
 }
 
 .demo-panel-description {
-  margin: 0;
+  margin: 0 0 12px;
   color: var(--docs-text-secondary);
+  font-size: 14px;
   line-height: 1.7;
 }
 
-.demo-panel-code {
-  margin-top: 8px;
+.demo-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 6px 10px;
+  background: var(--docs-surface);
 }
 
-.demo-panel-code summary {
+.demo-toolbar-spacer {
+  flex: 1;
+}
+
+.demo-toolbar-button {
   color: var(--docs-text-secondary);
-  cursor: pointer;
-  user-select: none;
+  font-size: 12px;
 }
 
-.demo-panel-code pre {
-  margin: 10px 0 0;
-  padding: 14px 16px;
+.demo-code-panel[hidden],
+.demo-code-view[hidden],
+.demo-code-editor[hidden],
+.demo-toolbar-button[hidden],
+.demo-code-error[hidden] {
+  display: none;
+}
+
+.demo-code-view,
+.demo-code-editor {
+  margin: 0;
+  width: 100%;
+  min-height: 220px;
+  padding: 16px 18px;
   overflow: auto;
-  border-radius: 8px;
-  background: #0f172a;
-  color: #dbe7ff;
-  font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+  border: 0;
+  border-top: 1px solid var(--docs-border);
+  background: var(--docs-surface-muted);
+  color: var(--docs-text);
+  font:
+    12px/1.75 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  tab-size: 2;
+}
+
+.demo-code-editor {
+  display: block;
+  resize: vertical;
+  outline: none;
+}
+
+.demo-code-view .token.comment,
+.demo-code-view .token.prolog,
+.demo-code-view .token.doctype,
+.demo-code-view .token.cdata {
+  color: #8c8c8c;
+}
+
+.demo-code-view .token.punctuation {
+  color: #595959;
+}
+
+.demo-code-view .token.property,
+.demo-code-view .token.tag,
+.demo-code-view .token.constant,
+.demo-code-view .token.symbol,
+.demo-code-view .token.deleted {
+  color: #d4380d;
+}
+
+.demo-code-view .token.boolean,
+.demo-code-view .token.number {
+  color: #005cc5;
+}
+
+.demo-code-view .token.selector,
+.demo-code-view .token.attr-name,
+.demo-code-view .token.string,
+.demo-code-view .token.char,
+.demo-code-view .token.builtin,
+.demo-code-view .token.inserted {
+  color: #2f7d32;
+}
+
+.demo-code-view .token.operator,
+.demo-code-view .token.entity,
+.demo-code-view .token.url,
+.demo-code-view .token.variable {
+  color: #d4380d;
+}
+
+.demo-code-view .token.atrule,
+.demo-code-view .token.attr-value,
+.demo-code-view .token.keyword {
+  color: #c41d7f;
+}
+
+.demo-code-view .token.function,
+.demo-code-view .token.class-name {
+  color: #6f42c1;
+}
+
+.demo-code-view .token.regex,
+.demo-code-view .token.important {
+  color: #b7791f;
+}
+
+.demo-code-error {
+  margin: 0;
+  padding: 10px 18px;
+  background: #3b1219;
+  color: #ffb4b4;
+  font-size: 12px;
 }
 
 .demo-migration {
@@ -41,7 +167,7 @@
 }
 
 .demo-migration-list summary {
-  color: rgba(0, 0, 0, 0.65);
+  color: var(--docs-text-secondary);
   font-size: 13px;
   cursor: pointer;
   user-select: none;
@@ -49,4 +175,67 @@
 
 .demo-migration-links {
   margin-top: 12px;
+}
+
+.docs-dark .demo-code-view,
+.docs-dark .demo-code-editor {
+  border-top-color: var(--docs-border);
+  background: #0f172a;
+  color: #dbe7ff;
+}
+
+.docs-dark .demo-code-view .token.comment,
+.docs-dark .demo-code-view .token.prolog,
+.docs-dark .demo-code-view .token.doctype,
+.docs-dark .demo-code-view .token.cdata {
+  color: #7f848e;
+}
+
+.docs-dark .demo-code-view .token.punctuation {
+  color: #abb2bf;
+}
+
+.docs-dark .demo-code-view .token.property,
+.docs-dark .demo-code-view .token.tag,
+.docs-dark .demo-code-view .token.constant,
+.docs-dark .demo-code-view .token.symbol,
+.docs-dark .demo-code-view .token.deleted {
+  color: #e06c75;
+}
+
+.docs-dark .demo-code-view .token.boolean,
+.docs-dark .demo-code-view .token.number {
+  color: #d19a66;
+}
+
+.docs-dark .demo-code-view .token.selector,
+.docs-dark .demo-code-view .token.attr-name,
+.docs-dark .demo-code-view .token.string,
+.docs-dark .demo-code-view .token.char,
+.docs-dark .demo-code-view .token.builtin,
+.docs-dark .demo-code-view .token.inserted {
+  color: #98c379;
+}
+
+.docs-dark .demo-code-view .token.operator,
+.docs-dark .demo-code-view .token.entity,
+.docs-dark .demo-code-view .token.url,
+.docs-dark .demo-code-view .token.variable {
+  color: #56b6c2;
+}
+
+.docs-dark .demo-code-view .token.atrule,
+.docs-dark .demo-code-view .token.attr-value,
+.docs-dark .demo-code-view .token.keyword {
+  color: #c678dd;
+}
+
+.docs-dark .demo-code-view .token.function,
+.docs-dark .demo-code-view .token.class-name {
+  color: #61afef;
+}
+
+.docs-dark .demo-code-view .token.regex,
+.docs-dark .demo-code-view .token.important {
+  color: #e5c07b;
 }

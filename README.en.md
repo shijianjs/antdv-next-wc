@@ -141,10 +141,30 @@ flowchart LR
   B --> C["marked tokens → DOM"]
   C --> D["demo registry"]
   D --> E["antdwc-* examples"]
+  E --> F["editable code → run → preview"]
 ```
 
-Button / Flex / Input have 11 migrated official demos; the rest stay listed with a “not migrated yet”
-note and a link to their Vue source. See [site/README.md](site/README.md) for the workflow.
+The site mirrors the official shell: the `import { X } from 'antdv-next'` meta strip, GitHub source /
+edit / changelog links, a right-hand TOC, two-column demos, and cover cards driven by upstream
+`cover` / `coverDark`. Each demo's code block has Prism highlighting and can be edited and run, with
+the result replacing the preview above it.
+
+DOM construction has exactly one path:
+
+```ts
+create<K extends keyof HTMLElementTagNameMap>(
+  tagName: K,
+  configure?: (element: HTMLElementTagNameMap[K]) => void,
+): HTMLElementTagNameMap[K]
+```
+
+`HTMLElementTagNameMap` is augmented for every `antdwc-*` tag in
+`packages/antdv-next-wc/src/elements/index.ts`, so element instances carry real prop types. There is
+no `el(tag: string, ...)` overload and no pile of small setters; slots use `slot(name, ...children)`.
+
+Button / Divider / Flex / Input have 19 migrated official demos; the rest stay listed with a “not
+migrated yet” note and a link to their Vue source. See [site/README.md](site/README.md) for the
+workflow.
 
 ## Repository
 

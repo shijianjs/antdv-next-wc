@@ -23,8 +23,11 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [x] 其余：`transfer` / `mentions` / `upload`
 - [x] 导航：`anchor` / `float-button`（含 BackTop）/ `affix`
 - [x] 文档站骨架：`site/`（上游 Markdown + `antdwc-*` 外壳、72 组件导航、947 demo 清单、搜索、暗色）
-- [x] 首批 WC demo：Button 4 / Flex 3 / Input 4，共 11 个
-- [ ] 其余 936 个官方 demo 分批迁移为纯 WC 实现
+- [x] 文档站对齐官方：封面卡片、import 元信息、GitHub/编辑/更新日志、右侧目录、两列 demo
+- [x] demo playground：Prism 高亮、可编辑、运行后回灌预览
+- [x] 类型安全 DOM 层：全量 `HTMLElementTagNameMap` + `create(tag, configure)`，删除字符串重载
+- [x] 首批 WC demo：Button 4 / Divider 8 / Flex 3 / Input 4，共 19 个
+- [ ] 其余 928 个官方 demo 分批迁移为纯 WC 实现
 - [ ] 非组件文档页（`/docs/vue/...`）接入站点
 - [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做
 
@@ -33,8 +36,8 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - 上游 `docs/src/pages`：1301 个文件已复制到 `site/reference/upstream/pages`
 - 组件目录：72 个（7 个分组）
 - `<demo>` 条目：947 个
-- 已迁移：11 个（Button / Flex / Input）
-- 未迁移：936 个，页面里折叠列出并链接到上游 `.vue` 源码
+- 已迁移：19 个（Button / Divider / Flex / Input）
+- 未迁移：928 个，页面里折叠列出并链接到上游 `.vue` 源码
 
 ### 注意事项
 

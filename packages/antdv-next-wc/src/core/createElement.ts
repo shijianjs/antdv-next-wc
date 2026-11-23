@@ -1,4 +1,4 @@
-import type {Component, PropType, VNode, VueElementConstructor} from 'vue';
+import type {Component, ComponentPublicInstance, PropType, VNode, VueElementConstructor} from 'vue';
 import {defineComponent, defineCustomElement, h, mergeProps, useHost} from 'vue';
 
 import {StyleProvider, createCache} from '@antdv-next/cssinjs';
@@ -407,6 +407,11 @@ function toEventName(prefix: string | false, name: string): string {
   return prefix === false ? name : `${prefix}${name.replaceAll(':', '-')}`;
 }
 
+/** Props a Vue component exposes on its public instance; used for element typing. */
+export type AntdwcComponentProps<C> = C extends abstract new (...args: never[]) => ComponentPublicInstance<infer P>
+  ? P
+  : Record<string, unknown>;
+
 /**
  * Turn an antdv-next Vue component into a shadow-DOM custom element.
  *
@@ -418,10 +423,10 @@ function toEventName(prefix: string | false, name: string): string {
  * the same shadow root so their styles apply. Slots are native `<slot>` outlets
  * and only exist when the host really has matching light-DOM content.
  */
-export function defineAntdwcElement(
-  component: Component,
+export function defineAntdwcElement<C extends Component>(
+  component: C,
   options: AntdwcElementOptions,
-): VueElementConstructor {
+): VueElementConstructor<AntdwcComponentProps<C>> {
   const slotNames = Array.from(new Set(['default', ...(options.slots ?? [])]));
   const declared = declarableProps(
     component,
@@ -563,6 +568,6 @@ export function defineAntdwcElement(
 
   const ctor = defineCustomElement(Wrapper as any, {shadowRoot: true});
   // Vue infers the element's prop bag from the wrapper's typed options; the
-  // table is built at runtime, so the public shape is the generic one.
-  return ctor as unknown as VueElementConstructor;
+  // table is built at runtime, so the public shape carries the source props.
+  return ctor as unknown as VueElementConstructor<AntdwcComponentProps<C>>;
 }

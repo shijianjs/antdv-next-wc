@@ -2,6 +2,32 @@
   min-width: 0;
 }
 
+.markdown-view .markdown-heading-2 {
+  margin: 32px 0 16px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.markdown-view .markdown-heading-3 {
+  margin: 24px 0 12px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.markdown-view .markdown-heading-4,
+.markdown-view .markdown-heading-5 {
+  margin: 20px 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.markdown-view .markdown-heading[id] {
+  scroll-margin-top: 88px;
+}
+
 .markdown-view .markdown-table-wrap {
   margin: 16px 0;
   overflow-x: auto;
@@ -49,14 +75,22 @@
   border-radius: 8px;
   background: #0f172a;
   color: #dbe7ff;
-  font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font:
+    12px/1.7 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
 }
 
 .markdown-view .markdown-inline-code {
   padding: 1px 5px;
   border-radius: 4px;
   background: var(--docs-inline-code);
-  font: 0.92em/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font:
+    0.92em/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
 }
 
 .markdown-view .markdown-blockquote {

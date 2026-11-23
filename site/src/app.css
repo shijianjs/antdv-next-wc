@@ -2,6 +2,7 @@
   color-scheme: light;
   --docs-bg: #f5f6f8;
   --docs-surface: #ffffff;
+  --docs-surface-muted: #f5f5f5;
   --docs-border: #e5e7eb;
   --docs-border-strong: #cbd5e1;
   --docs-text: rgba(0, 0, 0, 0.88);
@@ -15,6 +16,7 @@
   color-scheme: dark;
   --docs-bg: #0f1115;
   --docs-surface: #161a20;
+  --docs-surface-muted: #1c222a;
   --docs-border: #2a3038;
   --docs-border-strong: #3b4350;
   --docs-text: rgba(255, 255, 255, 0.88);
@@ -28,7 +30,12 @@ body {
   margin: 0;
   background: var(--docs-bg);
   color: var(--docs-text);
-  font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans SC', sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'Noto Sans SC',
+    sans-serif;
 }
 
 #root {

@@ -3,34 +3,59 @@
 }
 
 .home-hero {
-  padding: 24px 0 8px;
+  padding: 8px 0 24px;
+  border-bottom: 1px solid var(--docs-border);
+  margin-bottom: 8px;
 }
 
-.home-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 8px 0 32px;
+.home-hero h1 {
+  margin: 0 0 12px;
+  color: var(--docs-text);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.home-hero p {
+  max-width: 980px;
+  margin: 0;
+  color: var(--docs-text);
+  font-size: 14px;
+  line-height: 1.85;
 }
 
 .component-group {
   margin-top: 32px;
 }
 
-.component-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 12px;
+.component-group-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
 }
 
-@media (max-width: 640px) {
-  .home-stats {
-    grid-template-columns: 1fr;
-  }
+.component-group-heading h2 {
+  margin: 0;
+  color: var(--docs-text);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.4;
+}
 
-  .component-grid {
-    grid-template-columns: 1fr;
-  }
+.component-group-count {
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--docs-surface-muted, #f5f5f5);
+  color: var(--docs-text-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.component-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
 }
 
 .component-card-link {
@@ -40,23 +65,46 @@
   text-decoration: none;
 }
 
-.component-card-link antdwc-card {
+.component-card-link antdwc-card,
+.component-card {
   flex: 1;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--docs-border);
+  border-radius: 8px;
+  background: var(--docs-surface);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.component-card-link:hover antdwc-card {
+  border-color: var(--docs-border-strong);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+}
+
+.component-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .component-card-subtitle {
-  margin: 0 0 8px;
+  margin-left: 8px;
   color: var(--docs-text-secondary);
-  font-size: 13px;
+  font-weight: 400;
 }
 
-.component-card-description {
-  margin: 0;
-  color: var(--docs-text-secondary);
-  font-size: 13px;
-  line-height: 1.6;
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+.component-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.9 / 1;
+  object-fit: contain;
+  background: var(--docs-surface);
+}
+
+@media (max-width: 640px) {
+  .component-grid {
+    grid-template-columns: 1fr;
+  }
 }

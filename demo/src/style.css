@@ -4,7 +4,12 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans SC', sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'Noto Sans SC',
+    sans-serif;
   background: #f5f6f8;
   color: rgba(0, 0, 0, 0.88);
 }
@@ -187,7 +192,11 @@ body {
   background: #0f172a;
   color: #d6e2ff;
   border-radius: 8px;
-  font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font:
+    12px/1.7 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
   max-height: 180px;
   overflow: auto;
   white-space: pre-wrap;

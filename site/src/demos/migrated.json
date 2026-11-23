@@ -1,5 +1,15 @@
 {
   "button": ["basic", "color-variant", "size", "disabled"],
+  "divider": [
+    "horizontal",
+    "with-text",
+    "vertical",
+    "plain",
+    "variant",
+    "size",
+    "customize-style",
+    "style-calss"
+  ],
   "flex": ["basic", "gap", "wrap"],
   "input": ["basic", "size", "search-input", "password-input"]
 }

@@ -140,10 +140,28 @@ flowchart LR
   B --> C["marked token → DOM"]
   C --> D["demo registry"]
   D --> E["antdwc-* 演示"]
+  E --> F["可编辑代码 → 运行 → 回灌预览"]
 ```
 
-当前已迁移 Button / Flex / Input 的 11 个官方 demo，其余在上游清单里带「尚未迁移」标记并链到
-Vue 源码。迁移方式与目录约定见 [site/README.md](site/README.md)。
+站点不是“能看就行”的静态页：组件页保留官方的 `import { X } from 'antdv-next'` 元信息、GitHub
+源码 / 编辑此页 / 更新日志入口、右侧目录和两列 demo；首页用官方 `cover` / `coverDark` 封面卡片。
+每个 demo 的代码区都带 Prism 高亮、可编辑、可运行，运行结果直接替换上方预览。
+
+DOM 只允许一条路径：
+
+```ts
+create<K extends keyof HTMLElementTagNameMap>(
+  tagName: K,
+  configure?: (element: HTMLElementTagNameMap[K]) => void,
+): HTMLElementTagNameMap[K]
+```
+
+`HTMLElementTagNameMap` 由库在 `packages/antdv-next-wc/src/elements/index.ts` 里对全部
+`antdwc-*` 标签做全局增补，元素实例属性带真实 props 类型；没有 `el(tag: string, ...)` 这类
+字符串重载，也没有一堆 `setXxx` 小方法。槽位只用 `slot(name, ...children)`。
+
+当前已迁移 Button / Divider / Flex / Input 的 19 个官方 demo，其余在上游清单里带「尚未迁移」
+标记并链到 Vue 源码。迁移方式与目录约定见 [site/README.md](site/README.md)。
 
 ## 仓库
 

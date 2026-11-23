@@ -1,13 +1,20 @@
-import {el} from '../../dom';
-import type {DemoDefinition} from '../../docs/demo/types';
-import './input-demo.css';
+import { create } from '../../dom'
+import type { DemoDefinition } from '../../docs/demo/types'
+import './input-demo.css'
 
-const code = [
-  "el('antdwc-flex', {vertical: true, gap: 'small'},",
-  "  el('antdwc-input-password', {placeholder: 'input password'}),",
-  "  el('antdwc-input-password', {placeholder: 'disabled input password', disabled: true}),",
-  ');',
-].join('\n');
+const code = `return create('antdwc-flex', element => {
+  element.vertical = true
+  element.gap = 'small'
+  element.append(
+    create('antdwc-input-password', input => {
+      input.placeholder = 'input password'
+    }),
+    create('antdwc-input-password', input => {
+      input.placeholder = 'disabled input password'
+      input.disabled = true
+    }),
+  )
+})`
 
 /** Password is its own tag; visibility toggle stays inside the wrapped component. */
 export const passwordInputDemo: DemoDefinition = {
@@ -17,14 +24,21 @@ export const passwordInputDemo: DemoDefinition = {
   description: '密码可见性切换由组件内部处理，宿主只给 placeholder 和 disabled。',
   code,
   render: () =>
-    el(
-      'antdwc-flex',
-      {vertical: true, gap: 'small'},
-      el('antdwc-input-password', {placeholder: 'input password', class: 'input-demo-control'}),
-      el('antdwc-input-password', {
-        placeholder: 'disabled input password',
-        disabled: true,
-        class: 'input-demo-control',
-      }),
-    ),
-};
+    create('antdwc-flex', (element) => {
+      element.vertical = true
+      element.gap = 'small'
+      element.append(
+        create('antdwc-input-password', (element) => {
+          element.placeholder = 'input password'
+          element.className = 'input-demo-control'
+        }),
+      )
+      element.append(
+        create('antdwc-input-password', (element) => {
+          element.placeholder = 'disabled input password'
+          element.disabled = true
+          element.className = 'input-demo-control'
+        }),
+      )
+    }),
+}

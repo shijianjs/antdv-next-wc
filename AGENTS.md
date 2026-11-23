@@ -60,20 +60,31 @@ flowchart LR
   F --> G["demo registry"]
   G --> H["src/demos/&lt;component&gt;/*.ts"]
   H --> I["antdwc-* 元素"]
+  H --> J["demo-panel<br/>Prism + 可编辑代码"]
+  J --> I
 ```
 
 - **正文来自上游 Markdown，页面自己建 DOM。** `marked` 只给 token，渲染器逐 token 建真实节点，
   禁止 `innerHTML`；`/components/...` 链接改写成 hash 路由。
 - **demo 只写纯 WC / 原生 DOM。** 不复制上游 `.vue`，也不在 Vue SFC 里塞 `antdwc-*`。
   未迁移的 `<demo>` 进折叠列表并链到上游源码，不伪造预览。
+- **DOM 只有一条路径：`create<K extends keyof HTMLElementTagNameMap>(tag, configure?)`。**
+  禁止 `el(tag: string, props, ...children)`、禁止 `appendChildren` / `text` / `setXxx` 小方法；
+  `dom.ts` 只导出 `create` 与 `slot`。`antdwc-*` 的 tag→实例类型映射在
+  `packages/antdv-next-wc/src/elements/index.ts` 的 `declare global` 块，site 的 `tsconfig`
+  用 `paths` 指到库源码才能看见它。
+- **demo 的 `code` 必须可运行。** 面板用 `new Function('create','slot', code)` 执行，要求返回
+  `HTMLElement`；`render` 与 `code` 共用同一套 typed `create`，改一边不要只改另一边。
+- **视觉对齐官方。** 组件页保留 `import { X } from 'antdv-next'` 元信息、GitHub / 编辑 / 更新日志、
+  右侧目录、两列 demo（`demoCols`）；首页用官方 `cover` / `coverDark` 封面卡片。
 - **`reference/upstream/pages` 只读。** 要更新就重跑 `pnpm site:import`，不要在里面改内容。
-- **样式走语义组件与页面 sheet。** 静态外观写在 `app.css` / 页面 `*.css`，不要往 `el()` 里塞
-  `style`；结构型 `antdwc-layout-*` 是 `display: contents`，不适合做 sticky 侧栏，外壳用原生
-  `header / aside / main`，内部仍用 `antdwc-menu` 等组件。
+- **样式走语义组件与页面 sheet。** 静态外观写在 `app.css` / 页面 `*.css`，不要往 `create()`
+  回调里塞 `style`；结构型 `antdwc-layout-*` 是 `display: contents`，不适合做 sticky 侧栏，外壳用
+  原生 `header / aside / main`，内部仍用 `antdwc-menu` 等组件。
 - **主题在构造前决定。** `configureAntdwc` 不会更新已构造元素；切换暗色时持久化后 reload，
   保证所有 shadow root 一起换 token。
-- **验收用真实浏览器。** `node scripts/verify-site.mjs <url>` 检查宿主数量、内联样式、路由、
-  搜索、主题和截图；不要只看 typecheck。
+- **验收用真实浏览器。** `node scripts/verify-site.mjs <url>` 检查封面卡数量、内联样式、路由、
+  搜索、TOC、代码 token、编辑运行、主题和截图；不要只看 typecheck。
 
 ## 核心契约（改工厂之前先读）
 
@@ -144,8 +155,9 @@ packages/antdv-next-wc/src/
 3. 明确 slot 列表（`slots`）、要暴露的方法（`expose`）、需要剔除的事件（`excludeEvents`）。
    以 default slot 子节点当 trigger 的弹层（Tooltip / Popover / Popconfirm / Dropdown）加
    `wrapDefaultSlot: true`；Modal 的 `title` / `footer` / `closeIcon`、Drawer 的 `title` / `footer` / `extra` 走命名 slot。
-4. 在 `src/elements/index.ts` 导出 + 加进 `antdwcElements`；需要的话补
-   `declare module 'vue' GlobalComponents`。
+4. 在 `src/elements/index.ts` 导出 + 加进 `antdwcElements`；同时在 `declare global` 的
+   `HTMLElementTagNameMap` 里补该 tag 的实例类型，否则 site 的 typed `create()` 看不到它。
+   需要的话补 `declare module 'vue' GlobalComponents`。
 5. `test/elements.test.ts` 的冒烟表会自动覆盖新标签；结构型组件补 `test/composition.test.ts`，
    断言查 `shadowOf(host)`，不要对宿主 `querySelector`。
 6. 更新 `docs/development/coverage.md` 与 `TODO.md` 统计（三状态：Done / Pending / Excluded）。
@@ -180,8 +192,9 @@ packages/antdv-next-wc/src/
 - **jsdom 缺 `matchMedia` / `ResizeObserver` / Constructable Stylesheet**：`test/setup.ts` 已补前两者；
   样式 sheet 在 jsdom 下静默跳过，测试只断言 shadow 内的 class/DOM，不依赖实际样式。
 - **`Space` 不可包装**：间距依赖逐 child 包装 item，slot 投影无法还原；用 `antdwc-flex` 代替。
-- **demo 的 `el()` 用属性传 primitive**：连接前给元素赋 property 会撞上原生只读属性（`prefix`）；
-  primitive 走 `setAttribute`（camelCase → kebab-case），对象/数组才用 property。
+- **demo 的 `create()` 用属性赋值传 primitive**：连接前给元素赋 property 会撞上原生只读属性（`prefix`）；
+  正常字段直接 `element.xxx = value`，只有与原生成员冲突的字段才退回 `setAttribute`（`antdwc-skeleton`
+  的 `title`、`antdwc-input` 的 `prefix`）；对象/数组一律用 property。
 - **`.antd-meta.json`** 是 `scripts/inspect-antd.mjs` 的临时 dump，已 gitignore；
   需要组件 props/emits 明细时重跑脚本，不要入库。
 

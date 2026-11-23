@@ -1,18 +1,46 @@
-import {el} from '../../dom';
-import type {DemoDefinition} from '../../docs/demo/types';
+import { create } from '../../dom'
+import type { DemoDefinition } from '../../docs/demo/types'
 
-const sizes = ['large', 'medium', 'small'] as const;
+const sizes = ['large', 'medium', 'small'] as const
 
-const code = [
-  "const group = el('antdwc-radio-group', {",
-  "  value: 'large',",
-  "  options: [{value: 'large', label: 'Large'}, {value: 'medium', label: 'Default'}, {value: 'small', label: 'Small'}],",
-  '});',
-  "group.addEventListener('antdwc-update-value', event => {",
-  '  const size = event.detail;',
-  "  for (const button of buttons) button.setAttribute('size', size);",
-  '});',
-].join('\n');
+const code = `const buttons = [
+  ['primary', 'Primary'],
+  ['default', 'Default'],
+  ['dashed', 'Dashed'],
+  ['link', 'Link'],
+].map(([type, label]) =>
+  create('antdwc-button', button => {
+    button.type = type
+    button.size = 'large'
+    button.append(label)
+  }),
+)
+
+const group = create('antdwc-radio-group', element => {
+  element.value = 'large'
+  element.options = [
+    { value: 'large', label: 'Large' },
+    { value: 'medium', label: 'Default' },
+    { value: 'small', label: 'Small' },
+  ]
+})
+
+group.addEventListener('antdwc-update-value', event => {
+  for (const button of buttons) button.size = event.detail
+})
+
+return create('antdwc-flex', element => {
+  element.vertical = true
+  element.gap = 'medium'
+  element.append(group)
+  element.append(
+    create('antdwc-flex', row => {
+      row.gap = 'small'
+      row.wrap = true
+      row.append(...buttons)
+    }),
+  )
+})`
 
 /** Radio group drives three buttons; this is the event/property path, not v-model. */
 export const sizeDemo: DemoDefinition = {
@@ -23,25 +51,55 @@ export const sizeDemo: DemoDefinition = {
   code,
   render: () => {
     const buttons = [
-      el('antdwc-button', {type: 'primary', size: 'large'}, 'Primary'),
-      el('antdwc-button', {size: 'large'}, 'Default'),
-      el('antdwc-button', {type: 'dashed', size: 'large'}, 'Dashed'),
-      el('antdwc-button', {type: 'link', size: 'large'}, 'Link'),
-    ];
-    const group = el('antdwc-radio-group', {
-      value: 'large',
-      options: sizes.map(size => ({value: size, label: size === 'medium' ? 'Default' : size})),
-    });
-    group.addEventListener('antdwc-update-value', event => {
-      const size = (event as CustomEvent<string>).detail;
-      for (const button of buttons) button.setAttribute('size', size);
-    });
-    return el(
-      'antdwc-flex',
-      {vertical: true, gap: 'medium'},
-      group,
-      el('antdwc-divider', {titlePlacement: 'start', plain: true}, 'Preview'),
-      el('antdwc-flex', {gap: 'small', wrap: true}, ...buttons),
-    );
+      create('antdwc-button', (element) => {
+        element.type = 'primary'
+        element.size = 'large'
+        element.append('Primary')
+      }),
+      create('antdwc-button', (element) => {
+        element.size = 'large'
+        element.append('Default')
+      }),
+      create('antdwc-button', (element) => {
+        element.type = 'dashed'
+        element.size = 'large'
+        element.append('Dashed')
+      }),
+      create('antdwc-button', (element) => {
+        element.type = 'link'
+        element.size = 'large'
+        element.append('Link')
+      }),
+    ]
+    const group = create('antdwc-radio-group', (element) => {
+      element.value = 'large'
+      element.options = sizes.map((size) => ({
+        value: size,
+        label: size === 'medium' ? 'Default' : size,
+      }))
+    })
+    group.addEventListener('antdwc-update-value', (event) => {
+      const size = (event as CustomEvent<string>).detail
+      for (const button of buttons) button.size = size
+    })
+    return create('antdwc-flex', (element) => {
+      element.vertical = true
+      element.gap = 'medium'
+      element.append(group)
+      element.append(
+        create('antdwc-divider', (element) => {
+          element.titlePlacement = 'start'
+          element.plain = true
+          element.append('Preview')
+        }),
+      )
+      element.append(
+        create('antdwc-flex', (element) => {
+          element.gap = 'small'
+          element.wrap = true
+          element.append(...buttons)
+        }),
+      )
+    })
   },
-};
+}

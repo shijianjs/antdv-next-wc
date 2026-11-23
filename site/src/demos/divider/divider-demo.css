@@ -1,0 +1,14 @@
+.divider-demo {
+  width: 100%;
+}
+
+.divider-demo-inline {
+  line-height: 2;
+}
+
+.divider-demo-box {
+  display: flex;
+  flex-direction: column;
+  height: 50px;
+  box-shadow: 0 0 1px red;
+}

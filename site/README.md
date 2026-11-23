@@ -21,17 +21,17 @@ site/
 ├── reference/upstream/pages/    # 上游原始 .md / .vue / locales.ts，只读对照
 ├── src/
 │   ├── main.ts                  # 注册元素、预置主题、启动 DocsApp
-│   ├── dom.ts                   # type-safe el() / slot() / appendChildren()
+│   ├── dom.ts                   # 唯一的 typed create() + slot()
 │   ├── app.css                  # 全局主题变量
 │   ├── docs/
-│   │   ├── catalog.json         # 生成数据：组件、分组、demo 清单
+│   │   ├── catalog.json         # 生成数据：组件、分组、demo 清单、cover
 │   │   ├── catalog.ts           # catalog 类型与上游链接
 │   │   ├── docs-app.ts          # hash 路由与页面切换
-│   │   ├── shell/               # header / 侧栏 / 搜索 / 主题 / 内容挂载
+│   │   ├── shell/               # header / 侧栏 / 搜索 / 右侧目录 / 主题
 │   │   ├── content/             # loader + marked token → DOM
-│   │   ├── component-page/      # 组件页头部、迁移进度
-│   │   ├── demo/                # demo panel 与未迁移列表
-│   │   ├── home/                # 首页
+│   │   ├── component-page/      # import 元信息、源码/编辑/更新日志、迁移进度
+│   │   ├── demo/                # 可编辑代码面板、Prism 高亮、运行器
+│   │   ├── home/                # 封面卡片首页
 │   │   └── not-found/
 │   └── demos/                   # 已迁移 demo（按组件目录）
 └── index.html
@@ -51,17 +51,81 @@ flowchart LR
   J --> K["registry.ts"]
   K --> L["src/demos/&lt;component&gt;/*.ts"]
   L --> M["antdwc-* 元素"]
+  L --> N["demo-panel：Prism 高亮 + 可编辑代码"]
+  N --> O["runner：new Function → HTMLElement"]
+  O --> M
 ```
 
 ## 迁移一个 demo
 
-1. 在 `src/demos/<slug>/` 新建一个 `<demo-name>.ts`，导出
-   `{name, title, description?, render()}`。`render()` 只建 `antdwc-*` 与原生节点。
-2. 在组件目录的 `index.ts` 里登记，`src/demos/migrated.json` 由 import 脚本或手工同步
-   （以 `registry.ts` 的统计为准）。
-3. 页面里未被登记的 `<demo>` 会自动进入「官方演示尚未迁移」折叠列表，链接到上游 GitHub 源码。
-4. `pnpm --filter @antdv-next-wc/site typecheck`、`site build`，再用
-   `node scripts/verify-site.mjs http://127.0.0.1:5174/` 过一遍真实浏览器。
+一个 demo 文件导出 `DemoDefinition`：
+
+```ts
+export const basicDemo: DemoDefinition = {
+  component: 'button',
+  slug: 'basic',            // 与上游 .vue 文件名一致
+  title: '按钮类型',
+  description: '一句话说明这个 demo 证明了包装层的什么能力。',
+  code: `return create('antdwc-button', button => { button.type = 'primary' })`,
+  render: () => create('antdwc-button', button => { button.type = 'primary' }),
+}
+```
+
+1. 在 `src/demos/<component>/` 新建 `<demo-name>.ts`。`render()` 与 `code` 都只能用
+   `create(tagName, configure)` / `slot(name, ...children)`；`code` 必须是以 `return` 结束、
+   能被 `new Function('create','slot', code)` 执行并返回 `HTMLElement` 的 JS 片段。
+2. 在组件目录的 `index.ts` 汇总数组，再在 `src/demos/registry.ts` 里 import / 展开。
+3. 在 `src/demos/migrated.json` 的组件数组里写入 slug（必须与上游文件名逐字一致），否则
+   组件页仍会把这条算作「尚未迁移」。
+4. `pnpm --filter @antdv-next-wc/site typecheck`、`pnpm --filter @antdv-next-wc/site build`，
+   再用 `node scripts/verify-site.mjs http://127.0.0.1:5174/` 过一遍真实浏览器（每个组件页会
+   检查 demo 数量、代码可解析）。
+5. 未登记的上游 `<demo>` 仍然显示在「官方演示尚未迁移」折叠列表里，链接到 GitHub 源码，
+   不伪造预览。
+
+## 类型安全的 DOM 层
+
+`src/dom.ts` 只暴露两个函数，没有 `el(tag: string, props, ...children)` 重载：
+
+```ts
+create<K extends keyof HTMLElementTagNameMap>(
+  tagName: K,
+  configure?: (element: HTMLElementTagNameMap[K]) => void,
+): HTMLElementTagNameMap[K]
+
+slot(name: string, ...children: ChildNode[]): HTMLSpanElement
+```
+
+`HTMLElementTagNameMap` 的 `antdwc-*` 条目在 `packages/antdv-next-wc/src/elements/index.ts`
+里通过 `declare global` 增补，元素实例带真实 props 类型，所以 `button.type`、`divider.plain`
+这类赋值由 TS 检查，不靠字符串 props 对象。站点 `tsconfig.json` 用 `paths` 指向库源码，
+否则本地看不到这份全局映射。
+
+## 代码面板
+
+`src/docs/demo/` 下三件事分开：
+
+- `demo-panel.ts`：预览、工具栏、代码区、编辑/运行/重置/复制。
+- `highlight.ts`：Prism `typescript` 语法 → 逐 token 建 `span`，不解析 HTML 字符串。
+- `runner.ts`：`new Function('create','slot', source)` 执行用户编辑后的代码，要求返回
+  `HTMLElement`；成功替换预览，失败显示 `.demo-code-error`。
+
+因此 demo 的 `render` 与 `code` 是同一套 API 的两种表述：`render` 给 TS 类型检查，`code`
+给用户改着玩，二者共用类型化 `create`。
+
+## 当前迁移进度
+
+上游 72 个组件、947 条 `<demo>`。已登记 **19** 条：
+
+| 组件 | 已迁移 | 上游总数 |
+| --- | --- | --- |
+| Button | 4 | 4 |
+| Divider | 8 | 9 |
+| Flex | 3 | 6 |
+| Input | 4 | 6 |
+
+剩余按组件批次推进：每批先补 `<demo>` 的 `render` + `code`，再更新 `migrated.json`，
+最后跑 `typecheck` / `build` / `verify-site`。完整清单在 `src/docs/catalog.json`。
 
 ## 命令
 

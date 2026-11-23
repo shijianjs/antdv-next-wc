@@ -1,17 +1,33 @@
-import {el} from '../../dom';
-import type {DemoDefinition} from '../../docs/demo/types';
-import './flex-demo.css';
+import { create } from '../../dom'
+import type { DemoDefinition } from '../../docs/demo/types'
+import './flex-demo.css'
 
-const gaps = ['small', 'medium', 'large'] as const;
+const gaps = ['small', 'medium', 'large'] as const
 
-const code = [
-  "const flex = el('antdwc-flex', {gap: 'small'},",
-  "  el('antdwc-card', {}, '1'), el('antdwc-card', {}, '2'), el('antdwc-card', {}, '3'),",
-  ');',
-  "group.addEventListener('antdwc-update-value', event => {",
-  "  flex.setAttribute('gap', event.detail);",
-  '});',
-].join('\n');
+const code = `const flex = create('antdwc-flex', element => {
+  element.gap = 'small'
+  for (const label of ['1', '2', '3']) {
+    element.append(create('antdwc-card', card => {
+      card.className = 'flex-demo-item'
+      card.append(label)
+    }))
+  }
+})
+
+const group = create('antdwc-radio-group', element => {
+  element.value = 'small'
+  element.options = ['small', 'medium', 'large'].map(gap => ({ value: gap, label: gap }))
+})
+
+group.addEventListener('antdwc-update-value', event => {
+  flex.gap = event.detail
+})
+
+return create('antdwc-flex', element => {
+  element.vertical = true
+  element.gap = 'medium'
+  element.append(group, flex)
+})`
 
 /** gap accepts preset names and raw numbers, so the demo can drive the attribute. */
 export const gapFlexDemo: DemoDefinition = {
@@ -21,20 +37,39 @@ export const gapFlexDemo: DemoDefinition = {
   description: 'gap 是纯属性；small / medium / large 都直接交给 antd。',
   code,
   render: () => {
-    const flex = el(
-      'antdwc-flex',
-      {gap: 'small'},
-      el('antdwc-card', {class: 'flex-demo-item'}, '1'),
-      el('antdwc-card', {class: 'flex-demo-item'}, '2'),
-      el('antdwc-card', {class: 'flex-demo-item'}, '3'),
-    );
-    const group = el('antdwc-radio-group', {
-      value: 'small',
-      options: gaps.map(gap => ({value: gap, label: gap})),
-    });
-    group.addEventListener('antdwc-update-value', event => {
-      flex.setAttribute('gap', (event as CustomEvent<string>).detail);
-    });
-    return el('antdwc-flex', {vertical: true, gap: 'medium'}, group, flex);
+    const flex = create('antdwc-flex', (element) => {
+      element.gap = 'small'
+      element.append(
+        create('antdwc-card', (element) => {
+          element.className = 'flex-demo-item'
+          element.append('1')
+        }),
+      )
+      element.append(
+        create('antdwc-card', (element) => {
+          element.className = 'flex-demo-item'
+          element.append('2')
+        }),
+      )
+      element.append(
+        create('antdwc-card', (element) => {
+          element.className = 'flex-demo-item'
+          element.append('3')
+        }),
+      )
+    })
+    const group = create('antdwc-radio-group', (element) => {
+      element.value = 'small'
+      element.options = gaps.map((gap) => ({ value: gap, label: gap }))
+    })
+    group.addEventListener('antdwc-update-value', (event) => {
+      flex.gap = (event as CustomEvent<string>).detail
+    })
+    return create('antdwc-flex', (element) => {
+      element.vertical = true
+      element.gap = 'medium'
+      element.append(group)
+      element.append(flex)
+    })
   },
-};
+}

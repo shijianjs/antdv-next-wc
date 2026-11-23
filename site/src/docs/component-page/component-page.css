@@ -3,5 +3,69 @@
 }
 
 .component-page-header {
-  margin-bottom: 24px;
+  margin-bottom: 8px;
+}
+
+.component-meta {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 28px;
+  color: var(--docs-text-secondary);
+  font-size: 14px;
+}
+
+.component-meta-row {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.component-meta-label {
+  color: var(--docs-text-secondary);
+}
+
+.component-meta-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.component-import {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--docs-surface-muted, #f5f5f5);
+  color: var(--docs-text);
+  font:
+    13px/1.7 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+
+.component-page-header .component-title {
+  margin: 0;
+  color: var(--docs-text);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.component-subtitle {
+  margin-left: 8px;
+  color: var(--docs-text-secondary);
+  font-weight: 400;
+}
+
+.component-page-header .component-description {
+  margin: 8px 0 24px;
+  color: var(--docs-text);
+  font-size: 14px;
+}
+
+.component-header-divider {
+  margin: 0 0 8px;
 }

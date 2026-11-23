@@ -1,20 +1,41 @@
-import {el} from '../../dom';
-import type {DemoDefinition} from '../../docs/demo/types';
-import './flex-demo.css';
+import { create } from '../../dom'
+import type { DemoDefinition } from '../../docs/demo/types'
+import './flex-demo.css'
 
 function item(label: string): HTMLElement {
-  return el('antdwc-card', {class: 'flex-demo-item'}, label);
+  return create('antdwc-card', (element) => {
+    element.className = 'flex-demo-item'
+    element.append(label)
+  })
 }
 
-const code = [
-  "const flex = el('antdwc-flex', {gap: 'medium'},",
-  "  el('antdwc-card', {}, '1'), el('antdwc-card', {}, '2'),",
-  "  el('antdwc-card', {}, '3'), el('antdwc-card', {}, '4'),",
-  ');',
-  "group.addEventListener('antdwc-update-value', event => {",
-  "  flex.vertical = event.detail === 'vertical';",
-  '});',
-].join('\n');
+const code = `const flex = create('antdwc-flex', element => {
+  element.gap = 'medium'
+  for (const label of ['1', '2', '3', '4']) {
+    element.append(create('antdwc-card', card => {
+      card.className = 'flex-demo-item'
+      card.append(label)
+    }))
+  }
+})
+
+const group = create('antdwc-radio-group', element => {
+  element.value = 'horizontal'
+  element.options = [
+    { value: 'horizontal', label: 'horizontal' },
+    { value: 'vertical', label: 'vertical' },
+  ]
+})
+
+group.addEventListener('antdwc-update-value', event => {
+  flex.vertical = event.detail === 'vertical'
+})
+
+return create('antdwc-flex', element => {
+  element.vertical = true
+  element.gap = 'medium'
+  element.append(group, flex)
+})`
 
 /** Vertical/horizontal is a property switch on the same retained flex node. */
 export const basicFlexDemo: DemoDefinition = {
@@ -24,25 +45,28 @@ export const basicFlexDemo: DemoDefinition = {
   description: 'radio group 切换 flex.vertical，节点不重建，只改方向。',
   code,
   render: () => {
-    const flex = el(
-      'antdwc-flex',
-      {gap: 'medium'},
-      item('1'),
-      item('2'),
-      item('3'),
-      item('4'),
-    );
-    const group = el('antdwc-radio-group', {
-      value: 'horizontal',
-      options: [
-        {value: 'horizontal', label: 'horizontal'},
-        {value: 'vertical', label: 'vertical'},
-      ],
-    });
-    group.addEventListener('antdwc-update-value', event => {
-      if ((event as CustomEvent<string>).detail === 'vertical') flex.setAttribute('vertical', '');
-      else flex.removeAttribute('vertical');
-    });
-    return el('antdwc-flex', {vertical: true, gap: 'medium'}, group, flex);
+    const flex = create('antdwc-flex', (element) => {
+      element.gap = 'medium'
+      element.append(item('1'))
+      element.append(item('2'))
+      element.append(item('3'))
+      element.append(item('4'))
+    })
+    const group = create('antdwc-radio-group', (element) => {
+      element.value = 'horizontal'
+      element.options = [
+        { value: 'horizontal', label: 'horizontal' },
+        { value: 'vertical', label: 'vertical' },
+      ]
+    })
+    group.addEventListener('antdwc-update-value', (event) => {
+      flex.vertical = (event as CustomEvent<string>).detail === 'vertical'
+    })
+    return create('antdwc-flex', (element) => {
+      element.vertical = true
+      element.gap = 'medium'
+      element.append(group)
+      element.append(flex)
+    })
   },
-};
+}

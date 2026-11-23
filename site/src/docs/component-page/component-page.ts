@@ -1,85 +1,153 @@
-import {el} from '../../dom';
-import type {CatalogEntry} from '../catalog';
-import {loadComponentMarkdown} from '../content/loader';
-import {markdownView} from '../content/markdown-view';
-import {migrationNotice} from '../demo/demo-panel';
-import {missingDemos} from '../../demos/registry';
-import './component-page.css';
+import { create } from '../../dom'
+import type { CatalogEntry } from '../catalog'
+import { upstreamCommit } from '../catalog'
+import { loadComponentMarkdown } from '../content/loader'
+import { markdownView } from '../content/markdown-view'
+import { migrationNotice } from '../demo/demo-panel'
+import { missingDemos } from '../../demos/registry'
+import './component-page.css'
 
 /** One component page owns its loading state and replaces only its own root. */
 export class ComponentPage {
-  readonly element = el('article', {class: 'component-page'});
+  readonly element = create('article', (element) => {
+    element.className = 'component-page'
+  })
 
   constructor(private readonly entry: CatalogEntry) {}
 
   showLoading(): void {
     this.element.replaceChildren(
       this.header(),
-      el('antdwc-skeleton', {active: true, paragraph: {rows: 8}, title: true}),
-    );
+      create('antdwc-skeleton', (element) => {
+        element.active = true
+        Object.assign(element, { paragraph: { rows: 8 } })
+        element.setAttribute('title', '')
+      }),
+    )
   }
 
   async load(): Promise<void> {
-    const markdown = await loadComponentMarkdown(this.entry.slug);
+    const markdown = await loadComponentMarkdown(this.entry.slug)
     if (!markdown) {
-      this.showError();
-      return;
+      this.showError()
+      return
     }
-    const missing = missingDemos(this.entry);
-    const notice = migrationNotice(this.entry, missing);
+    const missing = missingDemos(this.entry)
+    const notice = migrationNotice(this.entry, missing)
     this.element.replaceChildren(
       this.header(),
       markdownView(markdown, this.entry),
-      notice ?? el('antdwc-alert', {
-        type: 'success',
-        showIcon: true,
-        message: '全部官方演示已迁移',
-        description: '这一页的 demo 全部由纯 DOM + antdwc-* 运行。',
-      }),
-    );
+      notice ??
+        create('antdwc-alert', (element) => {
+          element.type = 'success'
+          element.showIcon = true
+          element.message = '全部官方演示已迁移'
+          element.setAttribute(
+            'description',
+            String('这一页的 demo 全部由纯 DOM + antdwc-* 运行。'),
+          )
+        }),
+    )
   }
 
   private showError(): void {
     this.element.replaceChildren(
       this.header(),
-      el('antdwc-result', {
-        status: 'warning',
-        title: '没有找到官方 Markdown',
-        subTitle: `参考目录缺少 components/${this.entry.slug}/index.zh-CN.md。`,
+      create('antdwc-result', (element) => {
+        element.status = 'warning'
+        element.title = '没有找到官方 Markdown'
+        element.setAttribute(
+          'sub-title',
+          String(`参考目录缺少 components/${this.entry.slug}/index.zh-CN.md。`),
+        )
       }),
-    );
+    )
+  }
+
+  private importName(): string {
+    return this.entry.title.replace(/[^A-Za-z0-9]/g, '')
   }
 
   private header(): HTMLElement {
-    const percent = this.entry.demoCount
-      ? Math.round((this.entry.migratedDemos.length / this.entry.demoCount) * 100)
-      : 100;
-    return el(
-      'header',
-      {class: 'component-page-header'},
-      el(
-        'antdwc-flex',
-        {vertical: true, gap: 'small'},
-        el('antdwc-breadcrumb', {
-          items: [{title: 'Components'}, {title: this.entry.title}],
+    const source = `https://github.com/antdv-next/antdv-next/tree/${upstreamCommit}/docs/src/pages/components/${this.entry.slug}`
+    const edit = `https://github.com/antdv-next/antdv-next/edit/${upstreamCommit}/docs/src/pages/components/${this.entry.slug}/index.zh-CN.md`
+    const issues = 'https://github.com/antdv-next/antdv-next/issues'
+    const changelog = 'https://github.com/antdv-next/antdv-next/releases'
+
+    const metaRow = (label: string, ...content: HTMLElement[]): HTMLElement =>
+      create('div', (row) => {
+        row.className = 'component-meta-row'
+        row.append(
+          create('span', (cell) => {
+            cell.className = 'component-meta-label'
+            cell.append(label)
+          }),
+          create('div', (cell) => {
+            cell.className = 'component-meta-value'
+            cell.append(...content)
+          }),
+        )
+      })
+
+    const link = (label: string, href: string, withIcon = false): HTMLElement =>
+      create('antdwc-typography-link', (element) => {
+        element.href = href
+        element.target = '_blank'
+        element.rel = 'noreferrer'
+        if (withIcon) element.className = 'component-meta-link'
+        element.append(label)
+      })
+
+    return create('header', (element) => {
+      element.className = 'component-page-header'
+      element.append(
+        create('antdwc-flex', (stack) => {
+          stack.vertical = true
+          stack.gap = 'middle'
+          stack.append(
+            create('div', (meta) => {
+              meta.className = 'component-meta'
+              meta.append(
+                metaRow(
+                  '使用',
+                  create('code', (code) => {
+                    code.className = 'component-import'
+                    code.append('import', ' { ', this.importName(), ' } ', "from 'antdv-next'")
+                  }),
+                ),
+                metaRow(
+                  '反馈',
+                  link('GitHub 源码', source),
+                  link('提交问题', issues),
+                ),
+                metaRow(
+                  '文档',
+                  link('编辑此页', edit),
+                  link('LLMs.md', `${source}/../llms.txt`),
+                  link('更新日志', changelog),
+                ),
+              )
+            }),
+            create('h1', (title) => {
+              title.className = 'component-title'
+              title.append(
+                this.entry.title,
+                create('span', (subtitle) => {
+                  subtitle.className = 'component-subtitle'
+                  subtitle.append(this.entry.subtitle)
+                }),
+              )
+            }),
+            create('antdwc-typography-paragraph', (description) => {
+              description.className = 'component-description'
+              description.append(this.entry.description)
+            }),
+            create('antdwc-divider', (divider) => {
+              divider.className = 'component-header-divider'
+            }),
+          )
         }),
-        el('antdwc-typography-title', {level: 1}, this.entry.title),
-        el('antdwc-typography-title', {level: 4, type: 'secondary'}, this.entry.subtitle),
-        el('antdwc-typography-paragraph', {}, this.entry.description),
-        el(
-          'antdwc-flex',
-          {gap: 'small', wrap: true},
-          el('antdwc-tag', {color: 'blue'}, this.entry.group),
-          el('antdwc-tag', {}, `${this.entry.demoCount} 个官方演示`),
-          el('antdwc-tag', {color: 'green'}, `${this.entry.migratedDemos.length} 个 WC 已迁移`),
-          el('antdwc-tag', {color: 'default'}, './demo/*.vue 仍在站点参考目录中'),
-        ),
-        el('antdwc-progress', {
-          percent,
-          size: 'small',
-          status: percent === 100 ? 'success' : 'normal',
-        }),
-      ),
-    );
+      )
+    })
   }
 }

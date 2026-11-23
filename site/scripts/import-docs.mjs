@@ -62,6 +62,11 @@ function readGroupOrder(markdown) {
   return match ? Number(match[1]) : undefined;
 }
 
+function readDemoCols(markdown) {
+  const match = /^demo:\s*\r?\n(?: {2}.*\r?\n)*? {2}cols:\s*(\d+)/m.exec(markdown);
+  return match ? Number(match[1]) : 1;
+}
+
 function readDemos(markdown) {
   const demos = [];
   const pattern = /<demo\s+src="([^"]+)"[^>]*>([\s\S]*?)<\/demo>/g;
@@ -90,6 +95,9 @@ async function buildCatalog() {
       title: metadata.title || slug,
       subtitle: metadata.subtitle || '',
       description: metadata.description || '',
+      cover: metadata.cover || '',
+      coverDark: metadata.coverDark || '',
+      demoCols: readDemoCols(markdown),
       group: metadata.group || '其他',
       groupOrder: readGroupOrder(markdown) ?? GROUP_ORDER.get(metadata.group || '其他') ?? 999,
       demoCount: demos.length,

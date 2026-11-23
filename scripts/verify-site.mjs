@@ -43,15 +43,46 @@ try {
   const button = await page.evaluate(() => ({
     demos: document.querySelectorAll('.demo-panel').length,
     migration: document.querySelectorAll('.demo-migration').length,
-    headings: document.querySelectorAll('antdwc-typography-title').length,
+    headings: document.querySelectorAll('.markdown-heading').length,
+    headingIds: document.querySelectorAll('.markdown-heading[id]').length,
+    toc: document.querySelectorAll('.docs-toc-link').length,
+    tocHidden: document.querySelector('.docs-toc')?.hidden,
     styles: document.querySelectorAll('#root [style]').length,
     title: document.title,
   }))
   console.log('button', JSON.stringify(button))
-  await page.locator('#examples').scrollIntoViewIfNeeded()
+  const buttonCodeErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (buttonCodeErrors.length) throw new Error(`button demos do not parse:\n${buttonCodeErrors.join('\n')}`)
+  await page.locator('.demo-group').first().scrollIntoViewIfNeeded()
+  await page.waitForTimeout(400)
   await page.screenshot({path: 'docs/build/site-button.png', fullPage: false})
 
-  await page.getByText('Input · 输入框').click()
+  await page.locator('.demo-toolbar-button').first().click()
+  await page.locator('.demo-toolbar-button').nth(1).click()
+  const editor = page.locator('.demo-code-editor').first()
+  await editor.fill(
+    "return create('antdwc-button', button => { button.type = 'primary'; button.append('Edited preview') })",
+  )
+  await page.locator('.demo-toolbar-button').nth(2).click()
+  await page.waitForTimeout(300)
+  const playground = await page.evaluate(() => ({
+    tokens: document.querySelectorAll('.demo-code-view .token').length,
+    edited: document.querySelector('.demo-panel-preview')?.textContent?.includes('Edited preview'),
+    error: document.querySelector('.demo-code-error')?.textContent ?? '',
+  }))
+  console.log('playground', JSON.stringify(playground))
+  await page.screenshot({path: 'docs/build/site-playground.png', fullPage: false})
+
+  await page.getByText('Input 输入框').click()
   await page.waitForTimeout(600)
   const input = await page.evaluate(() => ({
     hash: location.hash,
@@ -61,6 +92,24 @@ try {
   }))
   console.log('input', JSON.stringify(input))
   await page.screenshot({path: 'docs/build/site-input.png', fullPage: false})
+
+  await page.goto(`${base}#/components/divider`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const divider = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('divider', JSON.stringify(divider))
+  if (divider.demos !== 8) throw new Error(`expected 8 divider demos, got ${divider.demos}`)
+  if (divider.errors.length) throw new Error(`divider demos do not parse:\n${divider.errors.join('\n')}`)
 
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
@@ -79,10 +128,15 @@ try {
   }))
   console.log('dark', JSON.stringify(dark))
   await page.screenshot({path: 'docs/build/site-dark.png', fullPage: false})
-  await page.getByText('Input · 输入框').click()
+  await page.getByText('Input 输入框').click()
 
   if (home.cards < 72) throw new Error(`expected 72 component cards, got ${home.cards}`)
   if (button.demos !== 4) throw new Error(`expected 4 button demos, got ${button.demos}`)
+  if (button.toc < 10) throw new Error(`expected a populated TOC, got ${button.toc}`)
+  if (playground.tokens < 20) throw new Error(`expected highlighted code tokens, got ${playground.tokens}`)
+  if (!playground.edited || playground.error) {
+    throw new Error(`playground did not update preview: ${JSON.stringify(playground)}`)
+  }
   if (input.demos !== 4) throw new Error(`expected 4 input demos, got ${input.demos}`)
   if (!input.hash.includes('/components/input')) throw new Error(`menu navigation failed: ${input.hash}`)
   if (filtered !== 1) throw new Error(`expected one Table menu item, got ${filtered}`)

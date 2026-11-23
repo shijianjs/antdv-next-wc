@@ -243,6 +243,94 @@ export function registerAntdwc(tags?: string[]): void {
   }
 }
 
+declare global {
+  interface HTMLElementTagNameMap {
+    'antdwc-affix': InstanceType<typeof AntdwcAffix>;
+    'antdwc-alert': InstanceType<typeof AntdwcAlert>;
+    'antdwc-anchor': InstanceType<typeof AntdwcAnchor>;
+    'antdwc-auto-complete': InstanceType<typeof AntdwcAutoComplete>;
+    'antdwc-avatar': InstanceType<typeof AntdwcAvatar>;
+    'antdwc-badge': InstanceType<typeof AntdwcBadge>;
+    'antdwc-border-beam': InstanceType<typeof AntdwcBorderBeam>;
+    'antdwc-breadcrumb': InstanceType<typeof AntdwcBreadcrumb>;
+    'antdwc-button': InstanceType<typeof AntdwcButton>;
+    'antdwc-calendar': InstanceType<typeof AntdwcCalendar>;
+    'antdwc-card': InstanceType<typeof AntdwcCard>;
+    'antdwc-carousel': InstanceType<typeof AntdwcCarousel>;
+    'antdwc-cascader': InstanceType<typeof AntdwcCascader>;
+    'antdwc-checkbox': InstanceType<typeof AntdwcCheckbox>;
+    'antdwc-checkbox-group': InstanceType<typeof AntdwcCheckboxGroup>;
+    'antdwc-col': InstanceType<typeof AntdwcCol>;
+    'antdwc-collapse': InstanceType<typeof AntdwcCollapse>;
+    'antdwc-color-picker': InstanceType<typeof AntdwcColorPicker>;
+    'antdwc-date-picker': InstanceType<typeof AntdwcDatePicker>;
+    'antdwc-descriptions': InstanceType<typeof AntdwcDescriptions>;
+    'antdwc-divider': InstanceType<typeof AntdwcDivider>;
+    'antdwc-drawer': InstanceType<typeof AntdwcDrawer>;
+    'antdwc-dropdown': InstanceType<typeof AntdwcDropdown>;
+    'antdwc-empty': InstanceType<typeof AntdwcEmpty>;
+    'antdwc-flex': InstanceType<typeof AntdwcFlex>;
+    'antdwc-float-button': InstanceType<typeof AntdwcFloatButton>;
+    'antdwc-float-button-back-top': InstanceType<typeof AntdwcFloatButtonBackTop>;
+    'antdwc-form': InstanceType<typeof AntdwcForm>;
+    'antdwc-form-item': InstanceType<typeof AntdwcFormItem>;
+    'antdwc-image': InstanceType<typeof AntdwcImage>;
+    'antdwc-input': InstanceType<typeof AntdwcInput>;
+    'antdwc-input-number': InstanceType<typeof AntdwcInputNumber>;
+    'antdwc-input-password': InstanceType<typeof AntdwcInputPassword>;
+    'antdwc-input-search': InstanceType<typeof AntdwcInputSearch>;
+    'antdwc-layout': InstanceType<typeof AntdwcLayout>;
+    'antdwc-layout-content': InstanceType<typeof AntdwcLayoutContent>;
+    'antdwc-layout-footer': InstanceType<typeof AntdwcLayoutFooter>;
+    'antdwc-layout-header': InstanceType<typeof AntdwcLayoutHeader>;
+    'antdwc-layout-sider': InstanceType<typeof AntdwcLayoutSider>;
+    'antdwc-listy': InstanceType<typeof AntdwcListy>;
+    'antdwc-masonry': InstanceType<typeof AntdwcMasonry>;
+    'antdwc-menu': InstanceType<typeof AntdwcMenu>;
+    'antdwc-mentions': InstanceType<typeof AntdwcMentions>;
+    'antdwc-modal': InstanceType<typeof AntdwcModal>;
+    'antdwc-pagination': InstanceType<typeof AntdwcPagination>;
+    'antdwc-popconfirm': InstanceType<typeof AntdwcPopconfirm>;
+    'antdwc-popover': InstanceType<typeof AntdwcPopover>;
+    'antdwc-progress': InstanceType<typeof AntdwcProgress>;
+    'antdwc-qrcode': InstanceType<typeof AntdwcQrcode>;
+    'antdwc-radio': InstanceType<typeof AntdwcRadio>;
+    'antdwc-radio-button': InstanceType<typeof AntdwcRadioButton>;
+    'antdwc-radio-group': InstanceType<typeof AntdwcRadioGroup>;
+    'antdwc-range-picker': InstanceType<typeof AntdwcRangePicker>;
+    'antdwc-rate': InstanceType<typeof AntdwcRate>;
+    'antdwc-result': InstanceType<typeof AntdwcResult>;
+    'antdwc-row': InstanceType<typeof AntdwcRow>;
+    'antdwc-segmented': InstanceType<typeof AntdwcSegmented>;
+    'antdwc-select': InstanceType<typeof AntdwcSelect>;
+    'antdwc-skeleton': InstanceType<typeof AntdwcSkeleton>;
+    'antdwc-slider': InstanceType<typeof AntdwcSlider>;
+    'antdwc-spin': InstanceType<typeof AntdwcSpin>;
+    'antdwc-splitter': InstanceType<typeof AntdwcSplitter>;
+    'antdwc-statistic': InstanceType<typeof AntdwcStatistic>;
+    'antdwc-steps': InstanceType<typeof AntdwcSteps>;
+    'antdwc-switch': InstanceType<typeof AntdwcSwitch>;
+    'antdwc-table': InstanceType<typeof AntdwcTable>;
+    'antdwc-tabs': InstanceType<typeof AntdwcTabs>;
+    'antdwc-tag': InstanceType<typeof AntdwcTag>;
+    'antdwc-textarea': InstanceType<typeof AntdwcTextarea>;
+    'antdwc-time-picker': InstanceType<typeof AntdwcTimePicker>;
+    'antdwc-time-range-picker': InstanceType<typeof AntdwcTimeRangePicker>;
+    'antdwc-timeline': InstanceType<typeof AntdwcTimeline>;
+    'antdwc-tooltip': InstanceType<typeof AntdwcTooltip>;
+    'antdwc-tour': InstanceType<typeof AntdwcTour>;
+    'antdwc-transfer': InstanceType<typeof AntdwcTransfer>;
+    'antdwc-tree': InstanceType<typeof AntdwcTree>;
+    'antdwc-tree-select': InstanceType<typeof AntdwcTreeSelect>;
+    'antdwc-watermark': InstanceType<typeof AntdwcWatermark>;
+    'antdwc-typography-link': InstanceType<typeof AntdwcTypographyLink>;
+    'antdwc-typography-paragraph': InstanceType<typeof AntdwcTypographyParagraph>;
+    'antdwc-typography-text': InstanceType<typeof AntdwcTypographyText>;
+    'antdwc-typography-title': InstanceType<typeof AntdwcTypographyTitle>;
+    'antdwc-upload': InstanceType<typeof AntdwcUpload>;
+  }
+}
+
 declare module 'vue' {
   interface GlobalComponents {
     'antdwc-affix': typeof AntdwcAffix;

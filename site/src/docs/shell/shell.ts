@@ -1,145 +1,243 @@
-import {el} from '../../dom';
-import {catalog, type CatalogEntry} from '../catalog';
-import {applyPageTheme, persistTheme, readStoredDark} from './theme';
-import './shell.css';
+import { create } from '../../dom'
+import { catalog, catalogGroups, type CatalogEntry } from '../catalog'
+import { applyPageTheme, persistTheme, readStoredDark } from './theme'
+import './shell.css'
 
 interface NavigableMenu extends HTMLElement {
-  items: Array<{key: string; label: string}>;
-  selectedKeys: string[];
+  items: unknown[]
+  selectedKeys: string[]
 }
 
 interface SearchInput extends HTMLElement {
-  value: string;
+  value: string
 }
 
 interface ThemeSwitch extends HTMLElement {
-  checked: boolean;
+  checked: boolean
 }
 
 /** The docs chrome owns navigation, search and theme; pages only fill content. */
 export class DocsShell {
-  readonly element: HTMLElement;
-  onNavigate: (route: string) => void = () => undefined;
+  readonly element: HTMLElement
+  onNavigate: (route: string) => void = () => undefined
 
-  private readonly menu = el('antdwc-menu', {mode: 'inline', theme: 'light'}) as NavigableMenu;
-  private readonly search = el('antdwc-input-search', {
-    placeholder: '搜索组件',
-    allowClear: true,
-  }) as SearchInput;
-  private readonly content = el('main', {class: 'docs-content'});
-  private readonly themeSwitch = el('antdwc-switch', {
-    checkedChildren: '暗色',
-    unCheckedChildren: '亮色',
-  }) as ThemeSwitch;
-  private readonly menuItems = catalog.map(menuItem);
+  private readonly menu = create('antdwc-menu', (element) => {
+    element.setAttribute('mode', 'inline')
+    element.setAttribute('theme', 'light')
+  }) as unknown as NavigableMenu
+  private readonly search = create('antdwc-input-search', (element) => {
+    element.setAttribute('placeholder', '搜索组件')
+    element.allowClear = true
+  }) as unknown as SearchInput
+  private readonly content = create('main', (element) => {
+    element.className = 'docs-content'
+  })
+  private readonly toc = create('nav', (element) => {
+    element.className = 'docs-toc'
+  })
+  private readonly themeSwitch = create('antdwc-switch', (element) => {
+    element.setAttribute('checked-children', '暗色')
+    element.setAttribute('un-checked-children', '亮色')
+  }) as unknown as ThemeSwitch
+  private readonly menuItems = catalog.map(menuItem)
 
   constructor() {
-    this.element = el(
-      'div',
-      {class: 'docs-shell'},
-      this.header(),
-      el(
-        'div',
-        {class: 'docs-body'},
-        el(
-          'aside',
-          {class: 'docs-sidebar'},
-          el('div', {class: 'docs-sidebar-search'}, this.search),
-          this.menu,
-        ),
-        this.content,
-      ),
-    );
-    this.menu.items = this.menuItems;
-    this.bindEvents();
-    this.showTheme(readStoredDark());
+    this.element = create('div', (element) => {
+      element.className = 'docs-shell'
+      element.append(this.header())
+      element.append(
+        create('div', (element) => {
+          element.className = 'docs-body'
+          element.append(
+            create('aside', (element) => {
+              element.className = 'docs-sidebar'
+              element.append(
+                create('a', (element) => {
+                  element.className = 'docs-sidebar-home'
+                  element.href = '#/'
+                  element.append('组件总览')
+                }),
+              )
+              element.append(
+                create('div', (element) => {
+                  element.className = 'docs-sidebar-search'
+                  element.append(this.search)
+                }),
+              )
+              element.append(this.menu)
+            }),
+          )
+          element.append(this.content)
+          element.append(this.toc)
+        }),
+      )
+    })
+    this.menu.items = groupedMenuItems()
+    this.bindEvents()
+    this.showTheme(readStoredDark())
   }
 
   mount(page: HTMLElement): void {
-    this.content.replaceChildren(page);
-    this.content.scrollTop = 0;
+    this.content.replaceChildren(page)
+    this.content.scrollTop = 0
+    this.updateToc(page)
+  }
+
+  /** Async pages call this after their Markdown has become real DOM. */
+  refreshToc(): void {
+    this.updateToc(this.content)
+  }
+
+  /** Right rail mirrors the rendered headings; pages without anchors hide it. */
+  private updateToc(page: HTMLElement): void {
+    const headings = Array.from(page.querySelectorAll<HTMLElement>('.markdown-heading[id]')).filter(
+      (heading) => Number(heading.tagName.slice(1)) <= 3,
+    )
+    const entries = headings.map((heading) => {
+      const id = heading.id
+      const level = Number(heading.tagName.slice(1))
+      const text = heading.textContent?.trim() ?? id
+      return create('a', (element) => {
+        element.className = `docs-toc-link docs-toc-level-${level}`
+        element.href = `#${id}`
+        element.append(text)
+        element.addEventListener('click', (event) => {
+          event.preventDefault()
+          document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        })
+      })
+    })
+    this.toc.replaceChildren(
+      create('strong', (element) => {
+        element.className = 'docs-toc-title'
+        element.append('目录')
+      }),
+      ...entries,
+    )
+    this.toc.hidden = entries.length === 0
   }
 
   select(slug: string): void {
-    this.menu.selectedKeys = slug ? [slug] : [];
+    this.menu.selectedKeys = slug ? [slug] : []
   }
 
   private header(): HTMLElement {
-    return el(
-      'header',
-      {class: 'docs-header'},
-      el(
-        'antdwc-flex',
-        {class: 'docs-header-inner', align: 'center', justify: 'space-between'},
-        el(
-          'a',
-          {class: 'docs-brand', href: '#/'},
-          el(
-            'antdwc-flex',
-            {gap: 'small', align: 'center'},
-            el('antdwc-avatar', {shape: 'square', size: 32}, 'W'),
-            el('span', {}, 'antdv-next-wc'),
-          ),
-        ),
-        el(
-          'antdwc-flex',
-          {gap: 'small', align: 'center'},
-          el('antdwc-button', {
-            href: '#/components/button',
-            type: 'primary',
-            ghost: true,
-          }, '组件'),
-          el('antdwc-button', {
-            href: 'https://github.com/antdv-next/antdv-next',
-            target: '_blank',
-            type: 'primary',
-            ghost: true,
-          }, '上游'),
-          this.themeSwitch,
-        ),
-      ),
-    );
+    return create('header', (element) => {
+      element.className = 'docs-header'
+      element.append(
+        create('antdwc-flex', (element) => {
+          element.className = 'docs-header-inner'
+          element.align = 'center'
+          element.justify = 'space-between'
+          element.append(
+            create('a', (element) => {
+              element.className = 'docs-brand'
+              element.href = '#/'
+              element.append(
+                create('antdwc-flex', (element) => {
+                  element.gap = 'small'
+                  element.align = 'center'
+                  element.append(
+                    create('antdwc-avatar', (element) => {
+                      element.shape = 'square'
+                      element.size = 32
+                      element.append('W')
+                    }),
+                  )
+                  element.append(
+                    create('span', (element) => {
+                      element.append('antdv-next-wc')
+                    }),
+                  )
+                }),
+              )
+            }),
+          )
+          element.append(
+            create('antdwc-flex', (element) => {
+              element.gap = 'middle'
+              element.align = 'center'
+              element.className = 'docs-nav'
+              element.append(
+                create('a', (element) => {
+                  element.className = 'docs-nav-link docs-nav-link-active'
+                  element.href = '#/components/button'
+                  element.append('组件')
+                }),
+              )
+              element.append(
+                create('a', (element) => {
+                  element.className = 'docs-nav-link'
+                  element.href = '#/components/button'
+                  element.append('Playground')
+                }),
+              )
+              element.append(
+                create('a', (element) => {
+                  element.className = 'docs-nav-link'
+                  element.href = 'https://github.com/antdv-next/antdv-next'
+                  element.target = '_blank'
+                  element.rel = 'noreferrer'
+                  element.append('上游')
+                }),
+              )
+              element.append(this.themeSwitch)
+            }),
+          )
+        }),
+      )
+    })
   }
 
   private bindEvents(): void {
-    this.menu.addEventListener('antdwc-click', event => {
-      const key = (event as CustomEvent<{key?: string} | string>).detail;
-      const route = typeof key === 'string' ? key : key?.key;
-      if (route) this.onNavigate(`/components/${route}`);
-    });
-    this.search.addEventListener('antdwc-update-value', event => {
-      this.filter((event as CustomEvent<string>).detail);
-    });
-    this.search.addEventListener('antdwc-search', event => {
-      this.filter((event as CustomEvent<string>).detail);
-    });
-    this.themeSwitch.addEventListener('antdwc-update-checked', event => {
-      this.changeTheme(Boolean((event as CustomEvent<boolean>).detail));
-    });
+    this.menu.addEventListener('antdwc-click', (event) => {
+      const key = (event as CustomEvent<{ key?: string } | string>).detail
+      const route = typeof key === 'string' ? key : key?.key
+      if (route) this.onNavigate(`/components/${route}`)
+    })
+    this.search.addEventListener('antdwc-update-value', (event) => {
+      this.filter((event as CustomEvent<string>).detail)
+    })
+    this.search.addEventListener('antdwc-search', (event) => {
+      this.filter((event as CustomEvent<string>).detail)
+    })
+    this.themeSwitch.addEventListener('antdwc-update-checked', (event) => {
+      this.changeTheme(Boolean((event as CustomEvent<boolean>).detail))
+    })
   }
 
   private filter(query: string): void {
-    const needle = query.trim().toLowerCase();
-    const items = this.menuItems.filter(item => !needle || item.label.toLowerCase().includes(needle));
-    this.menu.items = items;
+    const needle = query.trim().toLowerCase()
+    const items = this.menuItems.filter(
+      (item) => !needle || item.label.toLowerCase().includes(needle),
+    )
+    this.menu.items = needle ? items : groupedMenuItems()
   }
 
   private showTheme(dark: boolean): void {
-    applyPageTheme(dark);
-    this.themeSwitch.checked = dark;
+    applyPageTheme(dark)
+    this.themeSwitch.checked = dark
   }
 
   /** antd tokens are read at element construction; reload keeps every shadow in sync. */
   private changeTheme(dark: boolean): void {
-    persistTheme(dark);
-    this.showTheme(dark);
-    location.reload();
+    persistTheme(dark)
+    this.showTheme(dark)
+    location.reload()
   }
 }
 
-function menuItem(entry: CatalogEntry): {key: string; label: string} {
+function menuItem(entry: CatalogEntry): { key: string; label: string } {
   return {
     key: entry.slug,
-    label: entry.subtitle ? `${entry.title} · ${entry.subtitle}` : entry.title,
-  };
+    label: entry.subtitle ? `${entry.title} ${entry.subtitle}` : entry.title,
+  }
+}
+
+function groupedMenuItems(): unknown[] {
+  return catalogGroups().map((group) => ({
+    type: 'group',
+    label: group.name,
+    children: group.entries.map(menuItem),
+  }))
 }
