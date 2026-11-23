@@ -238,9 +238,68 @@ const pickers = []
   }
 }
 
+const inputPopups = []
+{
+  const cases = [
+    {tag: 'antdwc-auto-complete', panel: '.ant-select-item-option'},
+    {tag: 'antdwc-cascader', panel: '.ant-cascader-menu-item'},
+    {tag: 'antdwc-color-picker', panel: '.ant-color-picker-inner'},
+  ]
+  for (const {tag, panel} of cases) {
+    const host = page.locator(tag).first()
+    await host.scrollIntoViewIfNeeded()
+    const box = await host.boundingBox()
+    if (box) await page.mouse.click(box.x + Math.min(20, box.width / 2), box.y + box.height / 2)
+    await page.waitForTimeout(400)
+    inputPopups.push(
+      await host.evaluate(
+        (el, {tag, panel}) => ({
+          tag,
+          popup: Boolean(
+            el.shadowRoot?.querySelector('.ant-select-dropdown, .ant-cascader-dropdown, .ant-color-picker-inner'),
+          ),
+          popupContainer: Boolean(el.shadowRoot?.querySelector('div[data-antdwc-popup]')),
+          panelItems: el.shadowRoot?.querySelectorAll(panel).length ?? 0,
+        }),
+        {tag, panel},
+      ),
+    )
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(200)
+  }
+
+  const mentionsHost = page.locator('antdwc-mentions').first()
+  await mentionsHost.scrollIntoViewIfNeeded()
+  const mentionsBox = await mentionsHost.boundingBox()
+  if (mentionsBox) await page.mouse.click(mentionsBox.x + 20, mentionsBox.y + 20)
+  await page.keyboard.type('@')
+  await page.waitForTimeout(400)
+  inputPopups.push(
+    await mentionsHost.evaluate((el) => ({
+      tag: 'antdwc-mentions',
+      popup: Boolean(el.shadowRoot?.querySelector('.ant-mentions-dropdown')),
+      popupContainer: Boolean(el.shadowRoot?.querySelector('div[data-antdwc-popup]')),
+      panelItems: el.shadowRoot?.querySelectorAll('.ant-mentions-dropdown-menu-item').length ?? 0,
+    })),
+  )
+  await page.keyboard.press('Escape')
+}
+
 console.log(
   JSON.stringify(
-    { ...report, services, outerShadow, popups, overlays, table, display, tree, treeSelect, pickers },
+    {
+      ...report,
+      services,
+      outerShadow,
+      popups,
+      overlays,
+      table,
+      display,
+      tree,
+      treeSelect,
+      pickers,
+      inputPopups,
+    },
     null,
     2,
   ),
@@ -293,7 +352,9 @@ if (
   !treeSelect.popupContainer ||
   treeSelect.nodes < 3 ||
   pickers.length < 4 ||
-  pickers.some((picker) => !picker.popup || !picker.popupContainer || !picker.panel)
+  pickers.some((picker) => !picker.popup || !picker.popupContainer || !picker.panel) ||
+  inputPopups.length < 4 ||
+  inputPopups.some((popup) => !popup.popup || !popup.popupContainer || popup.panelItems === 0)
 ) {
   process.exitCode = 1
 }

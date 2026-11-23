@@ -539,6 +539,52 @@ const pickerSection = section(
   row(datePicker, rangePicker, timePicker, timeRangePicker),
 );
 
+// ---------------------------------------------------------------- input popups
+const autoComplete = el<HTMLElement & {options: unknown[]}>('antdwc-auto-complete', {
+  style: 'width: 200px',
+  placeholder: 'AutoComplete',
+});
+autoComplete.options = [
+  {value: 'alpha'},
+  {value: 'beta'},
+  {value: 'gamma'},
+];
+
+const cascader = el<HTMLElement & {options: unknown[]}>('antdwc-cascader', {
+  style: 'width: 220px',
+  placeholder: 'Cascader',
+});
+cascader.options = [
+  {
+    value: 'zhejiang',
+    label: 'Zhejiang',
+    children: [{value: 'hangzhou', label: 'Hangzhou'}],
+  },
+  {
+    value: 'jiangsu',
+    label: 'Jiangsu',
+    children: [{value: 'nanjing', label: 'Nanjing'}],
+  },
+];
+
+const mentions = el<HTMLElement & {options: unknown[]}>('antdwc-mentions', {
+  style: 'width: 220px',
+  placeholder: 'Type @ to mention',
+});
+mentions.options = [
+  {value: 'ada', label: 'Ada'},
+  {value: 'lin', label: 'Lin'},
+];
+
+const colorPicker = el<HTMLElement & {value: string}>('antdwc-color-picker');
+colorPicker.value = '#1677ff';
+
+const inputPopupSection = section(
+  '14 · AutoComplete / Cascader / Mentions / ColorPicker',
+  '四个浮层都走 shadow 内 popup 容器；AutoComplete/Cascader 用 options property，Mentions 输入 @ 触发，ColorPicker 用 value property。',
+  row(autoComplete, cascader, mentions, colorPicker),
+);
+
 // ---------------------------------------------------------------- services
 const messageButton = el('antdwc-button', {type: 'primary'}, 'message.success');
 messageButton.addEventListener('antdwc-click', () => {
@@ -558,12 +604,12 @@ notifyButton.addEventListener('antdwc-click', () => {
 });
 
 const services = section(
-  '14 · Message / Notification（服务 API）',
+  '15 · Message / Notification（服务 API）',
   '这两个不是标签，而是全局服务：holder 自动挂到 document.body，任何框架都能直接调用。',
   row(messageButton, notificationButton, notifyButton),
 );
 
 // ---------------------------------------------------------------- assemble
-const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, pickerSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
+const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, pickerSection, inputPopupSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
 page.append(logBox);
 root.append(page);

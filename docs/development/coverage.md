@@ -16,23 +16,23 @@
 | 状态 | 数量 |
 |---|---:|
 | 总计 | 70 |
-| 已完成 | 51 |
+| 已完成 | 55 |
 | 明确不做 | 3 |
-| 待完成 | 16 |
+| 待完成 | 12 |
 
-`51 + 3 + 16 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
+`55 + 3 + 12 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
 `antdwcMessage` / `antdwcNotification`。
 
-## 已完成（51）
+## 已完成（55）
 
-标签形态（49 个目录 / 65 个标签）：
+标签形态（53 个目录 / 69 个标签）：
 
-`alert` `avatar` `badge` `breadcrumb` `button` `calendar` `card` `checkbox` `collapse` `date-picker`
-`descriptions` `divider` `drawer` `dropdown` `empty` `flex` `grid` `image` `input` `input-number`
-`layout` `menu` `modal` `pagination` `popconfirm` `popover` `progress` `qrcode` `radio` `range-picker`
-`rate` `result` `segmented` `select` `skeleton` `slider` `spin` `statistic` `steps` `switch`
-`table` `tabs` `tag` `time-picker` `time-range-picker` `timeline` `tooltip` `tree` `tree-select`
-`typography` `watermark`
+`alert` `auto-complete` `avatar` `badge` `breadcrumb` `button` `calendar` `card` `cascader`
+`checkbox` `collapse` `color-picker` `date-picker` `descriptions` `divider` `drawer` `dropdown`
+`empty` `flex` `grid` `image` `input` `input-number` `layout` `menu` `mentions` `modal` `pagination`
+`popconfirm` `popover` `progress` `qrcode` `radio` `range-picker` `rate` `result` `segmented` `select`
+`skeleton` `slider` `spin` `statistic` `steps` `switch` `table` `tabs` `tag` `time-picker`
+`time-range-picker` `timeline` `tooltip` `tree` `tree-select` `typography` `watermark`
 
 服务形态（2 个目录）：
 
@@ -48,7 +48,7 @@ holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调�
 | `app` | `App` 的价值在 `useApp()` 提供的 message/notification/modal 上下文，跨 CE 边界取不到；服务 API 直接走 `antdwcMessage` / `antdwcNotification` |
 | `space` | 间距实现是「把每个 child 包进 `.ant-space-item`」。每个元素只有一个经 slot 投影的 child，间距语义无法还原；等价能力由 `antdwc-flex`（`gap` 生效）承担 |
 
-## 待完成（16）
+## 待完成（12）
 
 ### 弹层 / 浮层
 
@@ -56,10 +56,6 @@ holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调�
 
 ### 数据录入 / 选择
 
-- [ ] `auto-complete`
-- [ ] `cascader`
-- [ ] `color-picker`
-- [ ] `mentions`
 - [ ] `form`
 - [ ] `transfer`
 - [ ] `upload`
@@ -169,7 +165,7 @@ Modal / Drawer 的对话框背景与宽度，并用关闭按钮验证 `antdwc-up
 |---|---|
 | 属性是字符串，但 antd 只要 Number | `relaxPropTypes` 放宽 wrapper 接受 String；`coerceNumbers` 在 setup 里把纯数字字符串转成 number |
 | prop 与原生成员同名（`id` / `title` / `scrollWidth` / 方法 `scroll`） | 从声明表剔除，避免覆盖原生属性或方法。Table 虚拟滚动暂不支持；普通表格、Tree 布局不受影响 |
-| prop 与只读原生属性同名（`Node.prefix`） | 保留声明。Vue dev 下有一条 conflict 警告，属已知噪音 |
+| prop 与只读原生属性同名（`Node.prefix`） | 保留声明。Vue dev 下有一条 conflict 警告，属已知噪音。ColorPicker 打开面板时还有上游 `ColorSlider` 的 `Missing required prop "min"/"max"` dev 警告，production 无 |
 | ARIA 反射 prop（`ariaLabel` / `ariaLive`） | 一律剔除：它们本来就是原生属性，声明会产生成批 conflict 警告 |
 | 组件声明 `children` | 一律剔除；子内容走原生 slot，不能变成 prop |
 | `class` / `style` | 不声明为 prop，交给宿主 DOM / Vue 处理 |

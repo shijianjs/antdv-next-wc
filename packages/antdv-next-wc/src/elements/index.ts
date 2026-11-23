@@ -11,6 +11,7 @@ export {AntdwcCollapse} from './collapse';
 export {AntdwcDescriptions} from './descriptions';
 export {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
 export {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
+export {AntdwcAutoComplete, AntdwcCascader, AntdwcColorPicker, AntdwcMentions} from './input-popup';
 export {AntdwcDivider} from './divider';
 export {AntdwcDropdown} from './popup';
 export {AntdwcEmpty} from './empty';
@@ -72,6 +73,7 @@ import {AntdwcDescriptions} from './descriptions';
 import {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
 import {AntdwcDivider} from './divider';
 import {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
+import {AntdwcAutoComplete, AntdwcCascader, AntdwcColorPicker, AntdwcMentions} from './input-popup';
 import {AntdwcEmpty} from './empty';
 import {AntdwcFlex} from './flex';
 import {AntdwcCol, AntdwcRow} from './grid';
@@ -122,16 +124,19 @@ import {
  */
 export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-alert': AntdwcAlert,
+  'antdwc-auto-complete': AntdwcAutoComplete,
   'antdwc-avatar': AntdwcAvatar,
   'antdwc-badge': AntdwcBadge,
   'antdwc-breadcrumb': AntdwcBreadcrumb,
   'antdwc-button': AntdwcButton,
   'antdwc-calendar': AntdwcCalendar,
   'antdwc-card': AntdwcCard,
+  'antdwc-cascader': AntdwcCascader,
   'antdwc-checkbox': AntdwcCheckbox,
   'antdwc-checkbox-group': AntdwcCheckboxGroup,
   'antdwc-col': AntdwcCol,
   'antdwc-collapse': AntdwcCollapse,
+  'antdwc-color-picker': AntdwcColorPicker,
   'antdwc-date-picker': AntdwcDatePicker,
   'antdwc-descriptions': AntdwcDescriptions,
   'antdwc-divider': AntdwcDivider,
@@ -150,6 +155,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-layout-header': AntdwcLayoutHeader,
   'antdwc-layout-sider': AntdwcLayoutSider,
   'antdwc-menu': AntdwcMenu,
+  'antdwc-mentions': AntdwcMentions,
   'antdwc-modal': AntdwcModal,
   'antdwc-pagination': AntdwcPagination,
   'antdwc-popconfirm': AntdwcPopconfirm,
@@ -200,16 +206,19 @@ export function registerAntdwc(tags?: string[]): void {
 declare module 'vue' {
   interface GlobalComponents {
     'antdwc-alert': typeof AntdwcAlert;
+    'antdwc-auto-complete': typeof AntdwcAutoComplete;
     'antdwc-avatar': typeof AntdwcAvatar;
     'antdwc-badge': typeof AntdwcBadge;
     'antdwc-breadcrumb': typeof AntdwcBreadcrumb;
     'antdwc-button': typeof AntdwcButton;
     'antdwc-calendar': typeof AntdwcCalendar;
     'antdwc-card': typeof AntdwcCard;
+    'antdwc-cascader': typeof AntdwcCascader;
     'antdwc-checkbox': typeof AntdwcCheckbox;
     'antdwc-checkbox-group': typeof AntdwcCheckboxGroup;
     'antdwc-col': typeof AntdwcCol;
     'antdwc-collapse': typeof AntdwcCollapse;
+    'antdwc-color-picker': typeof AntdwcColorPicker;
     'antdwc-date-picker': typeof AntdwcDatePicker;
     'antdwc-descriptions': typeof AntdwcDescriptions;
     'antdwc-divider': typeof AntdwcDivider;
@@ -228,6 +237,7 @@ declare module 'vue' {
     'antdwc-layout-header': typeof AntdwcLayoutHeader;
     'antdwc-layout-sider': typeof AntdwcLayoutSider;
     'antdwc-menu': typeof AntdwcMenu;
+    'antdwc-mentions': typeof AntdwcMentions;
     'antdwc-modal': typeof AntdwcModal;
     'antdwc-pagination': typeof AntdwcPagination;
     'antdwc-popconfirm': typeof AntdwcPopconfirm;

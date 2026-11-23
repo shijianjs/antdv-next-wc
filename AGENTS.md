@@ -125,6 +125,8 @@ packages/antdv-next-wc/src/
 - **zeroRuntime 的静态 CSS 只认默认 `ant` 前缀。** 自定义 `prefixCls` 与纯运行时组件结构样式变更
   不适用；能动态变化的是 CSS 变量 token。
 - **Vue dev 警告**：`prefix` conflict、InputNumber 卸载钩子的 jsdom 警告，都不是阻塞问题。
+  ColorPicker 打开面板时还会出现上游 `ColorSlider` 的 `Missing required prop "min"/"max"` 警告
+  （antdv-next 1.8.2 内部问题）；production 构建不输出，别在包装层补这些内部 props。
 - **jsdom 缺 `matchMedia` / `ResizeObserver` / Constructable Stylesheet**：`test/setup.ts` 已补前两者；
   样式 sheet 在 jsdom 下静默跳过，测试只断言 shadow 内的 class/DOM，不依赖实际样式。
 - **`Space` 不可包装**：间距依赖逐 child 包装 item，slot 投影无法还原；用 `antdwc-flex` 代替。
