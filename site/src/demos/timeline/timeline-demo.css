@@ -1,0 +1,75 @@
+.timeline-demo-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+}
+
+.timeline-demo-heading {
+  margin: 0;
+}
+
+.timeline-demo-semantic {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.timeline-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: #595959;
+}
+
+.timeline-demo-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timeline-demo-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.timeline-demo-swatch-root {
+  background: rgba(22, 119, 255, 0.06);
+}
+
+.timeline-demo-swatch-item {
+  background: rgba(82, 196, 26, 0.1);
+}
+
+.timeline-demo-swatch-itemWrapper {
+  background: rgba(250, 173, 20, 0.12);
+}
+
+.timeline-demo-swatch-itemIcon {
+  background: rgba(114, 46, 209, 0.45);
+}
+
+.timeline-demo-swatch-itemSection {
+  background: rgba(19, 194, 194, 0.18);
+}
+
+.timeline-demo-swatch-itemHeader {
+  background: rgba(114, 46, 209, 0.25);
+}
+
+.timeline-demo-swatch-itemTitle {
+  background: rgba(235, 47, 150, 0.26);
+}
+
+.timeline-demo-swatch-itemContent {
+  background: rgba(82, 196, 26, 0.28);
+}
+
+.timeline-demo-swatch-itemRail {
+  background: rgba(250, 173, 20, 0.35);
+}

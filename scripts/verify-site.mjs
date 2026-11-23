@@ -193,6 +193,36 @@ try {
   await page.waitForTimeout(300)
   await page.screenshot({path: 'docs/build/site-alert.png', fullPage: false})
 
+  await page.goto(`${base}#/components/timeline`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const timeline = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('timeline', JSON.stringify(timeline))
+  await page.screenshot({path: 'docs/build/site-timeline-top.png', fullPage: false})
+  const timelineRunErrors = []
+  for (let index = 0; index < timeline.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) timelineRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('timeline run', JSON.stringify({errors: timelineRunErrors}))
+  if (timelineRunErrors.length) throw new Error(`timeline playground failed:\n${timelineRunErrors.join('\n')}`)
+  await page.screenshot({path: 'docs/build/site-timeline.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
@@ -223,6 +253,9 @@ try {
   if (alert.demos !== 14) throw new Error(`expected 14 alert demos, got ${alert.demos}`)
   if (alert.errors.length) throw new Error(`alert demos do not parse:\n${alert.errors.join('\n')}`)
   if (alert.styles) throw new Error(`alert demos leave light-DOM inline styles: ${alert.styles}`)
+  if (timeline.demos !== 14) throw new Error(`expected 14 timeline demos, got ${timeline.demos}`)
+  if (timeline.errors.length) throw new Error(`timeline demos do not parse:\n${timeline.errors.join('\n')}`)
+  if (timeline.styles) throw new Error(`timeline demos leave light-DOM inline styles: ${timeline.styles}`)
   if (input.errors.length) throw new Error(`input demos do not parse:\n${input.errors.join('\n')}`)
   if (!input.hash.includes('/components/input')) throw new Error(`menu navigation failed: ${input.hash}`)
   if (filtered !== 1) throw new Error(`expected one Table menu item, got ${filtered}`)

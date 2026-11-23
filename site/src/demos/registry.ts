@@ -3,10 +3,18 @@ import { buttonDemos } from './button'
 import { dividerDemos } from './divider'
 import { flexDemos } from './flex'
 import { inputDemos } from './input'
+import { timelineDemos } from './timeline'
 import type { CatalogDemo, CatalogEntry } from '../docs/catalog'
 import type { DemoDefinition } from '../docs/demo/types'
 
-const demos = [...alertDemos, ...buttonDemos, ...dividerDemos, ...flexDemos, ...inputDemos]
+const demos = [
+  ...alertDemos,
+  ...buttonDemos,
+  ...dividerDemos,
+  ...flexDemos,
+  ...inputDemos,
+  ...timelineDemos,
+]
 
 const byKey = new Map(demos.map((demo) => [`${demo.component}/${demo.slug}`, demo]))
 

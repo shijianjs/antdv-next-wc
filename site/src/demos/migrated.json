@@ -75,5 +75,21 @@
     "component-token",
     "style-class",
     "_semantic"
+  ],
+  "timeline": [
+    "basic",
+    "variant",
+    "pending",
+    "alternate",
+    "horizontal",
+    "custom",
+    "dot-render",
+    "sfc",
+    "end",
+    "title",
+    "title-span",
+    "style-class",
+    "semantic",
+    "_semantic"
   ]
 }
