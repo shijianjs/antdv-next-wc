@@ -1,0 +1,75 @@
+.watermark-box {
+  height: 300px;
+  border-radius: 8px;
+  border: 1px dashed rgba(150, 150, 150, 0.35);
+  background: #fafafa;
+}
+
+.watermark-custom {
+  width: 100%;
+}
+
+.watermark-custom-preview {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 520px;
+  padding: 16px;
+  border: 1px dashed rgba(150, 150, 150, 0.35);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.watermark-custom-preview p {
+  margin: 0 0 10px;
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.watermark-visual {
+  height: 120px;
+  margin-top: 12px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #e6f4ff, #bae0ff 45%, #91caff);
+}
+
+.watermark-settings {
+  width: 220px;
+  flex: 0 0 220px;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid #eee;
+}
+
+.watermark-field {
+  width: 100%;
+}
+
+.watermark-field > antdwc-slider,
+.watermark-field > antdwc-input,
+.watermark-field > antdwc-color-picker,
+.watermark-field > antdwc-input-number {
+  width: 100%;
+  min-width: 0;
+}
+
+.watermark-label {
+  color: rgba(0, 0, 0, 0.88);
+  font-size: 12px;
+}
+
+.watermark-number-row {
+  width: 100%;
+}
+
+.watermark-number-row > antdwc-input-number {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.watermark-portal {
+  width: 100%;
+}
+
+.watermark-portal-actions {
+  width: 100%;
+}

@@ -21,6 +21,7 @@ import { switchDemos } from './switch'
 import { tagDemos } from './tag'
 import { timelineDemos } from './timeline'
 import { typographyDemos } from './typography'
+import { watermarkDemos } from './watermark'
 import type { CatalogDemo, CatalogEntry } from '../docs/catalog'
 import type { DemoDefinition } from '../docs/demo/types'
 
@@ -48,6 +49,7 @@ const demos = [
   ...tagDemos,
   ...timelineDemos,
   ...typographyDemos,
+  ...watermarkDemos,
 ]
 
 const byKey = new Map(demos.map((demo) => [`${demo.component}/${demo.slug}`, demo]))

@@ -1306,6 +1306,119 @@ try {
   }
   await styleSpinPanel.screenshot({path: 'docs/build/spin-style.png'})
 
+  await page.goto(`${base}#/components/watermark`, {waitUntil: 'networkidle'})
+  await page.waitForFunction(() => location.hash.includes('/components/watermark')
+    && document.querySelectorAll('antdwc-card.demo-panel').length === 5)
+  await page.waitForTimeout(500)
+  const watermarks = await page.evaluate(() => ({
+    demos: document.querySelectorAll('antdwc-card.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    overlays: [...document.querySelectorAll('antdwc-watermark')].map((host) => {
+      const overlay = [...(host.shadowRoot?.querySelectorAll('div') ?? [])]
+        .find(element => element.getAttribute('style')?.includes('background-image'))
+      return Boolean(overlay?.getAttribute('style')?.includes('background-image'))
+    }),
+    errors: [...document.querySelectorAll('.demo-code-editor')].flatMap((editor) => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('watermark', JSON.stringify(watermarks))
+  await page.screenshot({path: 'docs/build/site-watermark.png', fullPage: false})
+  if (watermarks.demos !== 5) throw new Error(`expected 5 watermark demos, got ${watermarks.demos}`)
+  if (watermarks.styles) throw new Error(`watermark demos leave light-DOM inline styles: ${watermarks.styles}`)
+  if (watermarks.errors.length) throw new Error(`watermark demos do not parse:\n${watermarks.errors.join('\n')}`)
+  if (watermarks.overlays.length !== 6 || watermarks.overlays.some(value => !value)) {
+    throw new Error(`watermark overlays did not render: ${JSON.stringify(watermarks.overlays)}`)
+  }
+
+  const watermarkRunErrors = []
+  for (let index = 0; index < watermarks.demos; index += 1) {
+    const panel = page.locator('antdwc-card.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) watermarkRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('watermark run', JSON.stringify({errors: watermarkRunErrors}))
+  if (watermarkRunErrors.length) throw new Error(`watermark playground failed:\n${watermarkRunErrors.join('\n')}`)
+
+  const customWatermarkPanel = page.locator('antdwc-card.demo-panel').nth(3)
+  const customWatermarkHost = customWatermarkPanel.locator('antdwc-watermark').first()
+  const customWatermarkInput = customWatermarkPanel.locator('antdwc-input').first()
+  await customWatermarkInput.locator('input').fill('WC Watermark')
+  await customWatermarkInput.locator('input').dispatchEvent('input')
+  await page.waitForTimeout(200)
+  const customContent = await customWatermarkHost.evaluate(host => host.content)
+  console.log('watermark content', customContent)
+  if (customContent !== 'WC Watermark') throw new Error(`watermark content did not update: ${customContent}`)
+  const customWatermarkSliders = customWatermarkPanel.locator('antdwc-slider')
+  await customWatermarkSliders.first().click({force: true})
+  await page.keyboard.press('End')
+  await page.waitForTimeout(200)
+  const customFont = await customWatermarkHost.evaluate(host => host.font)
+  console.log('watermark font', JSON.stringify(customFont))
+  if (customFont?.fontSize !== 100) throw new Error(`watermark fontSize slider did not apply: ${JSON.stringify(customFont)}`)
+  await customWatermarkPanel.screenshot({path: 'docs/build/watermark-custom.png'})
+
+  const portalWatermarkPanel = page.locator('antdwc-card.demo-panel').nth(4)
+  await portalWatermarkPanel.scrollIntoViewIfNeeded()
+  const portalModal = portalWatermarkPanel.locator('antdwc-modal').first()
+  await portalWatermarkPanel.locator('antdwc-button').first().click({force: true})
+  await page.waitForTimeout(400)
+  const portalModalState = await portalModal.evaluate(host => ({
+    open: host.open,
+    modal: Boolean(host.shadowRoot?.querySelector('.ant-modal')),
+    watermarks: host.querySelectorAll('antdwc-watermark').length,
+  }))
+  console.log('watermark modal', JSON.stringify(portalModalState))
+  if (!portalModalState.open || !portalModalState.modal || portalModalState.watermarks !== 1) {
+    throw new Error(`watermark modal did not render: ${JSON.stringify(portalModalState)}`)
+  }
+  await page.screenshot({path: 'docs/build/watermark-modal.png'})
+  await portalModal.evaluate(host => { host.open = false })
+  await page.waitForTimeout(800)
+
+  const portalDrawer = portalWatermarkPanel.locator('antdwc-drawer').first()
+  await portalWatermarkPanel.locator('antdwc-button').nth(1).click({force: true})
+  await page.waitForTimeout(400)
+  const portalDrawerState = await portalDrawer.evaluate(host => ({
+    open: host.open,
+    drawer: Boolean(host.shadowRoot?.querySelector('.ant-drawer')),
+    watermarks: host.querySelectorAll('antdwc-watermark').length,
+  }))
+  console.log('watermark drawer', JSON.stringify(portalDrawerState))
+  if (!portalDrawerState.open || !portalDrawerState.drawer || portalDrawerState.watermarks !== 1) {
+    throw new Error(`watermark drawer did not render: ${JSON.stringify(portalDrawerState)}`)
+  }
+  await page.screenshot({path: 'docs/build/watermark-drawer.png'})
+  await portalDrawer.evaluate(host => { host.open = false })
+  await page.waitForTimeout(800)
+
+  const plainDrawer = portalWatermarkPanel.locator('antdwc-drawer').nth(1)
+  await portalWatermarkPanel.locator('antdwc-button').nth(2).click({force: true})
+  await page.waitForTimeout(400)
+  const plainDrawerState = await plainDrawer.evaluate(host => ({
+    open: host.open,
+    watermarks: host.querySelectorAll('antdwc-watermark').length,
+  }))
+  console.log('watermark plain drawer', JSON.stringify(plainDrawerState))
+  if (!plainDrawerState.open || plainDrawerState.watermarks !== 0) {
+    throw new Error(`plain watermark drawer is wrong: ${JSON.stringify(plainDrawerState)}`)
+  }
+  await page.screenshot({path: 'docs/build/watermark-no-drawer.png'})
+  await plainDrawer.evaluate(host => { host.open = false })
+  await page.waitForTimeout(300)
+
+  await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/watermark-basic.png'})
+  await page.locator('antdwc-card.demo-panel').nth(1).screenshot({path: 'docs/build/watermark-multi.png'})
+  await page.locator('antdwc-card.demo-panel').nth(2).screenshot({path: 'docs/build/watermark-image.png'})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

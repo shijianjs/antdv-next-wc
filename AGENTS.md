@@ -165,6 +165,12 @@ flowchart LR
    `host.shadowRoot`。`fullscreen` 默认 fixed 覆盖整页，卡片里要让外层舞台 `position: relative`，再给
    `styles.root = {position: 'absolute', inset: 0}` 把遮罩限制在舞台；实测遮罩 343×258、舞台 345×260。
    `indicator` 是命名插槽，图标包未包装时用字符 `⟳` + 页面 `@keyframes` 代替。
+7.12 **Watermark 的 context 不跨自定义元素边界，portal 里要显式嵌套。** 祖先 `antdwc-watermark`
+   包住 `antdwc-modal` / `antdwc-drawer` 时，`inherit` 的 provide 传不到 portal 内容，弹层里不会出现
+   水印。正确做法是把 `antdwc-watermark` 作为 Modal / Drawer 的内容子节点（每个 portal 内容各挂一个），
+   “不显示水印”的弹层就完全不挂。水印本身不建 canvas 元素，而是在 shadow 里写一张
+   `data:image/png;base64` 背景图；`image` 水印则写外链 `background-image`，验收判“有背景图”而不是
+   只认 data URL。`content` 数组、`font` 对象、`gap` / `offset` 数组都只能走元素属性。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

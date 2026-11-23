@@ -293,5 +293,12 @@
     "text",
     "title",
     "_semantic"
+  ],
+  "watermark": [
+    "basic",
+    "multi-line",
+    "image",
+    "custom",
+    "portal"
   ]
 }
