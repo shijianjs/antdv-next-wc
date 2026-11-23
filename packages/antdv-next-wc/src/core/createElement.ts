@@ -77,30 +77,29 @@ function normalizeProps(comp: Component): Record<string, unknown> {
 }
 
 /**
- * Props whose names already exist on the HTMLElement prototype with a setter
- * (`id`, `title`, `tabIndex`, `slot`…) cannot become element accessors: Vue
- * warns and the accessor shadows the native property (an element's `id` stops
- * being its id). Native methods (`scroll`, `remove`…) are dropped for the same
- * reason: declaring Table's `scroll` prop would replace `element.scroll()`.
- * They are dropped from the declared table; because every light-DOM attribute
- * still lands in the element's prop bag (and is merged into the inner vnode),
- * `title="…"` and friends keep reaching the antd component.
+ * Props whose names already exist on an HTMLElement prototype cannot become
+ * element accessors: Vue warns and the accessor shadows the native member
+ * (an element's `id` stops being its id, Table's `scroll` stops being a method,
+ * Tree's `scrollWidth` stops being the measured width). They are dropped from
+ * the declared table; because every light-DOM attribute still lands in the
+ * element's prop bag (and is merged into the inner vnode), `title="…"` and
+ * friends keep reaching the antd component.
  *
- * Read-only natives such as `Node.prefix` are deliberately *not* filtered: antd
- * uses `prefix` as a real prop (Input/Select/Statistic), and assigning it on a
- * host without a declared accessor would hit the getter-only native property
- * and throw. Declaring the prop gives the element its own getter/setter and the
- * value is reflected back to an attribute, which is how it reaches antd.
+ * `prefix` is the deliberate exception: antd uses it as a real prop
+ * (Input/Select/Statistic), and assigning it on a host without a declared
+ * accessor would hit the getter-only native property and throw. Declaring the
+ * prop gives the element its own getter/setter and the value is reflected back
+ * to an attribute, which is how it reaches antd.
  */
+const DECLARABLE_NATIVE_PROPS = new Set(['prefix']);
+
 const RESERVED_PROP_NAMES: Set<string> = (() => {
   const names = new Set(['class', 'style']);
   if (typeof HTMLElement === 'undefined') return names;
   for (const proto of [HTMLElement.prototype, Element.prototype, Node.prototype, EventTarget.prototype]) {
     for (const name of Object.getOwnPropertyNames(proto)) {
-      const descriptor = Object.getOwnPropertyDescriptor(proto, name);
-      if (descriptor && (typeof descriptor.set === 'function' || typeof descriptor.value === 'function')) {
-        names.add(name);
-      }
+      if (DECLARABLE_NATIVE_PROPS.has(name)) continue;
+      names.add(name);
     }
   }
   return names;

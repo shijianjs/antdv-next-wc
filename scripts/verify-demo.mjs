@@ -198,7 +198,26 @@ const display = {
   })),
 }
 
-console.log(JSON.stringify({ ...report, services, outerShadow, popups, overlays, table, display }, null, 2))
+const tree = await page.locator('antdwc-tree').first().evaluate((el) => ({
+  nodes: el.shadowRoot?.querySelectorAll('.ant-tree-treenode').length ?? 0,
+  expanded: el.shadowRoot?.querySelectorAll('.ant-tree-switcher_open').length ?? 0,
+}))
+
+const treeSelectHost = page.locator('antdwc-tree-select').first()
+await treeSelectHost.scrollIntoViewIfNeeded()
+const treeSelectBox = await treeSelectHost.boundingBox()
+if (treeSelectBox) {
+  await page.mouse.click(treeSelectBox.x + 20, treeSelectBox.y + treeSelectBox.height / 2)
+}
+await page.waitForTimeout(500)
+const treeSelect = await treeSelectHost.evaluate((el) => ({
+  popup: Boolean(el.shadowRoot?.querySelector('.ant-select-dropdown')),
+  popupContainer: Boolean(el.shadowRoot?.querySelector('div[data-antdwc-popup]')),
+  nodes: el.shadowRoot?.querySelectorAll('.ant-select-tree-treenode').length ?? 0,
+}))
+await page.keyboard.press('Escape')
+
+console.log(JSON.stringify({ ...report, services, outerShadow, popups, overlays, table, display, tree, treeSelect }, null, 2))
 if (problems.length) {
   console.log('--- console problems ---')
   console.log([...new Set(problems)].slice(0, 30).join('\n'))
@@ -240,7 +259,12 @@ if (
   display.image.width === 0 ||
   display.calendar.cells < 28 ||
   !display.calendar.header ||
-  display.watermark.layers === 0
+  display.watermark.layers === 0 ||
+  tree.nodes < 5 ||
+  tree.expanded === 0 ||
+  !treeSelect.popup ||
+  !treeSelect.popupContainer ||
+  treeSelect.nodes < 3
 ) {
   process.exitCode = 1
 }

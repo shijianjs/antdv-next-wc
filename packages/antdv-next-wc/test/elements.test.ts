@@ -59,6 +59,19 @@ describe('portal components', () => {
     expect(shadowOf(table).querySelectorAll('.ant-table-row')).toHaveLength(2);
     expect(shadowOf(table).querySelectorAll('.ant-table-thead th')).toHaveLength(2);
   });
+  it('tree renders treeData and expands all nodes', async () => {
+    const tree = document.createElement('antdwc-tree') as any;
+    tree.treeData = [
+      {title: 'Parent', key: 'p', children: [{title: 'Child', key: 'c'}]},
+    ];
+    tree.defaultExpandAll = true;
+    document.body.append(tree);
+    await nextTick();
+    await nextTick();
+
+    expect(shadowOf(tree).querySelectorAll('.ant-tree-treenode').length).toBeGreaterThanOrEqual(2);
+    expect(shadowOf(tree).querySelectorAll('.ant-tree-switcher_open').length).toBeGreaterThan(0);
+  });
 });
 
 describe('property-driven composition', () => {

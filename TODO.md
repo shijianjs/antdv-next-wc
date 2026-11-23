@@ -6,9 +6,9 @@
 pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，暂不 push。
 
 - 总计：70
-- 已完成：47（45 个标签族 + `message` / `notification` 服务）
+- 已完成：49（47 个标签族 + `message` / `notification` 服务）
 - 明确不做：3（`config-provider` / `app` / `space`）
-- 待完成：20
+- 待完成：18
 
 详细清单与判据：[docs/development/coverage.md](docs/development/coverage.md)
 
@@ -18,10 +18,10 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [x] 遮罩类：`modal` / `drawer`
 - [ ] 遮罩类剩余：`tour`
 - [ ] 表单类：`form` / `form-item`（跨 CE 的 context 桥接验证）
-- [x] 数据展示：`table` / `calendar` / `image` / `watermark`
-- [ ] 数据展示剩余：`tree` / `carousel` / `splitter`
+- [x] 数据展示：`table` / `calendar` / `image` / `watermark` / `tree` / `tree-select`
+- [ ] 数据展示剩余：`carousel` / `splitter`
 - [ ] 选择器类：`date-picker` / `time-picker` / `cascader` / `auto-complete` / `color-picker`
-- [ ] 其余：`upload` / `transfer` / `tree-select` / `mentions`
+- [ ] 其余：`upload` / `transfer` / `mentions`
 - [ ] 导航/新组件：`affix` / `anchor` / `float-button` / `listy` / `masonry` / `border-beam`
 - [ ] 文档站（Docusaurus，中英双语）与包 README
 - [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做

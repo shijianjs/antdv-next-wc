@@ -16,22 +16,22 @@
 | 状态 | 数量 |
 |---|---:|
 | 总计 | 70 |
-| 已完成 | 47 |
+| 已完成 | 49 |
 | 明确不做 | 3 |
-| 待完成 | 20 |
+| 待完成 | 18 |
 
-`47 + 3 + 20 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
+`49 + 3 + 18 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
 `antdwcMessage` / `antdwcNotification`。
 
-## 已完成（47）
+## 已完成（49）
 
-标签形态（45 个目录 / 59 个标签）：
+标签形态（47 个目录 / 61 个标签）：
 
 `alert` `avatar` `badge` `breadcrumb` `button` `calendar` `card` `checkbox` `collapse` `descriptions`
 `divider` `drawer` `dropdown` `empty` `flex` `grid` `image` `input` `input-number` `layout`
 `menu` `modal` `pagination` `popconfirm` `popover` `progress` `qrcode` `radio` `rate` `result`
 `segmented` `select` `skeleton` `slider` `spin` `statistic` `steps` `switch` `table` `tabs`
-`tag` `timeline` `tooltip` `typography` `watermark`
+`tag` `timeline` `tooltip` `tree` `tree-select` `typography` `watermark`
 
 服务形态（2 个目录）：
 
@@ -47,7 +47,7 @@ holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调�
 | `app` | `App` 的价值在 `useApp()` 提供的 message/notification/modal 上下文，跨 CE 边界取不到；服务 API 直接走 `antdwcMessage` / `antdwcNotification` |
 | `space` | 间距实现是「把每个 child 包进 `.ant-space-item`」。每个元素只有一个经 slot 投影的 child，间距语义无法还原；等价能力由 `antdwc-flex`（`gap` 生效）承担 |
 
-## 待完成（20）
+## 待完成（18）
 
 ### 弹层 / 浮层
 
@@ -63,13 +63,11 @@ holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调�
 - [ ] `mentions`
 - [ ] `form`
 - [ ] `transfer`
-- [ ] `tree-select`
 - [ ] `upload`
 
 ### 数据展示 / 容器
 
 - [ ] `carousel`
-- [ ] `tree`
 - [ ] `splitter`
 
 ### 导航 / 交互 / 新组件
@@ -171,8 +169,7 @@ Modal / Drawer 的对话框背景与宽度，并用关闭按钮验证 `antdwc-up
 | 情况 | 处理 |
 |---|---|
 | 属性是字符串，但 antd 只要 Number | `relaxPropTypes` 放宽 wrapper 接受 String；`coerceNumbers` 在 setup 里把纯数字字符串转成 number |
-| prop 与 HTMLElement 原生属性同名且有 setter（`id` / `title` / `tabIndex`） | 从声明表剔除；属性仍进入 `_props` 并透传给 antd |
-| prop 与原生方法同名（Table 的 `scroll` ↔ `element.scroll()`） | 从声明表剔除，避免把方法替换成属性访问器。Table 虚拟滚动暂不支持，普通表格不受影响 |
+| prop 与原生成员同名（`id` / `title` / `scrollWidth` / 方法 `scroll`） | 从声明表剔除，避免覆盖原生属性或方法。Table 虚拟滚动暂不支持；普通表格、Tree 布局不受影响 |
 | prop 与只读原生属性同名（`Node.prefix`） | 保留声明。Vue dev 下有一条 conflict 警告，属已知噪音 |
 | 组件声明 `children` | 一律剔除；子内容走原生 slot，不能变成 prop |
 | `class` / `style` | 不声明为 prop，交给宿主 DOM / Vue 处理 |

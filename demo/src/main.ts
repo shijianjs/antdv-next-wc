@@ -493,6 +493,40 @@ const displaySection = section(
   watermark,
 );
 
+// ---------------------------------------------------------------- tree
+const treeData = [
+  {
+    title: 'Components',
+    key: 'components',
+    value: 'components',
+    children: [
+      {title: 'Button', key: 'button', value: 'button'},
+      {title: 'Table', key: 'table', value: 'table'},
+    ],
+  },
+  {
+    title: 'Services',
+    key: 'services',
+    value: 'services',
+    children: [{title: 'Message', key: 'message', value: 'message'}],
+  },
+];
+const tree = el<HTMLElement & {treeData: unknown[]; defaultExpandAll: boolean}>('antdwc-tree');
+tree.treeData = treeData;
+tree.defaultExpandAll = true;
+
+const treeSelect = el<HTMLElement & {treeData: unknown[]; value: string}>('antdwc-tree-select', {
+  style: 'width: 220px',
+});
+treeSelect.treeData = treeData;
+treeSelect.value = 'button';
+
+const treeSection = section(
+  '12 · Tree / TreeSelect',
+  'treeData 走 DOM property；TreeSelect 的下拉面板通过 shadow 内 getPopupContainer 打开。',
+  row(tree, treeSelect),
+);
+
 // ---------------------------------------------------------------- services
 const messageButton = el('antdwc-button', {type: 'primary'}, 'message.success');
 messageButton.addEventListener('antdwc-click', () => {
@@ -512,12 +546,12 @@ notifyButton.addEventListener('antdwc-click', () => {
 });
 
 const services = section(
-  '12 · Message / Notification（服务 API）',
+  '13 · Message / Notification（服务 API）',
   '这两个不是标签，而是全局服务：holder 自动挂到 document.body，任何框架都能直接调用。',
   row(messageButton, notificationButton, notifyButton),
 );
 
 // ---------------------------------------------------------------- assemble
-const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
+const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
 page.append(logBox);
 root.append(page);

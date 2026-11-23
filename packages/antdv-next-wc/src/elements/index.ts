@@ -51,6 +51,7 @@ export {AntdwcTag} from './tag';
 export {AntdwcTooltip} from './popup';
 export {AntdwcTextarea} from './textarea';
 export {AntdwcTimeline} from './timeline';
+export {AntdwcTree, AntdwcTreeSelect} from './tree';
 export {
   AntdwcTypographyLink,
   AntdwcTypographyParagraph,
@@ -105,6 +106,7 @@ import {AntdwcTabs} from './tabs';
 import {AntdwcTag} from './tag';
 import {AntdwcTextarea} from './textarea';
 import {AntdwcTimeline} from './timeline';
+import {AntdwcTree, AntdwcTreeSelect} from './tree';
 import {
   AntdwcTypographyLink,
   AntdwcTypographyParagraph,
@@ -171,6 +173,8 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-textarea': AntdwcTextarea,
   'antdwc-timeline': AntdwcTimeline,
   'antdwc-tooltip': AntdwcTooltip,
+  'antdwc-tree': AntdwcTree,
+  'antdwc-tree-select': AntdwcTreeSelect,
   'antdwc-watermark': AntdwcWatermark,
   'antdwc-typography-link': AntdwcTypographyLink,
   'antdwc-typography-paragraph': AntdwcTypographyParagraph,
@@ -243,6 +247,8 @@ declare module 'vue' {
     'antdwc-textarea': typeof AntdwcTextarea;
     'antdwc-timeline': typeof AntdwcTimeline;
     'antdwc-tooltip': typeof AntdwcTooltip;
+    'antdwc-tree': typeof AntdwcTree;
+    'antdwc-tree-select': typeof AntdwcTreeSelect;
     'antdwc-watermark': typeof AntdwcWatermark;
     'antdwc-typography-link': typeof AntdwcTypographyLink;
     'antdwc-typography-paragraph': typeof AntdwcTypographyParagraph;
