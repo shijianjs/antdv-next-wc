@@ -156,6 +156,15 @@ flowchart LR
    `host.percent`，不要缓存旧的 DOM 节点。`styles` 是语义样式，不是 token 通路；`classes` 名落在
    shadow 内，页面 CSS 跨不过去。Slider 放进 `display:flex` 的 `.progress-controls` 时，同样要给
    `antdwc-slider` 写 `flex: 1 1 220px; min-width: 180px`，否则宿主塌陷、父容器拦截点击。
+7.10 **Switch 的受控事件是 `antdwc-update-checked`，detail 是布尔值，不是 `antdwc-change`。**
+   `antdwc-change` 的 detail 实际是一个 `PointerEvent`，`Boolean(event.detail)` 恒为真，接错会让开关
+   “只能开不能关”。所有用 Switch 驱动状态的 demo 一律监听 `antdwc-update-checked`，并把 detail 当
+   boolean 写回宿主 prop。
+7.11 **Spin 的语义类在 shadow 内，`fullscreen` 需要舞台约束。** `classes` 命中的 root / section /
+   indicator / description / container 都在 shadow root，宿主上的 `querySelector` 看不到，验收要遍历
+   `host.shadowRoot`。`fullscreen` 默认 fixed 覆盖整页，卡片里要让外层舞台 `position: relative`，再给
+   `styles.root = {position: 'absolute', inset: 0}` 把遮罩限制在舞台；实测遮罩 343×258、舞台 345×260。
+   `indicator` 是命名插槽，图标包未包装时用字符 `⟳` + 页面 `@keyframes` 代替。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

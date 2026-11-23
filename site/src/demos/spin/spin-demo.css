@@ -1,0 +1,104 @@
+.spin-stack {
+  width: 100%;
+}
+
+.spin-row {
+  width: 100%;
+}
+
+.spin-row > antdwc-spin {
+  width: auto;
+}
+
+.spin-caption {
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+}
+
+.spin-box {
+  box-sizing: border-box;
+  width: 120px;
+  height: 96px;
+  padding: 50px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.spin-list {
+  padding: 16px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  width: 220px;
+}
+
+.spin-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.spin-custom-indicator {
+  display: inline-block;
+  font-size: 22px;
+  line-height: 1;
+  color: #1677ff;
+  animation: spin-rotate 1s linear infinite;
+}
+
+.spin-custom-indicator.spin-large {
+  font-size: 48px;
+}
+
+@keyframes spin-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-fullscreen-stage {
+  position: relative;
+  height: 260px;
+  overflow: hidden;
+  border: 1px dashed rgba(5, 5, 5, 0.15);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.spin-fullscreen-stage > antdwc-spin {
+  width: 100%;
+}
+
+.spin-status {
+  margin-top: 8px;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+}
+
+.spin-semantic-grid {
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+}
+
+.spin-semantic-cell {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-inline-end: 1px solid rgba(150, 150, 150, 0.2);
+}
+
+.spin-semantic-cell:last-child {
+  border-inline-end: 0;
+}
+
+.spin-semantic-cell > antdwc-spin {
+  width: auto;
+}
+
+.spin-semantic-cell > antdwc-spin[fullscreen] {
+  width: 100%;
+}

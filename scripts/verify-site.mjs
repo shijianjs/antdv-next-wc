@@ -22,7 +22,7 @@ const errors = []
 const warnings = []
 page.on('pageerror', error => errors.push(String(error)))
 page.on('console', message => {
-  if (message.type() === 'error') errors.push(message.text())
+  if (message.type() === 'error') errors.push(`${message.text()} @ ${page.url()}`)
   if (message.type() === 'warning') warnings.push(message.text())
 })
 
@@ -1142,6 +1142,169 @@ try {
   await page.locator('antdwc-card.demo-panel').nth(10).screenshot({path: 'docs/build/progress-gradient.png'})
   await page.locator('antdwc-card.demo-panel').nth(13).screenshot({path: 'docs/build/progress-size.png'})
   await page.locator('antdwc-card.demo-panel').nth(14).screenshot({path: 'docs/build/progress-info.png'})
+
+  await page.goto(`${base}#/components/spin`, {waitUntil: 'networkidle'})
+  await page.waitForFunction(() => location.hash.includes('/components/spin')
+    && document.querySelectorAll('antdwc-card.demo-panel').length === 11)
+  const spins = await page.evaluate(() => ({
+    demos: document.querySelectorAll('antdwc-card.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    indicators: document.querySelectorAll('.spin-custom-indicator').length,
+    fullscreen: document.querySelectorAll('antdwc-spin[fullscreen]').length,
+    errors: [...document.querySelectorAll('.demo-code-editor')].flatMap((editor) => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('spin', JSON.stringify(spins))
+  await page.screenshot({path: 'docs/build/site-spin.png', fullPage: false})
+  if (spins.demos !== 11) throw new Error(`expected 11 spin demos, got ${spins.demos}`)
+  if (spins.styles) throw new Error(`spin demos leave light-DOM inline styles: ${spins.styles}`)
+  if (spins.errors.length) throw new Error(`spin demos do not parse:\n${spins.errors.join('\n')}`)
+  if (spins.indicators !== 4) throw new Error(`expected 4 custom spin indicators, got ${spins.indicators}`)
+
+  const spinRunErrors = []
+  for (let index = 0; index < spins.demos; index += 1) {
+    const panel = page.locator('antdwc-card.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) spinRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('spin run', JSON.stringify({errors: spinRunErrors}))
+  if (spinRunErrors.length) throw new Error(`spin playground failed:\n${spinRunErrors.join('\n')}`)
+
+  const nestedSpinPanel = page.locator('antdwc-card.demo-panel').nth(2)
+  const nestedSpinHost = nestedSpinPanel.locator('antdwc-spin').first()
+  const nestedBefore = await nestedSpinHost.evaluate(host => host.spinning)
+  await nestedSpinPanel.locator('antdwc-switch').click({force: true})
+  await page.waitForTimeout(150)
+  const nestedAfter = await nestedSpinHost.evaluate(host => host.spinning)
+  console.log('spin nested', JSON.stringify({before: nestedBefore, after: nestedAfter}))
+  if (nestedAfter !== true) throw new Error(`nested spin did not start: ${JSON.stringify({before: nestedBefore, after: nestedAfter})}`)
+  await nestedSpinPanel.screenshot({path: 'docs/build/spin-nested.png'})
+
+  const delaySpinPanel = page.locator('antdwc-card.demo-panel').nth(4)
+  const delaySpinHost = delaySpinPanel.locator('antdwc-spin').first()
+  await delaySpinPanel.locator('antdwc-switch').click({force: true})
+  await page.waitForTimeout(650)
+  const delayState = await delaySpinPanel.evaluate(host => ({
+    spinning: host.querySelector('antdwc-spin')?.spinning,
+    status: host.querySelector('.spin-caption')?.textContent,
+  }))
+  console.log('spin delay', JSON.stringify(delayState))
+  if (delayState.spinning !== true) throw new Error(`delay spin did not start after 500ms: ${JSON.stringify(delayState)}`)
+  if (delayState.status?.trim() !== 'Loading state: on (delay 500ms)') {
+    throw new Error(`delay spin status is wrong: ${delayState.status}`)
+  }
+  await delaySpinPanel.screenshot({path: 'docs/build/spin-delay.png'})
+
+  const listSpinPanel = page.locator('antdwc-card.demo-panel').nth(9)
+  const listSpinHost = listSpinPanel.locator('antdwc-spin').first()
+  const listBefore = await listSpinHost.evaluate(host => host.spinning)
+  await listSpinPanel.locator('antdwc-switch').click({force: true})
+  await page.waitForTimeout(150)
+  const listAfter = await listSpinPanel.evaluate(host => ({
+    spinning: host.querySelector('antdwc-spin')?.spinning,
+    status: [...(host.querySelectorAll('.spin-caption') ?? [])].at(-1)?.textContent,
+  }))
+  console.log('spin list', JSON.stringify({before: listBefore, after: listAfter}))
+  if (listBefore !== true || listAfter.spinning !== false) {
+    throw new Error(`list spin toggle is wrong: ${JSON.stringify({before: listBefore, after: listAfter})}`)
+  }
+  if (listAfter.status?.trim() !== 'Outer loading state: off') {
+    throw new Error(`list spin status is wrong: ${listAfter.status}`)
+  }
+  await listSpinPanel.screenshot({path: 'docs/build/spin-list.png'})
+
+  const fullscreenSpinPanel = page.locator('antdwc-card.demo-panel').nth(8)
+  const fullscreenStage = fullscreenSpinPanel.locator('.spin-fullscreen-stage')
+  await fullscreenStage.locator('antdwc-button').click({force: true})
+  await page.waitForTimeout(150)
+  const fullscreenState = await fullscreenStage.evaluate(host => {
+    const stage = host.getBoundingClientRect()
+    const root = host.querySelector('antdwc-spin')?.shadowRoot?.querySelector('.ant-spin-fullscreen')
+    const rect = root?.getBoundingClientRect()
+    return {
+      stage: {width: stage.width, height: stage.height},
+      root: rect ? {width: rect.width, height: rect.height, top: rect.top - stage.top} : null,
+      spinning: host.querySelector('antdwc-spin')?.spinning,
+    }
+  })
+  console.log('spin fullscreen', JSON.stringify(fullscreenState))
+  if (!fullscreenState.root) throw new Error('fullscreen spin did not render its overlay')
+  if (fullscreenState.root.width > fullscreenState.stage.width + 4
+    || fullscreenState.root.height > fullscreenState.stage.height + 4
+    || fullscreenState.root.top < -4) {
+    throw new Error(`fullscreen overlay escaped its stage: ${JSON.stringify(fullscreenState)}`)
+  }
+  await fullscreenSpinPanel.screenshot({path: 'docs/build/spin-fullscreen.png'})
+  await page.waitForTimeout(2600)
+  const fullscreenDone = await fullscreenStage.locator('antdwc-spin').evaluate(host => host.spinning)
+  console.log('spin fullscreen done', fullscreenDone)
+  if (fullscreenDone !== false) throw new Error('fullscreen spin did not hide after its percent animation')
+  await fullscreenSpinPanel.screenshot({path: 'docs/build/spin-fullscreen.png'})
+
+  const percentSpinPanel = page.locator('antdwc-card.demo-panel').nth(6)
+  const percentSpinValue = percentSpinPanel.locator('antdwc-spin').first()
+  await percentSpinPanel.locator('antdwc-switch').click({force: true})
+  await page.waitForTimeout(150)
+  const percentAuto = await percentSpinValue.evaluate(host => host.percent)
+  console.log('spin percent auto', percentAuto)
+  if (percentAuto !== 'auto') throw new Error(`percent spin did not switch to auto: ${percentAuto}`)
+  await percentSpinPanel.screenshot({path: 'docs/build/spin-percent.png'})
+
+  const semanticSpinPanel = page.locator('antdwc-card.demo-panel').nth(10)
+  const semanticSpinState = await semanticSpinPanel.evaluate(host => {
+    const spins = [...host.querySelectorAll('antdwc-spin')]
+    const roots = spins.filter(element => element.shadowRoot?.querySelector('.demo-spin-root')).length
+    const indicators = spins.filter(element => element.shadowRoot?.querySelector('.demo-spin-indicator')).length
+    const descriptions = spins.filter(element => element.shadowRoot?.querySelector('.demo-spin-description')).length
+    const containers = spins.filter(element => element.shadowRoot?.querySelector('.demo-spin-container')).length
+    const overlay = host.querySelector('antdwc-spin[fullscreen]')
+    const stage = overlay?.parentElement
+    const stageRect = stage?.getBoundingClientRect()
+    const overlayRect = overlay?.getBoundingClientRect()
+    return {
+      roots,
+      indicators,
+      descriptions,
+      containers,
+      innerWidth: overlay?.shadowRoot?.querySelector('.ant-spin-fullscreen')?.getBoundingClientRect().width,
+      stageWidth: stageRect?.width,
+      bounded: Boolean(stageRect && overlayRect
+        && overlayRect.width <= stageRect.width + 4
+        && overlayRect.height <= stageRect.height + 4),
+    }
+  })
+  console.log('spin semantic', JSON.stringify(semanticSpinState))
+  if (semanticSpinState.roots !== 3 || semanticSpinState.indicators !== 3
+    || semanticSpinState.descriptions < 2 || semanticSpinState.containers !== 1) {
+    throw new Error(`spin semantic classes are missing: ${JSON.stringify(semanticSpinState)}`)
+  }
+  if (!semanticSpinState.bounded
+    || (semanticSpinState.innerWidth ?? 0) > (semanticSpinState.stageWidth ?? 0) + 4) {
+    throw new Error(`semantic fullscreen spin escaped its cell: ${JSON.stringify(semanticSpinState)}`)
+  }
+  await semanticSpinPanel.screenshot({path: 'docs/build/spin-semantic.png'})
+  await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/spin-basic.png'})
+  await page.locator('antdwc-card.demo-panel').nth(5).screenshot({path: 'docs/build/spin-custom.png'})
+  await page.locator('antdwc-card.demo-panel').nth(3).screenshot({path: 'docs/build/spin-tip.png'})
+  const styleSpinPanel = page.locator('antdwc-card.demo-panel').nth(7)
+  const styleSpinColors = await styleSpinPanel.locator('antdwc-spin').evaluateAll(hosts => hosts.map(host => {
+    const indicator = host.shadowRoot?.querySelector('.ant-spin-dot-holder')
+    return indicator ? getComputedStyle(indicator).color : null
+  }))
+  console.log('spin styles', JSON.stringify(styleSpinColors))
+  if (styleSpinColors[0] !== 'rgb(0, 212, 255)' || styleSpinColors[1] !== 'rgb(114, 46, 209)') {
+    throw new Error(`spin object/function styles did not apply: ${JSON.stringify(styleSpinColors)}`)
+  }
+  await styleSpinPanel.screenshot({path: 'docs/build/spin-style.png'})
 
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)

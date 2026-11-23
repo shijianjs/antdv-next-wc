@@ -107,6 +107,19 @@
     "semantic",
     "_semantic"
   ],
+  "spin": [
+    "basic",
+    "size",
+    "nested",
+    "tip",
+    "delay-and-debounce",
+    "custom-indicator",
+    "percent",
+    "style-class",
+    "fullscreen",
+    "list-debug",
+    "_semantic"
+  ],
   "switch": [
     "basic",
     "disabled",
