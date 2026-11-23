@@ -4,4 +4,4 @@ docs/build/
 *.log
 .dev.log
 .DS_Store
-.antd-meta.json
+.antd-meta.*
