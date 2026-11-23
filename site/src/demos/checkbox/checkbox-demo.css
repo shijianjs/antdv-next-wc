@@ -1,0 +1,70 @@
+.checkbox-demo-layout {
+  display: block;
+  width: 100%;
+}
+
+.checkbox-demo-layout antdwc-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.checkbox-demo-layout antdwc-col {
+  flex: 0 0 33.333%;
+}
+
+.checkbox-demo-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.checkbox-demo-semantic {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.checkbox-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: #595959;
+}
+
+.checkbox-demo-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.checkbox-demo-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.checkbox-demo-swatch-root {
+  background: rgba(22, 119, 255, 0.28);
+}
+
+.checkbox-demo-swatch-icon {
+  background: rgba(250, 173, 20, 0.5);
+}
+
+.checkbox-demo-swatch-label {
+  background: rgba(82, 196, 26, 0.44);
+}
+
+.checkbox-demo-swatch-item {
+  background: rgba(114, 46, 209, 0.22);
+}
+
+.checkbox-demo-swatch-itemIcon {
+  background: rgba(250, 173, 20, 0.5);
+}
+
+.checkbox-demo-swatch-itemLabel {
+  background: rgba(82, 196, 26, 0.4);
+}

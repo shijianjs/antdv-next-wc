@@ -1,0 +1,57 @@
+.switch-demo-status {
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.switch-demo-glyph {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.switch-demo-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.switch-demo-semantic {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.switch-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: #595959;
+}
+
+.switch-demo-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.switch-demo-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.switch-demo-swatch-root {
+  background: rgba(22, 119, 255, 0.34);
+}
+
+.switch-demo-swatch-content {
+  background: rgba(82, 196, 26, 0.5);
+}
+
+.switch-demo-swatch-indicator {
+  background: rgba(250, 173, 20, 0.85);
+}
+

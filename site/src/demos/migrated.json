@@ -91,5 +91,26 @@
     "style-class",
     "semantic",
     "_semantic"
+  ],
+  "switch": [
+    "basic",
+    "disabled",
+    "text",
+    "size",
+    "loading",
+    "component-token",
+    "style-class",
+    "_semantic"
+  ],
+  "checkbox": [
+    "basic",
+    "disabled",
+    "controller",
+    "group",
+    "check-all",
+    "layout",
+    "style-class",
+    "_semantic",
+    "_semantic_group"
   ]
 }

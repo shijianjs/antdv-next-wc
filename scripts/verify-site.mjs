@@ -223,6 +223,62 @@ try {
   if (timelineRunErrors.length) throw new Error(`timeline playground failed:\n${timelineRunErrors.join('\n')}`)
   await page.screenshot({path: 'docs/build/site-timeline.png', fullPage: false})
 
+  await page.goto(`${base}#/components/switch`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const switches = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('switch', JSON.stringify(switches))
+  await page.screenshot({path: 'docs/build/site-switch.png', fullPage: false})
+  const switchRunErrors = []
+  for (let index = 0; index < switches.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) switchRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('switch run', JSON.stringify({errors: switchRunErrors}))
+  if (switchRunErrors.length) throw new Error(`switch playground failed:\n${switchRunErrors.join('\n')}`)
+
+  await page.goto(`${base}#/components/checkbox`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const checkboxes = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('checkbox', JSON.stringify(checkboxes))
+  await page.screenshot({path: 'docs/build/site-checkbox.png', fullPage: false})
+  const checkboxRunErrors = []
+  for (let index = 0; index < checkboxes.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) checkboxRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('checkbox run', JSON.stringify({errors: checkboxRunErrors}))
+  if (checkboxRunErrors.length) throw new Error(`checkbox playground failed:\n${checkboxRunErrors.join('\n')}`)
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
@@ -256,6 +312,12 @@ try {
   if (timeline.demos !== 14) throw new Error(`expected 14 timeline demos, got ${timeline.demos}`)
   if (timeline.errors.length) throw new Error(`timeline demos do not parse:\n${timeline.errors.join('\n')}`)
   if (timeline.styles) throw new Error(`timeline demos leave light-DOM inline styles: ${timeline.styles}`)
+  if (switches.demos !== 8) throw new Error(`expected 8 switch demos, got ${switches.demos}`)
+  if (switches.errors.length) throw new Error(`switch demos do not parse:\n${switches.errors.join('\n')}`)
+  if (switches.styles) throw new Error(`switch demos leave light-DOM inline styles: ${switches.styles}`)
+  if (checkboxes.demos !== 9) throw new Error(`expected 9 checkbox demos, got ${checkboxes.demos}`)
+  if (checkboxes.errors.length) throw new Error(`checkbox demos do not parse:\n${checkboxes.errors.join('\n')}`)
+  if (checkboxes.styles) throw new Error(`checkbox demos leave light-DOM inline styles: ${checkboxes.styles}`)
   if (input.errors.length) throw new Error(`input demos do not parse:\n${input.errors.join('\n')}`)
   if (!input.hash.includes('/components/input')) throw new Error(`menu navigation failed: ${input.hash}`)
   if (filtered !== 1) throw new Error(`expected one Table menu item, got ${filtered}`)
