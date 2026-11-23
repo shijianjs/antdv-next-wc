@@ -2,7 +2,7 @@ import type {VueElementConstructor} from 'vue';
 
 export {AntdwcAffix} from './affix';
 export {AntdwcAlert} from './alert';
-export {AntdwcAvatar} from './avatar';
+export {AntdwcAvatar, AntdwcAvatarGroup} from './avatar';
 export {AntdwcBadge} from './badge';
 export {AntdwcBreadcrumb} from './breadcrumb';
 export {AntdwcButton} from './button';
@@ -82,7 +82,7 @@ export {AntdwcUpload} from './upload';
 
 import {AntdwcAffix} from './affix';
 import {AntdwcAlert} from './alert';
-import {AntdwcAvatar} from './avatar';
+import {AntdwcAvatar, AntdwcAvatarGroup} from './avatar';
 import {AntdwcBadge} from './badge';
 import {AntdwcBreadcrumb} from './breadcrumb';
 import {AntdwcButton} from './button';
@@ -158,6 +158,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-anchor': AntdwcAnchor,
   'antdwc-auto-complete': AntdwcAutoComplete,
   'antdwc-avatar': AntdwcAvatar,
+  'antdwc-avatar-group': AntdwcAvatarGroup,
   'antdwc-badge': AntdwcBadge,
   'antdwc-border-beam': AntdwcBorderBeam,
   'antdwc-breadcrumb': AntdwcBreadcrumb,
@@ -257,6 +258,7 @@ declare global {
     'antdwc-anchor': InstanceType<typeof AntdwcAnchor>;
     'antdwc-auto-complete': InstanceType<typeof AntdwcAutoComplete>;
     'antdwc-avatar': InstanceType<typeof AntdwcAvatar>;
+    'antdwc-avatar-group': InstanceType<typeof AntdwcAvatarGroup>;
     'antdwc-badge': InstanceType<typeof AntdwcBadge>;
     'antdwc-border-beam': InstanceType<typeof AntdwcBorderBeam>;
     'antdwc-breadcrumb': InstanceType<typeof AntdwcBreadcrumb>;
@@ -348,6 +350,7 @@ declare module 'vue' {
     'antdwc-anchor': typeof AntdwcAnchor;
     'antdwc-auto-complete': typeof AntdwcAutoComplete;
     'antdwc-avatar': typeof AntdwcAvatar;
+    'antdwc-avatar-group': typeof AntdwcAvatarGroup;
     'antdwc-badge': typeof AntdwcBadge;
     'antdwc-border-beam': typeof AntdwcBorderBeam;
     'antdwc-breadcrumb': typeof AntdwcBreadcrumb;

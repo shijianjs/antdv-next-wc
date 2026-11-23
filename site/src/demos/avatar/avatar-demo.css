@@ -1,0 +1,60 @@
+.avatar-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.avatar-demo-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.avatar-demo-caption {
+  color: rgb(0 0 0 / 0.65);
+  font-size: 13px;
+}
+
+.avatar-demo-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar-demo-control antdwc-button {
+  display: inline-block;
+}
+
+.avatar-demo-label {
+  min-width: 112px;
+  color: rgb(0 0 0 / 0.65);
+  font-size: 13px;
+}
+
+.avatar-demo-max {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.avatar-demo-max-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-demo-max-row antdwc-input-number {
+  width: 120px;
+}
+
+.avatar-demo-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}

@@ -117,10 +117,15 @@ flowchart LR
 9. **弹层触发器要真实节点。** Tooltip / Popover / Popconfirm / Dropdown 会从 default slot 里挑 child 当 trigger；
    裸 `<slot>` 不行，这四个标签必须设 `wrapDefaultSlot: true`，让 slot 出口包一层 `span.antdwc-slot-trigger`。
    验收用 Playwright 真实鼠标点击（先滚进视口），不要用 `page.evaluate` 里的 `.click()`。
-9.1 **多子项容器单独开 `cloneDefaultChildren`。** Carousel / Splitter 按真实 child 数量建索引，单个
-   `<slot>` 只算一个 vnode；这两个标签把 light DOM 每个子元素克隆成独立 vnode。Splitter 还需要
+9.1 **多子项容器单独开 `cloneDefaultChildren`。** Carousel / Splitter / AvatarGroup 按真实 child 数量建索引，单个
+   `<slot>` 只算一个 vnode；这些标签把 light DOM 每个子元素克隆成独立 vnode。Splitter 还需要
    `cloneChildComponent: SplitterPanel`，因为它的面板内容从 child 的 `children.default` 取。克隆只复制
-   tag / 属性 / 文本，事件监听和组件语义不复制，只适合纯展示子项。
+   tag / 属性 / 文本，事件监听和组件语义不复制；programmatic props 用 `cloneProps` 显式点名复制
+   （AvatarGroup 复制 `styles` / `size` / `shape`）。Vue provide 不能跨自定义元素边界，组级 `size` /
+   `shape` 不会自动作用到组内头像，demo 需要按组属性给每个头像重复赋值。
+9.1.1 **Avatar 的 `styles` 是工厂补的。** 上游 Avatar 没有 `styles` prop；wrapper 通过 `extraProps+deriveProps`
+   把 `styles.root` 变成根节点的 `style`，不要在 light DOM 上写内联样式。AvatarGroup 内的克隆靠
+   `cloneProps` 把这个属性带过去。
 9.2 **表单不靠上下文继承。** `antdwc-form` 只持有 `controller`（可选空壳），`antdwc-form-item` 自包含并
    通过 `item.controller = form.controller` 显式注册。不要用 `provides`、`closest('antdwc-form')`，也
    不要把「字段必须在 form 的 light DOM 里」当契约。字段值从 `antdwc-update-value` /

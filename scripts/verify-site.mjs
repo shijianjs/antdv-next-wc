@@ -581,6 +581,99 @@ try {
     throw new Error(`control tag did not add a new tag: ${controlText}`)
   }
 
+  await page.goto(`${base}#/components/avatar`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const avatars = await page.evaluate(() => ({
+    demos: document.querySelectorAll('antdwc-card.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('avatar', JSON.stringify(avatars))
+  await page.screenshot({path: 'docs/build/site-avatar.png', fullPage: false})
+  const avatarRunErrors = []
+  for (let index = 0; index < avatars.demos; index += 1) {
+    const panel = page.locator('antdwc-card.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) avatarRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('avatar run', JSON.stringify({errors: avatarRunErrors}))
+  if (avatarRunErrors.length) throw new Error(`avatar playground failed:\n${avatarRunErrors.join('\n')}`)
+
+  const basicAvatarPanel = page.locator('antdwc-card.demo-panel', {hasText: '基本'}).first()
+  const basicAvatarSizes = await basicAvatarPanel.locator('antdwc-avatar').evaluateAll((hosts) => hosts.map((host) => host.size))
+  console.log('avatar basic', JSON.stringify({count: basicAvatarSizes.length, sizes: basicAvatarSizes.slice(0, 5)}))
+  if (basicAvatarSizes.length !== 10 || basicAvatarSizes[0] !== 64 || basicAvatarSizes[3] !== 'small') {
+    throw new Error(`avatar basic sizes are wrong: ${JSON.stringify(basicAvatarSizes)}`)
+  }
+
+  const typeAvatarPanel = page.locator('antdwc-card.demo-panel', {hasText: '类型'}).first()
+  const peachAvatar = typeAvatarPanel.locator('antdwc-avatar').nth(5)
+  const peachBackground = await peachAvatar.evaluate((host) => host.shadowRoot?.querySelector('.ant-avatar')?.style.backgroundColor)
+  console.log('avatar type', JSON.stringify({peachBackground}))
+  if (peachBackground !== 'rgb(253, 227, 207)') throw new Error(`avatar styles.root did not reach the root: ${peachBackground}`)
+
+  const dynamicAvatarPanel = page.locator('antdwc-card.demo-panel', {hasText: '自动调整字符大小'}).first()
+  const dynamicAvatar = dynamicAvatarPanel.locator('antdwc-avatar')
+  await dynamicAvatarPanel.locator('antdwc-button').first().click()
+  await page.waitForTimeout(200)
+  await dynamicAvatarPanel.locator('antdwc-button').nth(1).click()
+  await page.waitForTimeout(200)
+  const dynamicText = await dynamicAvatar.evaluate((host) => host.textContent)
+  const dynamicGap = await dynamicAvatar.evaluate((host) => host.gap)
+  console.log('avatar dynamic', JSON.stringify({text: dynamicText, gap: dynamicGap}))
+  if (!dynamicText?.includes('Lucy') || dynamicGap !== 3) throw new Error(`dynamic avatar did not cycle: ${JSON.stringify({dynamicText, dynamicGap})}`)
+
+  const badgeAvatarPanel = page.locator('antdwc-card.demo-panel', {hasText: '带徽标'}).first()
+  const badgeConfig = await badgeAvatarPanel.locator('antdwc-badge').evaluateAll((hosts) => hosts.map((host) => ({count: host.count, dot: host.dot})))
+  console.log('avatar badge', JSON.stringify(badgeConfig))
+  if (badgeConfig.length !== 2 || badgeConfig[0]?.count !== 1 || badgeConfig[1]?.dot !== true) {
+    throw new Error(`avatar badges are wrong: ${JSON.stringify(badgeConfig)}`)
+  }
+
+  const groupAvatarPanel = page.locator('antdwc-card.demo-panel', {hasText: '头像组合'}).first()
+  const groupConfig = await groupAvatarPanel.locator('antdwc-avatar-group').evaluateAll((hosts) => hosts.map((host) => ({
+    children: Array.from(host.children).filter((child) => child.localName === 'antdwc-avatar').length,
+    max: host.max,
+    size: host.size,
+  })))
+  console.log('avatar group', JSON.stringify(groupConfig))
+  if (groupConfig.length !== 5 || groupConfig.some((group) => group.children !== 4)) {
+    throw new Error(`avatar group children are wrong: ${JSON.stringify(groupConfig)}`)
+  }
+  if (groupConfig[1]?.max?.count !== 2 || groupConfig[2]?.size !== 'large') throw new Error('avatar group max/size missing')
+
+  const maxAvatarPanel = page.locator('antdwc-card.demo-panel', {hasText: '最大数量'}).first()
+  const maxGroup = maxAvatarPanel.locator('antdwc-avatar-group')
+  const maxBefore = await maxGroup.evaluate((host) => ({max: host.max?.count, children: host.children.length}))
+  await maxAvatarPanel.locator('antdwc-switch .ant-switch').click()
+  await page.waitForTimeout(200)
+  const maxAfter = await maxGroup.evaluate((host) => ({max: host.max?.count, children: host.children.length}))
+  await maxAvatarPanel.locator('antdwc-input-number').evaluate((host) => {
+    host.value = 6
+    host.dispatchEvent(new CustomEvent('antdwc-update-value', {detail: 6, bubbles: true, composed: true}))
+  })
+  await page.waitForTimeout(250)
+  const maxExpanded = await maxGroup.evaluate((host) => ({max: host.max?.count, children: host.children.length}))
+  console.log('avatar max', JSON.stringify({maxBefore, maxAfter, maxExpanded}))
+  if (maxBefore.max !== 2 || maxAfter.max !== 3 || maxExpanded.children !== 6 || maxExpanded.max !== 3) {
+    throw new Error(`avatar max-count did not recompute: ${JSON.stringify({maxBefore, maxAfter, maxExpanded})}`)
+  }
+
+  const responsiveAvatarPanel = page.locator('antdwc-card.demo-panel', {hasText: '响应式尺寸'}).first()
+  const responsiveSize = await responsiveAvatarPanel.locator('antdwc-avatar').evaluate((host) => host.size)
+  console.log('avatar responsive', JSON.stringify(responsiveSize))
+  if (responsiveSize?.xxl !== 100) throw new Error(`avatar responsive size is wrong: ${JSON.stringify(responsiveSize)}`)
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
@@ -641,6 +734,9 @@ try {
   if (tags.demos !== 10) throw new Error(`expected 10 tag demos, got ${tags.demos}`)
   if (tags.errors.length) throw new Error(`tag demos do not parse:\n${tags.errors.join('\n')}`)
   if (tags.styles) throw new Error(`tag demos leave light-DOM inline styles: ${tags.styles}`)
+  if (avatars.demos !== 7) throw new Error(`expected 7 avatar demos, got ${avatars.demos}`)
+  if (avatars.errors.length) throw new Error(`avatar demos do not parse:\n${avatars.errors.join('\n')}`)
+  if (avatars.styles) throw new Error(`avatar demos leave light-DOM inline styles: ${avatars.styles}`)
   if (input.errors.length) throw new Error(`input demos do not parse:\n${input.errors.join('\n')}`)
   if (!input.hash.includes('/components/input')) throw new Error(`menu navigation failed: ${input.hash}`)
   if (filtered !== 1) throw new Error(`expected one Table menu item, got ${filtered}`)

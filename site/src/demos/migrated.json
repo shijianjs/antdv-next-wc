@@ -183,5 +183,14 @@
     "disabled",
     "style-class",
     "_semantic"
+  ],
+  "avatar": [
+    "basic",
+    "type",
+    "dynamic",
+    "badge",
+    "group",
+    "max-count",
+    "responsive"
   ]
 }

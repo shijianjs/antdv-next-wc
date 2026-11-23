@@ -32,17 +32,17 @@
 | 组件目录（站点导航） | 72 |
 | 分组 | 7 |
 | 官方 `<demo>` 条目 | 947 |
-| 已迁移为纯 WC demo | 155 |
-| 未迁移 | 792 |
+| 已迁移为纯 WC demo | 162 |
+| 未迁移 | 785 |
 
-已迁移：`affix` 3/3、`alert` 14/14、`breadcrumb` 9/9、`button` 15/15、`checkbox` 9/9、`descriptions` 10/10、`divider` 9/9、`empty` 7/7、`flex` 5/5、`input` 24/24、`popover` 9/9、`rate` 9/9、`switch` 8/8、`tag` 10/10、`timeline` 14/14。未迁移条目仍显示在组件页，折叠列出并链接到
+已迁移：`affix` 3/3、`alert` 14/14、`avatar` 7/7、`breadcrumb` 9/9、`button` 15/15、`checkbox` 9/9、`descriptions` 10/10、`divider` 9/9、`empty` 7/7、`flex` 5/5、`input` 24/24、`popover` 9/9、`rate` 9/9、`switch` 8/8、`tag` 10/10、`timeline` 14/14。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
 ## 已完成（67）
 
-标签形态（65 个目录 / 86 个标签）：
+标签形态（65 个目录 / 87 个标签）：
 
-`affix` `alert` `anchor` `auto-complete` `avatar` `badge` `border-beam` `breadcrumb` `button`
+`affix` `alert` `anchor` `auto-complete` `avatar` `avatar-group` `badge` `border-beam` `breadcrumb` `button`
 `calendar` `card` `carousel` `cascader` `checkbox` `collapse` `color-picker` `date-picker`
 `descriptions` `divider` `drawer` `dropdown` `empty` `flex` `float-button` `form` `grid` `image` `input`
 `input-number` `layout` `listy` `masonry` `menu` `mentions` `modal` `pagination` `popconfirm`
@@ -69,7 +69,6 @@ holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调�
 
 已包装家庭中尚未给出独立标签的子组件（不重复计入上方统计）：
 
-- `avatar`: `AvatarGroup`
 - `badge`: `BadgeRibbon`
 - `card`: `CardGrid` / `CardMeta`
 - `skeleton`: `SkeletonAvatar` / `SkeletonButton` / `SkeletonImage` / `SkeletonInput` / `SkeletonNode`

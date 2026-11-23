@@ -55,6 +55,14 @@ export interface AntdwcElementOptions {
    */
   cloneDefaultChildren?: boolean;
   /**
+   * Props copied from each light-DOM child when `cloneDefaultChildren` is on.
+   * Attributes already survive cloning; programmatic props such as an antd
+   * component's `styles` object do not, because cloneNode only reads attrs.
+   * List only props the child owns — events and component semantics are still
+   * not cloned.
+   */
+  cloneProps?: string[];
+  /**
    * With `cloneDefaultChildren`, wrap each cloned child in this component.
    * Splitter only reads content from the child vnode's `children.default`
    * slots object, so its light-DOM children must become `SplitterPanel` vnodes.
@@ -376,7 +384,11 @@ function parseStyleAttr(text: string): Record<string, string> {
  * Turn a light-DOM child node into a Vue vnode. Only presentational structure
  * is copied: tag, attributes and text. Used by `cloneDefaultChildren`.
  */
-function cloneNode(node: ChildNode, wrapper?: Component): VNode | string | null {
+function cloneNode(
+  node: ChildNode,
+  wrapper?: Component,
+  cloneProps?: string[],
+): VNode | string | null {
   if (node.nodeType === Node.TEXT_NODE) {
     return node.textContent?.trim() ? node.textContent : null;
   }
@@ -386,8 +398,12 @@ function cloneNode(node: ChildNode, wrapper?: Component): VNode | string | null 
   for (const attr of Array.from(el.attributes)) {
     props[attr.name] = attr.name === 'style' ? parseStyleAttr(attr.value) : attr.value;
   }
+  for (const name of cloneProps ?? []) {
+    const value = (el as unknown as Record<string, unknown>)[name];
+    if (value !== undefined) props[name] = value;
+  }
   const children = Array.from(el.childNodes)
-    .map(child => cloneNode(child))
+    .map(child => cloneNode(child, undefined, cloneProps))
     .filter((child): child is VNode | string => child !== null);
   if (wrapper) {
     return h(wrapper, props, {default: () => children});
@@ -508,7 +524,7 @@ export function defineAntdwcElement<C extends Component>(
           if (name === 'default' && options.cloneDefaultChildren) {
             slotArgs[name] = () =>
               Array.from(host.childNodes as ChildNode[])
-                .map(node => cloneNode(node, options.cloneChildComponent))
+                .map(node => cloneNode(node, options.cloneChildComponent, options.cloneProps))
                 .filter((child): child is VNode | string => child !== null);
             continue;
           }
