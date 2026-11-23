@@ -380,6 +380,92 @@ try {
     throw new Error(`breadcrumb overlay menu did not render: ${overlayMenu}`)
   }
 
+  await page.goto(`${base}#/components/popover`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const popovers = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('popover', JSON.stringify(popovers))
+  await page.screenshot({path: 'docs/build/site-popover.png', fullPage: false})
+  const popoverRunErrors = []
+  for (let index = 0; index < popovers.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) popoverRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('popover run', JSON.stringify({errors: popoverRunErrors}))
+  if (popoverRunErrors.length) throw new Error(`popover playground failed:\n${popoverRunErrors.join('\n')}`)
+
+  const basicPopoverPanel = page.locator('.demo-panel', {hasText: '基本'}).first()
+  await basicPopoverPanel.locator('.demo-panel-preview antdwc-button').first().hover()
+  await page.waitForTimeout(400)
+  const basicPopoverOpen = await basicPopoverPanel.locator('antdwc-popover').evaluate((host) =>
+    Boolean(host.shadowRoot?.querySelector('.ant-popover')),
+  )
+  console.log('popover hover', JSON.stringify({open: basicPopoverOpen}))
+  if (!basicPopoverOpen) throw new Error('basic popover did not open on hover')
+
+  const controlPopoverPanel = page.locator('.demo-panel', {hasText: '受控'}).first()
+  const controlPopover = controlPopoverPanel.locator('antdwc-popover').first()
+  await controlPopoverPanel.locator('.demo-panel-preview antdwc-button').first().click()
+  await page.waitForTimeout(300)
+  const controlledOpen = await controlPopover.evaluate((host) => Boolean(host.open))
+  await controlPopover.evaluate((host) => host.querySelector('a')?.click())
+  await page.waitForTimeout(300)
+  const controlledClosed = await controlPopover.evaluate((host) => !host.open)
+  console.log('popover control', JSON.stringify({opened: controlledOpen, closed: controlledClosed}))
+  if (!controlledOpen || !controlledClosed) throw new Error('controlled popover did not open/close through its Close link')
+
+  await page.goto(`${base}#/components/affix`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const affixes = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('affix', JSON.stringify(affixes))
+  await page.screenshot({path: 'docs/build/site-affix.png', fullPage: false})
+  const affixRunErrors = []
+  for (let index = 0; index < affixes.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) affixRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('affix run', JSON.stringify({errors: affixRunErrors}))
+  if (affixRunErrors.length) throw new Error(`affix playground failed:\n${affixRunErrors.join('\n')}`)
+
+  const affixStatusPanel = page.locator('.demo-panel', {hasText: '固定状态回调'}).first()
+  await affixStatusPanel.scrollIntoViewIfNeeded()
+  await page.evaluate(() => window.scrollBy(0, 1600))
+  await page.waitForTimeout(500)
+  const affixStatus = await affixStatusPanel.locator('.affix-demo-status').textContent()
+  console.log('affix change', JSON.stringify(affixStatus))
+  if (!affixStatus?.includes('true')) throw new Error(`affix change event did not report affixed: ${affixStatus}`)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.waitForTimeout(300)
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
@@ -428,6 +514,12 @@ try {
   if (breadcrumbs.demos !== 9) throw new Error(`expected 9 breadcrumb demos, got ${breadcrumbs.demos}`)
   if (breadcrumbs.errors.length) throw new Error(`breadcrumb demos do not parse:\n${breadcrumbs.errors.join('\n')}`)
   if (breadcrumbs.styles) throw new Error(`breadcrumb demos leave light-DOM inline styles: ${breadcrumbs.styles}`)
+  if (popovers.demos !== 9) throw new Error(`expected 9 popover demos, got ${popovers.demos}`)
+  if (popovers.errors.length) throw new Error(`popover demos do not parse:\n${popovers.errors.join('\n')}`)
+  if (popovers.styles) throw new Error(`popover demos leave light-DOM inline styles: ${popovers.styles}`)
+  if (affixes.demos !== 3) throw new Error(`expected 3 affix demos, got ${affixes.demos}`)
+  if (affixes.errors.length) throw new Error(`affix demos do not parse:\n${affixes.errors.join('\n')}`)
+  if (affixes.styles) throw new Error(`affix demos leave light-DOM inline styles: ${affixes.styles}`)
   if (input.errors.length) throw new Error(`input demos do not parse:\n${input.errors.join('\n')}`)
   if (!input.hash.includes('/components/input')) throw new Error(`menu navigation failed: ${input.hash}`)
   if (filtered !== 1) throw new Error(`expected one Table menu item, got ${filtered}`)

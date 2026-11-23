@@ -1,4 +1,5 @@
 import { alertDemos } from './alert'
+import { affixDemos } from './affix'
 import { breadcrumbDemos } from './breadcrumb'
 import { buttonDemos } from './button'
 import { checkboxDemos } from './checkbox'
@@ -6,6 +7,7 @@ import { dividerDemos } from './divider'
 import { emptyDemos } from './empty'
 import { flexDemos } from './flex'
 import { inputDemos } from './input'
+import { popoverDemos } from './popover'
 import { rateDemos } from './rate'
 import { switchDemos } from './switch'
 import { timelineDemos } from './timeline'
@@ -13,6 +15,7 @@ import type { CatalogDemo, CatalogEntry } from '../docs/catalog'
 import type { DemoDefinition } from '../docs/demo/types'
 
 const demos = [
+  ...affixDemos,
   ...alertDemos,
   ...breadcrumbDemos,
   ...buttonDemos,
@@ -21,6 +24,7 @@ const demos = [
   ...emptyDemos,
   ...flexDemos,
   ...inputDemos,
+  ...popoverDemos,
   ...rateDemos,
   ...switchDemos,
   ...timelineDemos,

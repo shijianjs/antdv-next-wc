@@ -110,9 +110,11 @@ function normalizeProps(comp: Component): Record<string, unknown> {
  * (Input/Select/Statistic), and assigning it on a host without a declared
  * accessor would hit the getter-only native property and throw. Declaring the
  * prop gives the element its own getter/setter and the value is reflected back
- * to an attribute, which is how it reaches antd.
+ * to an attribute, which is how it reaches antd. `offsetTop` / `offsetBottom`
+ * are the same case for Affix: the native read-only layout values would
+ * otherwise shadow the component props.
  */
-const DECLARABLE_NATIVE_PROPS = new Set(['prefix']);
+const DECLARABLE_NATIVE_PROPS = new Set(['prefix', 'offsetTop', 'offsetBottom']);
 
 const RESERVED_PROP_NAMES: Set<string> = (() => {
   const names = new Set(['class', 'style']);

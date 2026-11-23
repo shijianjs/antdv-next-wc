@@ -128,8 +128,9 @@ flowchart LR
    `registerField` / `validate` / `getFieldsValue` / `resetFields`，不实现动态依赖 / `scrollToError`。
 10. **原生成员冲突。** 与 `HTMLElement` / `Element` / `Node` 原型同名的 prop（`id` / `title` / `scrollWidth`、
     方法 `scroll`）一律从 props 表剔除，避免把原生成员换成属性访问器；`ariaLabel` 这类 ARIA 反射 prop 同样剔除
-    （它们本来就是原生属性），`children` 也剔除、子内容走原生 slot。唯一例外是只读的 `prefix`：
-    Input/Select/Statistic 需要它，保留声明并在 dev 下产生一条已知 conflict 警告。
+    （它们本来就是原生属性），`children` 也剔除、子内容走原生 slot。例外是只读的 `prefix` 与 Affix 的
+    `offsetTop` / `offsetBottom`：Input/Select/Statistic 需要 `prefix`，Affix 需要两个偏移量，保留声明并在
+    dev 下产生已知 conflict 警告；连接前用 `offset-top` 属性传入，连接后属性访问器才存在，写入用 `Object.assign`。
 11. **数字属性要自己转。** 属性永远是字符串，Vue 只对 `type: Number` 精确匹配做转换；
     `gutter` / `column` / slider `value` 通过 `coerceNumbers` 在 setup 转。
 12. **全局配置不新增状态。** `configureAntdwc()` 记录配置，并在每个 shadow 内用 `ConfigProvider`
@@ -185,8 +186,9 @@ packages/antdv-next-wc/src/
   （antdv-next 1.8.2 内部问题）；production 构建不输出，别在包装层补这些内部 props。
 - **Tour 的 dev 警告**：目标是页面 light DOM、面板在宿主 shadow 内，antd 会报
   `trigger element and popup element should in same shadow root`；面板与文案仍正常，production 不输出。
-- **`Affix` 的 `offsetTop` 不能做元素 prop**：它与原生只读的 `HTMLElement.offsetTop` 同名，已被
-  props 过滤规则剔除。demo 用 `offsetBottom` 演示；要做顶部吸附得另加不冲突的别名。
+- **`Affix` 的 `offsetTop` / `offsetBottom` 是原生只读同名属性**：工厂已把它们列入
+  `DECLARABLE_NATIVE_PROPS`，但 accessor 只在挂载后存在，连接前必须用 `offset-top` / `offset-bottom`
+  属性；`HTMLElement` 的实例类型仍是只读，后续写入走 `Object.assign`。`target` 是函数 prop，可跨 CE 传。
 - **`Listy` 需要函数 props**：上游要 `rowKey` 和 `itemRender`；跨 CE 不传函数，`listy.ts` 用
   `deriveProps` 给 identity 版本，需要定制渲染时走 `itemRender` slot。
 - **`required: true` 的上游 prop 在 wrapper 里一律改成非必填**：自定义元素属性天然可能缺席，
@@ -197,9 +199,10 @@ packages/antdv-next-wc/src/
 - **jsdom 缺 `matchMedia` / `ResizeObserver` / Constructable Stylesheet**：`test/setup.ts` 已补前两者；
   样式 sheet 在 jsdom 下静默跳过，测试只断言 shadow 内的 class/DOM，不依赖实际样式。
 - **`Space` 不可包装**：间距依赖逐 child 包装 item，slot 投影无法还原；用 `antdwc-flex` 代替。
-- **demo 的 `create()` 用属性赋值传 primitive**：连接前给元素赋 property 会撞上原生只读属性（`prefix`）；
-  正常字段直接 `element.xxx = value`，只有与原生成员冲突的字段才退回 `setAttribute`（`antdwc-skeleton`
-  的 `title`、`antdwc-input` 的 `prefix`）；对象/数组一律用 property。
+- **demo 的 `create()` 用属性赋值传 primitive**：连接前给元素赋 property 会撞上原生只读属性（`prefix`、
+  Affix 的 `offsetTop` / `offsetBottom`）；正常字段直接 `element.xxx = value`，只有与原生成员冲突的字段才
+  退回 `setAttribute`（`antdwc-skeleton` 的 `title`、`antdwc-input` 的 `prefix`、Affix 的 `offset-top`）；
+  Affix 挂载后 accessor 才存在，后续更新用 `Object.assign`；对象/数组一律用 property。
 - **`.antd-meta.json`** 是 `scripts/inspect-antd.mjs` 的临时 dump，已 gitignore；
   需要组件 props/emits 明细时重跑脚本，不要入库。
 

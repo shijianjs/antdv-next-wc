@@ -143,5 +143,21 @@
     "sfc",
     "style-class",
     "_semantic"
+  ],
+  "affix": [
+    "basic",
+    "on-change",
+    "target"
+  ],
+  "popover": [
+    "basic",
+    "trigger-type",
+    "placement",
+    "arrow",
+    "shift",
+    "control",
+    "hover-with-click",
+    "style-class",
+    "_semantic"
   ]
 }
