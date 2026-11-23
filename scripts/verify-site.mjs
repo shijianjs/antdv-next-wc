@@ -1789,6 +1789,176 @@ try {
   await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/masonry-basic.png'})
   await page.locator('antdwc-card.demo-panel').nth(4).screenshot({path: 'docs/build/masonry-style-class.png'})
 
+  await page.goto(`${base}#/components/skeleton`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(700)
+  const skeleton = await page.evaluate(() => {
+    const panels = [...document.querySelectorAll('antdwc-card.demo-panel')]
+    const tags = [
+      'antdwc-skeleton',
+      'antdwc-skeleton-avatar',
+      'antdwc-skeleton-button',
+      'antdwc-skeleton-input',
+      'antdwc-skeleton-image',
+      'antdwc-skeleton-node',
+    ]
+    const counts = panels.map(panel => tags.reduce((sum, tag) => sum + panel.querySelectorAll(tag).length, 0))
+    const types = panels.map(panel =>
+      tags.filter(tag => panel.querySelectorAll(tag).length).map(tag => tag.replace('antdwc-skeleton', 'skeleton')))
+    const activeHost = panels[2].querySelector('antdwc-skeleton')
+    const elementHosts = [...panels[3].querySelectorAll(tags.slice(1).join(','))]
+    const styleHosts = [...panels[5].querySelectorAll('antdwc-skeleton')]
+    return {
+      demos: panels.length,
+      styles: document.querySelectorAll('#root [style]').length,
+      counts,
+      types,
+      active: activeHost.shadowRoot.querySelector('.ant-skeleton-active') !== null,
+      childrenText: panels[4].querySelector('antdwc-skeleton').textContent,
+      elementClasses: elementHosts.map(host => host.className),
+      elementActive: elementHosts.map(host => Boolean(host.active)),
+      styleRoots: styleHosts.map(host => ({
+        style: host.shadowRoot.querySelector('.ant-skeleton')?.getAttribute('style'),
+        classes: host.shadowRoot.querySelector('.ant-skeleton')?.className,
+      })),
+      semanticClasses: panels[6].querySelector('antdwc-skeleton').shadowRoot.querySelector('.ant-skeleton')?.className,
+    }
+  })
+  console.log('skeleton', JSON.stringify({
+    demos: skeleton.demos,
+    styles: skeleton.styles,
+    counts: skeleton.counts,
+    types: skeleton.types,
+    active: skeleton.active,
+    elementClasses: skeleton.elementClasses,
+    styleRoots: skeleton.styleRoots,
+    semanticClasses: skeleton.semanticClasses,
+  }))
+  if (skeleton.demos !== 8) throw new Error(`expected 8 skeleton demos, got ${skeleton.demos}`)
+  if (skeleton.styles !== 0) throw new Error(`skeleton demos use host styles: ${skeleton.styles}`)
+  if (JSON.stringify(skeleton.counts) !== JSON.stringify([1, 1, 1, 8, 1, 2, 1, 1])) {
+    throw new Error(`unexpected skeleton counts: ${JSON.stringify(skeleton.counts)}`)
+  }
+  if (JSON.stringify(skeleton.types[3]) !== JSON.stringify(['skeleton-avatar', 'skeleton-button', 'skeleton-input', 'skeleton-image', 'skeleton-node'])) {
+    throw new Error(`skeleton element tags are wrong: ${JSON.stringify(skeleton.types[3])}`)
+  }
+  if (!skeleton.active) throw new Error('skeleton active demo is not animated')
+  if (!skeleton.childrenText.includes('Antdv Next, a design language')) {
+    throw new Error('skeleton children demo does not render default slot content')
+  }
+  if (skeleton.elementActive.some(Boolean)) throw new Error('skeleton element demo should start inactive')
+  if (!skeleton.styleRoots[0].classes.includes('skeleton-root') || !skeleton.styleRoots[0].style.includes('padding: 12px')) {
+    throw new Error(`skeleton style-class classes are wrong: ${JSON.stringify(skeleton.styleRoots[0])}`)
+  }
+  if (!skeleton.styleRoots[1].style.includes('border-radius: 10px') || !skeleton.semanticClasses.includes('demo-skeleton-root')) {
+    throw new Error(`skeleton function styles are wrong: ${JSON.stringify({roots: skeleton.styleRoots, semantic: skeleton.semanticClasses})}`)
+  }
+
+  const elementPanel = page.locator('antdwc-card.demo-panel').nth(3)
+  await elementPanel.evaluate(panel => {
+    panel.querySelectorAll('antdwc-switch')[0].shadowRoot.querySelector('button').click()
+  })
+  await page.waitForTimeout(200)
+  const skeletonActive = await elementPanel.evaluate(panel => {
+    const hosts = [...panel.querySelectorAll('antdwc-skeleton-button,antdwc-skeleton-avatar,antdwc-skeleton-input,antdwc-skeleton-image,antdwc-skeleton-node')]
+    return {
+      active: hosts.map(host => Boolean(host.active)),
+      classes: hosts.map(host => host.shadowRoot.querySelector('.ant-skeleton-element')?.className),
+    }
+  })
+  console.log('skeleton element active', JSON.stringify(skeletonActive))
+  if (skeletonActive.active.some(value => !value) || skeletonActive.classes.some(value => !value.includes('ant-skeleton-active'))) {
+    throw new Error(`skeleton element active switch failed: ${JSON.stringify(skeletonActive)}`)
+  }
+  await elementPanel.evaluate(panel => {
+    const group = panel.querySelectorAll('antdwc-radio-group')[0]
+    group.shadowRoot.querySelector('input[value="large"]').click()
+    const shape = panel.querySelectorAll('antdwc-radio-group')[1]
+    shape.shadowRoot.querySelector('input[value="circle"]').click()
+    const avatar = panel.querySelectorAll('antdwc-radio-group')[2]
+    avatar.shadowRoot.querySelector('input[value="square"]').click()
+  })
+  await page.waitForTimeout(200)
+  const skeletonControls = await elementPanel.evaluate(panel => ({
+    sizes: [...panel.querySelectorAll('antdwc-skeleton-button,antdwc-skeleton-avatar,antdwc-skeleton-input')].map(host => host.size),
+    button: panel.querySelector('.skeleton-button').shape,
+    avatar: panel.querySelector('.skeleton-avatar').shape,
+    block: panel.querySelector('.skeleton-button-block').block,
+  }))
+  console.log('skeleton element controls', JSON.stringify(skeletonControls))
+  if (skeletonControls.sizes.some(size => size !== 'large') || skeletonControls.button !== 'circle' || skeletonControls.avatar !== 'square') {
+    throw new Error(`skeleton element controls failed: ${JSON.stringify(skeletonControls)}`)
+  }
+  await elementPanel.screenshot({path: 'docs/build/skeleton-element.png'})
+
+  const childrenPanel = page.locator('antdwc-card.demo-panel').nth(4)
+  await childrenPanel.getByText('Show Skeleton', {exact: true}).click()
+  await page.waitForTimeout(200)
+  const childrenLoading = await childrenPanel.evaluate(panel => ({
+    loading: panel.querySelector('antdwc-skeleton').loading,
+    disabled: panel.querySelector('antdwc-button').disabled,
+    skeleton: panel.querySelector('antdwc-skeleton').shadowRoot.querySelector('.ant-skeleton')?.className,
+  }))
+  console.log('skeleton children loading', JSON.stringify(childrenLoading))
+  if (!childrenLoading.loading || !childrenLoading.disabled || !childrenLoading.skeleton.includes('ant-skeleton')) {
+    throw new Error(`skeleton children demo did not switch to skeleton: ${JSON.stringify(childrenLoading)}`)
+  }
+  await page.waitForTimeout(3000)
+  const childrenDone = await childrenPanel.evaluate(panel => ({
+    loading: panel.querySelector('antdwc-skeleton').loading,
+    disabled: panel.querySelector('antdwc-button').disabled,
+    text: panel.querySelector('antdwc-skeleton').textContent,
+  }))
+  console.log('skeleton children done', JSON.stringify({loading: childrenDone.loading, disabled: childrenDone.disabled}))
+  if (childrenDone.loading || childrenDone.disabled || !childrenDone.text.includes('Antdv Next, a design language')) {
+    throw new Error(`skeleton children demo did not restore: ${JSON.stringify(childrenDone)}`)
+  }
+  await childrenPanel.screenshot({path: 'docs/build/skeleton-children.png'})
+
+  const semanticElementPanel = page.locator('antdwc-card.demo-panel').nth(7)
+  await semanticElementPanel.evaluate(panel => {
+    const segmented = panel.querySelector('antdwc-segmented')
+    segmented.shadowRoot.querySelectorAll('.ant-segmented-item')[1].click()
+  })
+  await page.waitForTimeout(300)
+  const semanticElement = await semanticElementPanel.evaluate(panel => {
+    const button = panel.querySelector('antdwc-skeleton-button')
+    return {
+      buttons: panel.querySelectorAll('antdwc-skeleton-button').length,
+      avatars: panel.querySelectorAll('antdwc-skeleton-avatar').length,
+      rootClass: button?.shadowRoot.querySelector('.ant-skeleton-element')?.className,
+      contentStyle: button?.shadowRoot.querySelector('.ant-skeleton-element-content')?.getAttribute('style'),
+    }
+  })
+  console.log('skeleton semantic element', JSON.stringify(semanticElement))
+  if (semanticElement.buttons !== 1 || semanticElement.avatars !== 0 || !semanticElement.rootClass.includes('demo-element-root')) {
+    throw new Error(`skeleton semantic element switch failed: ${JSON.stringify(semanticElement)}`)
+  }
+
+  const skeletonCodeErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (skeletonCodeErrors.length) throw new Error(`skeleton demos do not parse:\n${skeletonCodeErrors.join('\n')}`)
+  const skeletonRunErrors = []
+  for (let index = 0; index < skeleton.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) skeletonRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('skeleton run', JSON.stringify({errors: skeletonRunErrors}))
+  if (skeletonRunErrors.length) throw new Error(`skeleton playground failed:\n${skeletonRunErrors.join('\n')}`)
+  await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/skeleton-basic.png'})
+  await page.locator('antdwc-card.demo-panel').nth(5).screenshot({path: 'docs/build/skeleton-style-class.png'})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

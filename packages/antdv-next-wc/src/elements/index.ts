@@ -56,7 +56,14 @@ export {AntdwcRate} from './rate';
 export {AntdwcResult} from './result';
 export {AntdwcSegmented} from './segmented';
 export {AntdwcSelect} from './select';
-export {AntdwcSkeleton} from './skeleton';
+export {
+  AntdwcSkeleton,
+  AntdwcSkeletonAvatar,
+  AntdwcSkeletonButton,
+  AntdwcSkeletonImage,
+  AntdwcSkeletonInput,
+  AntdwcSkeletonNode,
+} from './skeleton';
 export {AntdwcSlider} from './slider';
 export {AntdwcSpin} from './spin';
 export {AntdwcSplitter} from './splitter';
@@ -126,7 +133,14 @@ import {AntdwcRate} from './rate';
 import {AntdwcResult} from './result';
 import {AntdwcSegmented} from './segmented';
 import {AntdwcSelect} from './select';
-import {AntdwcSkeleton} from './skeleton';
+import {
+  AntdwcSkeleton,
+  AntdwcSkeletonAvatar,
+  AntdwcSkeletonButton,
+  AntdwcSkeletonImage,
+  AntdwcSkeletonInput,
+  AntdwcSkeletonNode,
+} from './skeleton';
 import {AntdwcSlider} from './slider';
 import {AntdwcSpin} from './spin';
 import {AntdwcSplitter} from './splitter';
@@ -217,6 +231,11 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-segmented': AntdwcSegmented,
   'antdwc-select': AntdwcSelect,
   'antdwc-skeleton': AntdwcSkeleton,
+  'antdwc-skeleton-avatar': AntdwcSkeletonAvatar,
+  'antdwc-skeleton-button': AntdwcSkeletonButton,
+  'antdwc-skeleton-image': AntdwcSkeletonImage,
+  'antdwc-skeleton-input': AntdwcSkeletonInput,
+  'antdwc-skeleton-node': AntdwcSkeletonNode,
   'antdwc-slider': AntdwcSlider,
   'antdwc-spin': AntdwcSpin,
   'antdwc-splitter': AntdwcSplitter,
@@ -317,6 +336,11 @@ declare global {
     'antdwc-segmented': InstanceType<typeof AntdwcSegmented>;
     'antdwc-select': InstanceType<typeof AntdwcSelect>;
     'antdwc-skeleton': InstanceType<typeof AntdwcSkeleton>;
+    'antdwc-skeleton-avatar': InstanceType<typeof AntdwcSkeletonAvatar>;
+    'antdwc-skeleton-button': InstanceType<typeof AntdwcSkeletonButton>;
+    'antdwc-skeleton-image': InstanceType<typeof AntdwcSkeletonImage>;
+    'antdwc-skeleton-input': InstanceType<typeof AntdwcSkeletonInput>;
+    'antdwc-skeleton-node': InstanceType<typeof AntdwcSkeletonNode>;
     'antdwc-slider': InstanceType<typeof AntdwcSlider>;
     'antdwc-spin': InstanceType<typeof AntdwcSpin>;
     'antdwc-splitter': InstanceType<typeof AntdwcSplitter>;
@@ -411,6 +435,11 @@ declare module 'vue' {
     'antdwc-segmented': typeof AntdwcSegmented;
     'antdwc-select': typeof AntdwcSelect;
     'antdwc-skeleton': typeof AntdwcSkeleton;
+    'antdwc-skeleton-avatar': typeof AntdwcSkeletonAvatar;
+    'antdwc-skeleton-button': typeof AntdwcSkeletonButton;
+    'antdwc-skeleton-image': typeof AntdwcSkeletonImage;
+    'antdwc-skeleton-input': typeof AntdwcSkeletonInput;
+    'antdwc-skeleton-node': typeof AntdwcSkeletonNode;
     'antdwc-slider': typeof AntdwcSlider;
     'antdwc-spin': typeof AntdwcSpin;
     'antdwc-splitter': typeof AntdwcSplitter;

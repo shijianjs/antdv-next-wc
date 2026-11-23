@@ -189,6 +189,11 @@ flowchart LR
    原生 DOM 节点（Vue 会把非 VNode 归一成文本）。`styles.root` 里 `height`/`padding`/`borderRadius`
    写**带 px 的字符串**，数字实测会被丢掉；`fresh` demo 的点击要用 `event.composedPath()` 找
    shadow 内的 `.ant-masonry-item`，宿主上的 `event.target` 已经被重定向。
+7.17 **Skeleton 的五个元素子组件已单独成标签。** `antdwc-skeleton-avatar` / `-button` / `-input`
+   / `-image` / `-node` 都有 `active` / `size` / `shape` / `block` / `classes` / `styles`；
+   `SkeletonNode` 的 `default` 插槽放自定义图标。主 `antdwc-skeleton` 也要暴露 `default` 插槽，
+   `loading=false` 时才渲染子内容。`antdwc-skeleton-button` 的 `shape` 是 `default|square|round|circle`，
+   `avatar` 只有 `circle|square`，不要把两者当同一个联合类型。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

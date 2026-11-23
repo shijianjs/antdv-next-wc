@@ -19,6 +19,7 @@ import { progressDemos } from './progress'
 import { rateDemos } from './rate'
 import { statisticDemos } from './statistic'
 import { masonryDemos } from './masonry'
+import { skeletonDemos } from './skeleton'
 import { spinDemos } from './spin'
 import { switchDemos } from './switch'
 import { tagDemos } from './tag'
@@ -50,6 +51,7 @@ const demos = [
   ...rateDemos,
   ...statisticDemos,
   ...masonryDemos,
+  ...skeletonDemos,
   ...spinDemos,
   ...switchDemos,
   ...tagDemos,

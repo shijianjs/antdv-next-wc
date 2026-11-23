@@ -32,22 +32,22 @@
 | 组件目录（站点导航） | 72 |
 | 分组 | 7 |
 | 官方 `<demo>` 条目 | 947 |
-| 已迁移为纯 WC demo | 273 |
-| 未迁移 | 674 |
+| 已迁移为纯 WC demo | 281 |
+| 未迁移 | 666 |
 
-已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`badge` 15/15、`breadcrumb` 9/9、`button` 15/15、`carousel` 6/6、`checkbox` 9/9、`descriptions` 10/10、`divider` 9/9、`empty` 7/7、`flex` 5/5、`grid` 13/13、`input` 24/24、`layout` 10/10、`popover` 9/9、`progress` 17/17、`rate` 9/9、`spin` 11/11、`statistic` 6/6、`masonry` 7/7、`switch` 8/8、`tag` 10/10、`timeline` 14/14、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
+已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`badge` 15/15、`breadcrumb` 9/9、`button` 15/15、`carousel` 6/6、`checkbox` 9/9、`descriptions` 10/10、`divider` 9/9、`empty` 7/7、`flex` 5/5、`grid` 13/13、`input` 24/24、`layout` 10/10、`popover` 9/9、`progress` 17/17、`rate` 9/9、`spin` 11/11、`statistic` 6/6、`masonry` 7/7、`skeleton` 8/8、`switch` 8/8、`tag` 10/10、`timeline` 14/14、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
 ## 已完成（67）
 
-标签形态（65 个目录 / 89 个标签）：
+标签形态（65 个目录 / 94 个标签）：
 
 `affix` `alert` `anchor` `auto-complete` `avatar` `avatar-group` `badge` `border-beam` `breadcrumb` `button`
 `calendar` `card` `carousel` `cascader` `checkbox` `collapse` `color-picker` `date-picker`
 `descriptions` `divider` `drawer` `dropdown` `empty` `flex` `float-button` `form` `grid` `image` `input`
 `input-number` `layout` `listy` `masonry` `menu` `mentions` `modal` `pagination` `popconfirm`
 `popover` `progress` `qrcode` `radio` `range-picker` `rate` `result` `segmented` `select` `skeleton`
-`slider` `spin` `splitter` `statistic` `statistic-timer` `steps` `switch` `table` `tabs` `tag` `checkable-tag` `checkable-tag-group` `time-picker`
+`slider` `skeleton-avatar` `skeleton-button` `skeleton-image` `skeleton-input` `skeleton-node` `spin` `splitter` `statistic` `statistic-timer` `steps` `switch` `table` `tabs` `tag` `checkable-tag` `checkable-tag-group` `time-picker`
 `time-range-picker` `timeline` `tooltip` `tour` `transfer` `tree` `tree-select` `typography`
 `upload` `watermark`
 
@@ -70,7 +70,6 @@ holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调�
 已包装家庭中尚未给出独立标签的子组件（不重复计入上方统计）：
 
 - `card`: `CardGrid` / `CardMeta`
-- `skeleton`: `SkeletonAvatar` / `SkeletonButton` / `SkeletonImage` / `SkeletonInput` / `SkeletonNode`
 - `input`: `InputGroup`
 - `steps` / `tabs` / `timeline` / `collapse` / `menu` / `breadcrumb` / `descriptions` / `select` 的子项
   已通过 `items` / `options` 字段覆盖，不再单独出标签。

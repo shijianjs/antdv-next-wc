@@ -325,5 +325,15 @@
     "style-class",
     "fresh",
     "_semantic"
+  ],
+  "skeleton": [
+    "basic",
+    "complex",
+    "active",
+    "element",
+    "children",
+    "style-class",
+    "_semantic",
+    "_semantic_element"
   ]
 }
