@@ -585,6 +585,35 @@ const inputPopupSection = section(
   row(autoComplete, cascader, mentions, colorPicker),
 );
 
+// ---------------------------------------------------------------- navigation extras
+const floatButton = el('antdwc-float-button', {type: 'primary', tooltip: 'Help'}, '?');
+const backTop = el('antdwc-float-button-back-top', {}, '');
+
+const anchorTargetA = el('h3', {id: 'anchor-target-a'}, 'Anchor target A');
+const anchorTargetB = el('h3', {id: 'anchor-target-b'}, 'Anchor target B');
+const anchor = el<HTMLElement & {items: unknown[]}>('antdwc-anchor');
+anchor.items = [
+  {key: 'a', href: '#anchor-target-a', title: 'Target A'},
+  {key: 'b', href: '#anchor-target-b', title: 'Target B'},
+];
+
+const transfer = el<HTMLElement & {dataSource: unknown[]; targetKeys: string[]}>('antdwc-transfer');
+transfer.dataSource = [
+  {key: '1', title: 'Alpha', description: 'selected item'},
+  {key: '2', title: 'Beta', description: 'available item'},
+  {key: '3', title: 'Gamma', description: 'available item'},
+];
+transfer.targetKeys = ['1'];
+
+const navigationSection = section(
+  '15 · FloatButton / Anchor / Transfer',
+  'FloatButton 固定定位；Anchor 用 items 指向页面锚点；Transfer 用 dataSource / targetKeys property 驱动左右列表。',
+  row(floatButton, backTop, anchor),
+  transfer,
+  anchorTargetA,
+  anchorTargetB,
+);
+
 // ---------------------------------------------------------------- services
 const messageButton = el('antdwc-button', {type: 'primary'}, 'message.success');
 messageButton.addEventListener('antdwc-click', () => {
@@ -604,12 +633,12 @@ notifyButton.addEventListener('antdwc-click', () => {
 });
 
 const services = section(
-  '15 · Message / Notification（服务 API）',
+  '16 · Message / Notification（服务 API）',
   '这两个不是标签，而是全局服务：holder 自动挂到 document.body，任何框架都能直接调用。',
   row(messageButton, notificationButton, notifyButton),
 );
 
 // ---------------------------------------------------------------- assemble
-const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, pickerSection, inputPopupSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
+const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, pickerSection, inputPopupSection, navigationSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
 page.append(logBox);
 root.append(page);

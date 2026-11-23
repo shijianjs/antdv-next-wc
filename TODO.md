@@ -6,9 +6,9 @@
 pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，暂不 push。
 
 - 总计：70
-- 已完成：55（53 个标签族 + `message` / `notification` 服务）
+- 已完成：58（56 个标签族 + `message` / `notification` 服务）
 - 明确不做：3（`config-provider` / `app` / `space`）
-- 待完成：12
+- 待完成：9
 
 详细清单与判据：[docs/development/coverage.md](docs/development/coverage.md)
 
@@ -22,8 +22,10 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [ ] 数据展示剩余：`carousel` / `splitter`
 - [x] 选择器：`date-picker` / `range-picker` / `time-picker` / `time-range-picker`
 - [x] 输入浮层：`auto-complete` / `cascader` / `mentions` / `color-picker`
-- [ ] 其余：`upload` / `transfer` / `mentions`
-- [ ] 导航/新组件：`affix` / `anchor` / `float-button` / `listy` / `masonry` / `border-beam`
+- [x] 其余：`transfer` / `mentions`
+- [ ] 其余：`upload`
+- [x] 导航：`anchor` / `float-button`（含 BackTop）
+- [ ] 导航/新组件剩余：`affix` / `listy` / `masonry` / `border-beam`
 - [ ] 文档站（Docusaurus，中英双语）与包 README
 - [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做
 

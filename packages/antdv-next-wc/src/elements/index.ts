@@ -10,6 +10,7 @@ export {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
 export {AntdwcCollapse} from './collapse';
 export {AntdwcDescriptions} from './descriptions';
 export {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
+export {AntdwcAnchor, AntdwcFloatButton, AntdwcFloatButtonBackTop, AntdwcTransfer} from './navigation';
 export {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
 export {AntdwcAutoComplete, AntdwcCascader, AntdwcColorPicker, AntdwcMentions} from './input-popup';
 export {AntdwcDivider} from './divider';
@@ -72,6 +73,7 @@ import {AntdwcCollapse} from './collapse';
 import {AntdwcDescriptions} from './descriptions';
 import {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
 import {AntdwcDivider} from './divider';
+import {AntdwcAnchor, AntdwcFloatButton, AntdwcFloatButtonBackTop, AntdwcTransfer} from './navigation';
 import {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
 import {AntdwcAutoComplete, AntdwcCascader, AntdwcColorPicker, AntdwcMentions} from './input-popup';
 import {AntdwcEmpty} from './empty';
@@ -124,6 +126,7 @@ import {
  */
 export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-alert': AntdwcAlert,
+  'antdwc-anchor': AntdwcAnchor,
   'antdwc-auto-complete': AntdwcAutoComplete,
   'antdwc-avatar': AntdwcAvatar,
   'antdwc-badge': AntdwcBadge,
@@ -144,6 +147,8 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-dropdown': AntdwcDropdown,
   'antdwc-empty': AntdwcEmpty,
   'antdwc-flex': AntdwcFlex,
+  'antdwc-float-button': AntdwcFloatButton,
+  'antdwc-float-button-back-top': AntdwcFloatButtonBackTop,
   'antdwc-image': AntdwcImage,
   'antdwc-input': AntdwcInput,
   'antdwc-input-number': AntdwcInputNumber,
@@ -185,6 +190,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-time-range-picker': AntdwcTimeRangePicker,
   'antdwc-timeline': AntdwcTimeline,
   'antdwc-tooltip': AntdwcTooltip,
+  'antdwc-transfer': AntdwcTransfer,
   'antdwc-tree': AntdwcTree,
   'antdwc-tree-select': AntdwcTreeSelect,
   'antdwc-watermark': AntdwcWatermark,
@@ -206,6 +212,7 @@ export function registerAntdwc(tags?: string[]): void {
 declare module 'vue' {
   interface GlobalComponents {
     'antdwc-alert': typeof AntdwcAlert;
+    'antdwc-anchor': typeof AntdwcAnchor;
     'antdwc-auto-complete': typeof AntdwcAutoComplete;
     'antdwc-avatar': typeof AntdwcAvatar;
     'antdwc-badge': typeof AntdwcBadge;
@@ -226,6 +233,8 @@ declare module 'vue' {
     'antdwc-dropdown': typeof AntdwcDropdown;
     'antdwc-empty': typeof AntdwcEmpty;
     'antdwc-flex': typeof AntdwcFlex;
+    'antdwc-float-button': typeof AntdwcFloatButton;
+    'antdwc-float-button-back-top': typeof AntdwcFloatButtonBackTop;
     'antdwc-image': typeof AntdwcImage;
     'antdwc-input': typeof AntdwcInput;
     'antdwc-input-number': typeof AntdwcInputNumber;
@@ -267,6 +276,7 @@ declare module 'vue' {
     'antdwc-time-range-picker': typeof AntdwcTimeRangePicker;
     'antdwc-timeline': typeof AntdwcTimeline;
     'antdwc-tooltip': typeof AntdwcTooltip;
+    'antdwc-transfer': typeof AntdwcTransfer;
     'antdwc-tree': typeof AntdwcTree;
     'antdwc-tree-select': typeof AntdwcTreeSelect;
     'antdwc-watermark': typeof AntdwcWatermark;

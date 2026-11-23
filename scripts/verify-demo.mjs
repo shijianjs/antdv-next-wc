@@ -285,6 +285,21 @@ const inputPopups = []
   await page.keyboard.press('Escape')
 }
 
+const navigation = {
+  floatButton: await page.locator('antdwc-float-button').first().evaluate((el) => {
+    const button = el.shadowRoot?.querySelector('.ant-float-btn')
+    return {button: Boolean(button), background: button ? getComputedStyle(button).backgroundColor : null};
+  }),
+  anchor: await page.locator('antdwc-anchor').first().evaluate((el) => ({
+    links: el.shadowRoot?.querySelectorAll('.ant-anchor-link').length ?? 0,
+    active: el.shadowRoot?.querySelectorAll('.ant-anchor-link-active').length ?? 0,
+  })),
+  transfer: await page.locator('antdwc-transfer').first().evaluate((el) => ({
+    lists: el.shadowRoot?.querySelectorAll('.ant-transfer-section').length ?? 0,
+    items: el.shadowRoot?.querySelectorAll('.ant-transfer-list-content-item').length ?? 0,
+  })),
+}
+
 console.log(
   JSON.stringify(
     {
@@ -299,6 +314,7 @@ console.log(
       treeSelect,
       pickers,
       inputPopups,
+      navigation,
     },
     null,
     2,
@@ -354,7 +370,13 @@ if (
   pickers.length < 4 ||
   pickers.some((picker) => !picker.popup || !picker.popupContainer || !picker.panel) ||
   inputPopups.length < 4 ||
-  inputPopups.some((popup) => !popup.popup || !popup.popupContainer || popup.panelItems === 0)
+  inputPopups.some((popup) => !popup.popup || !popup.popupContainer || popup.panelItems === 0) ||
+  !navigation.floatButton.button ||
+  navigation.floatButton.background === null ||
+  navigation.floatButton.background === 'rgba(0, 0, 0, 0)' ||
+  navigation.anchor.links !== 2 ||
+  navigation.transfer.lists !== 2 ||
+  navigation.transfer.items < 3
 ) {
   process.exitCode = 1
 }
