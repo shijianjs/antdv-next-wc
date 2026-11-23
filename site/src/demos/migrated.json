@@ -130,6 +130,14 @@
     "style-class",
     "_semantic"
   ],
+  "carousel": [
+    "basic",
+    "placement",
+    "autoplay",
+    "fade",
+    "arrows",
+    "dot-duration"
+  ],
   "checkbox": [
     "basic",
     "disabled",

@@ -19,8 +19,8 @@ const group = create('antdwc-radio-group', element => {
   element.options = ['small', 'medium', 'large'].map(gap => ({ value: gap, label: gap }))
 })
 
-group.addEventListener('antdwc-update-value', event => {
-  flex.gap = event.detail
+group.addEventListener('antdwc-change', event => {
+  flex.gap = event.detail.target.value
 })
 
 return create('antdwc-flex', element => {
@@ -62,8 +62,9 @@ export const gapFlexDemo: DemoDefinition = {
       element.value = 'small'
       element.options = gaps.map((gap) => ({ value: gap, label: gap }))
     })
-    group.addEventListener('antdwc-update-value', (event) => {
-      flex.gap = (event as CustomEvent<string>).detail
+    group.addEventListener('antdwc-change', (event) => {
+      const detail = (event as CustomEvent).detail as {target?: {value?: string}} | undefined
+      flex.gap = detail?.target?.value
     })
     return create('antdwc-flex', (element) => {
       element.vertical = true

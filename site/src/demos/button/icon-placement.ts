@@ -69,8 +69,8 @@ const group = create('antdwc-radio-group', element => {
   ]
 })
 
-group.addEventListener('antdwc-update-value', event => {
-  const placement = event.detail
+group.addEventListener('antdwc-change', event => {
+  const placement = event.detail.target.value
   for (const row of preview.querySelectorAll('antdwc-flex')) {
     for (const button of row.querySelectorAll('antdwc-button')) {
       button.iconPlacement = placement
@@ -166,8 +166,9 @@ export const iconPlacementButtonDemo: DemoDefinition = {
         { value: 'end', label: 'end' },
       ]
     })
-    group.addEventListener('antdwc-update-value', (event) => {
-      const placement = String((event as CustomEvent).detail) as 'start' | 'end'
+    group.addEventListener('antdwc-change', (event) => {
+      const detail = (event as CustomEvent).detail as {target?: {value?: 'start' | 'end'}} | undefined
+      const placement = detail?.target?.value ?? 'end'
       for (const row of preview.querySelectorAll('antdwc-flex')) {
         for (const button of row.querySelectorAll('antdwc-button')) {
           button.iconPlacement = placement

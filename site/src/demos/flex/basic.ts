@@ -27,8 +27,8 @@ const group = create('antdwc-radio-group', element => {
   ]
 })
 
-group.addEventListener('antdwc-update-value', event => {
-  flex.vertical = event.detail === 'vertical'
+group.addEventListener('antdwc-change', event => {
+  flex.vertical = event.detail.target.value === 'vertical'
 })
 
 return create('antdwc-flex', element => {
@@ -59,8 +59,9 @@ export const basicFlexDemo: DemoDefinition = {
         { value: 'vertical', label: 'vertical' },
       ]
     })
-    group.addEventListener('antdwc-update-value', (event) => {
-      flex.vertical = (event as CustomEvent<string>).detail === 'vertical'
+    group.addEventListener('antdwc-change', (event) => {
+      const detail = (event as CustomEvent).detail as {target?: {value?: string}} | undefined
+      flex.vertical = detail?.target?.value === 'vertical'
     })
     return create('antdwc-flex', (element) => {
       element.vertical = true

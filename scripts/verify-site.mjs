@@ -1419,6 +1419,105 @@ try {
   await page.locator('antdwc-card.demo-panel').nth(1).screenshot({path: 'docs/build/watermark-multi.png'})
   await page.locator('antdwc-card.demo-panel').nth(2).screenshot({path: 'docs/build/watermark-image.png'})
 
+  await page.goto(`${base}#/components/carousel`, {waitUntil: 'networkidle'})
+  await page.waitForFunction(() => location.hash.includes('/components/carousel')
+    && document.querySelectorAll('antdwc-card.demo-panel').length === 6)
+  const carousels = await page.evaluate(() => ({
+    demos: document.querySelectorAll('antdwc-card.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    instances: document.querySelectorAll('antdwc-carousel').length,
+    arrows: [...document.querySelectorAll('antdwc-carousel')]
+      .filter(host => host.shadowRoot?.querySelectorAll('.slick-arrow').length).length,
+    dots: [...document.querySelectorAll('antdwc-carousel')]
+      .map(host => host.shadowRoot?.querySelectorAll('.slick-dots li').length),
+    errors: [...document.querySelectorAll('.demo-code-editor')].flatMap((editor) => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('carousel', JSON.stringify(carousels))
+  await page.screenshot({path: 'docs/build/site-carousel.png', fullPage: false})
+  if (carousels.demos !== 6) throw new Error(`expected 6 carousel demos, got ${carousels.demos}`)
+  if (carousels.styles) throw new Error(`carousel demos leave light-DOM inline styles: ${carousels.styles}`)
+  if (carousels.errors.length) throw new Error(`carousel demos do not parse:\n${carousels.errors.join('\n')}`)
+  if (carousels.instances !== 7 || carousels.arrows !== 2) {
+    throw new Error(`carousel instances/arrows are wrong: ${JSON.stringify(carousels)}`)
+  }
+  if (carousels.dots.some(count => count !== 4)) {
+    throw new Error(`carousel dots are wrong: ${JSON.stringify(carousels.dots)}`)
+  }
+
+  const carouselRunErrors = []
+  for (let index = 0; index < carousels.demos; index += 1) {
+    const panel = page.locator('antdwc-card.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) carouselRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('carousel run', JSON.stringify({errors: carouselRunErrors}))
+  if (carouselRunErrors.length) throw new Error(`carousel playground failed:\n${carouselRunErrors.join('\n')}`)
+
+  const placementCarouselPanel = page.locator('antdwc-card.demo-panel').nth(1)
+  const placementCarouselHost = placementCarouselPanel.locator('antdwc-carousel')
+  await placementCarouselPanel.locator('antdwc-radio-group').getByText('End', {exact: true}).click({force: true})
+  await page.waitForTimeout(200)
+  const placementValue = await placementCarouselHost.evaluate(host => host.dotPlacement)
+  console.log('carousel placement', placementValue)
+  if (placementValue !== 'end') throw new Error(`carousel dotPlacement did not update: ${placementValue}`)
+  await placementCarouselPanel.screenshot({path: 'docs/build/carousel-placement.png'})
+
+  const autoplayCarouselPanel = page.locator('antdwc-card.demo-panel').nth(2)
+  const autoplayCarouselHost = autoplayCarouselPanel.locator('antdwc-carousel')
+  const autoplayBefore = await autoplayCarouselHost.evaluate(host =>
+    host.shadowRoot?.querySelector('.slick-slide.slick-active')?.getAttribute('data-index'))
+  await page.waitForTimeout(3300)
+  const autoplayAfter = await autoplayCarouselHost.evaluate(host =>
+    host.shadowRoot?.querySelector('.slick-slide.slick-active')?.getAttribute('data-index'))
+  console.log('carousel autoplay', JSON.stringify({before: autoplayBefore, after: autoplayAfter}))
+  if (autoplayAfter === autoplayBefore) {
+    throw new Error(`carousel autoplay did not advance: ${JSON.stringify({before: autoplayBefore, after: autoplayAfter})}`)
+  }
+  await autoplayCarouselPanel.screenshot({path: 'docs/build/carousel-autoplay.png'})
+
+  const fadeCarouselPanel = page.locator('antdwc-card.demo-panel').nth(3)
+  const fadeEffect = await fadeCarouselPanel.locator('antdwc-carousel').evaluate(host => host.effect)
+  console.log('carousel fade', fadeEffect)
+  if (fadeEffect !== 'fade') throw new Error(`carousel fade effect is wrong: ${fadeEffect}`)
+  await fadeCarouselPanel.screenshot({path: 'docs/build/carousel-fade.png'})
+
+  const arrowsCarouselPanel = page.locator('antdwc-card.demo-panel').nth(4)
+  const firstArrowCarousel = arrowsCarouselPanel.locator('antdwc-carousel').first()
+  const arrowBefore = await firstArrowCarousel.evaluate(host =>
+    host.shadowRoot?.querySelector('.slick-slide.slick-active')?.getAttribute('data-index'))
+  await firstArrowCarousel.evaluate(host => {
+    const arrow = host.shadowRoot?.querySelector('.slick-next')
+    arrow?.dispatchEvent(new MouseEvent('click', {bubbles: true}))
+  })
+  await page.waitForTimeout(300)
+  const arrowAfter = await firstArrowCarousel.evaluate(host =>
+    host.shadowRoot?.querySelector('.slick-slide.slick-active')?.getAttribute('data-index'))
+  console.log('carousel arrows', JSON.stringify({before: arrowBefore, after: arrowAfter}))
+  if (arrowAfter === arrowBefore) throw new Error(`carousel next arrow did not advance: ${JSON.stringify({before: arrowBefore, after: arrowAfter})}`)
+  await arrowsCarouselPanel.screenshot({path: 'docs/build/carousel-arrows.png'})
+
+  const dotDurationCarouselPanel = page.locator('antdwc-card.demo-panel').nth(5)
+  const dotDurationState = await dotDurationCarouselPanel.locator('antdwc-carousel').evaluate(host => ({
+    autoplay: host.autoplay,
+    speed: host.autoplaySpeed,
+  }))
+  console.log('carousel dot duration', JSON.stringify(dotDurationState))
+  if (!dotDurationState.autoplay?.dotDuration || dotDurationState.speed !== 5000) {
+    throw new Error(`carousel dotDuration autoplay is wrong: ${JSON.stringify(dotDurationState)}`)
+  }
+  await dotDurationCarouselPanel.screenshot({path: 'docs/build/carousel-dot-duration.png'})
+  await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/carousel-basic.png'})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

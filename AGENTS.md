@@ -171,6 +171,14 @@ flowchart LR
    “不显示水印”的弹层就完全不挂。水印本身不建 canvas 元素，而是在 shadow 里写一张
    `data:image/png;base64` 背景图；`image` 水印则写外链 `background-image`，验收判“有背景图”而不是
    只认 data URL。`content` 数组、`font` 对象、`gap` / `offset` 数组都只能走元素属性。
+7.13 **Carousel 的幻灯片在 shadow 里，页面 CSS 管不到。** `cloneDefaultChildren` 把 light DOM 子元素
+   克隆进 Carousel 自己的 shadow root，它们即使带 `carousel-slide` 之类的宿主 class，组件目录 CSS 也
+   跨不过边界。demo 的幻灯片改用自带的 SVG `img`（颜色、160px 高、数字都写进 data URL），这样不依赖
+   任何外层样式；不要在 slide 上写宿主的 `style`，`#root [style]=0` 会失败。
+7.14 **RadioGroup 的事件是 `antdwc-change`，不是 `antdwc-update-value`。** 它只声明
+   `onUpdate:value` prop，不产生 `update:value` emit；真正冒泡的 detail 是
+   `{target: {value}}`（`RadioChangeEvent`）。写成 `antdwc-update-value` 会让单选组点了没反应。
+   Segmented 才是 `antdwc-update-value`，两者不要混用。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

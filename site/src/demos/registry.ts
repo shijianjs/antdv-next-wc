@@ -3,6 +3,7 @@ import { affixDemos } from './affix'
 import { anchorDemos } from './anchor'
 import { avatarDemos } from './avatar'
 import { badgeDemos } from './badge'
+import { carouselDemos } from './carousel'
 import { breadcrumbDemos } from './breadcrumb'
 import { buttonDemos } from './button'
 import { checkboxDemos } from './checkbox'
@@ -33,6 +34,7 @@ const demos = [
   ...badgeDemos,
   ...breadcrumbDemos,
   ...buttonDemos,
+  ...carouselDemos,
   ...checkboxDemos,
   ...descriptionsDemos,
   ...dividerDemos,

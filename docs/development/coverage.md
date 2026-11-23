@@ -32,10 +32,10 @@
 | 组件目录（站点导航） | 72 |
 | 分组 | 7 |
 | 官方 `<demo>` 条目 | 947 |
-| 已迁移为纯 WC demo | 254 |
-| 未迁移 | 693 |
+| 已迁移为纯 WC demo | 260 |
+| 未迁移 | 687 |
 
-已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`badge` 15/15、`breadcrumb` 9/9、`button` 15/15、`checkbox` 9/9、`descriptions` 10/10、`divider` 9/9、`empty` 7/7、`flex` 5/5、`grid` 13/13、`input` 24/24、`layout` 10/10、`popover` 9/9、`progress` 17/17、`rate` 9/9、`spin` 11/11、`switch` 8/8、`tag` 10/10、`timeline` 14/14、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
+已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`badge` 15/15、`breadcrumb` 9/9、`button` 15/15、`carousel` 6/6、`checkbox` 9/9、`descriptions` 10/10、`divider` 9/9、`empty` 7/7、`flex` 5/5、`grid` 13/13、`input` 24/24、`layout` 10/10、`popover` 9/9、`progress` 17/17、`rate` 9/9、`spin` 11/11、`switch` 8/8、`tag` 10/10、`timeline` 14/14、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
 ## 已完成（67）

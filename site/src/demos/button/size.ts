@@ -25,8 +25,8 @@ const group = create('antdwc-radio-group', element => {
   ]
 })
 
-group.addEventListener('antdwc-update-value', event => {
-  for (const button of buttons) button.size = event.detail
+group.addEventListener('antdwc-change', event => {
+  for (const button of buttons) button.size = event.detail.target.value
 })
 
 return create('antdwc-flex', element => {
@@ -47,7 +47,7 @@ export const sizeDemo: DemoDefinition = {
   component: 'button',
   slug: 'size',
   title: '按钮尺寸',
-  description: 'antdwc-radio-group 的 antdwc-update-value 驱动按钮 size attribute。',
+  description: 'antdwc-radio-group 的 antdwc-change（detail.target.value）驱动按钮 size attribute。',
   code,
   render: () => {
     const buttons = [
@@ -78,8 +78,9 @@ export const sizeDemo: DemoDefinition = {
         label: size === 'middle' ? 'Default' : size,
       }))
     })
-    group.addEventListener('antdwc-update-value', (event) => {
-      const size = (event as CustomEvent<string>).detail
+    group.addEventListener('antdwc-change', (event) => {
+      const detail = (event as CustomEvent).detail as {target?: {value?: string}} | undefined
+      const size = detail?.target?.value
       if (size === 'large' || size === 'middle' || size === 'small') {
         for (const button of buttons) button.size = size
       }
