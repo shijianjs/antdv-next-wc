@@ -49,11 +49,16 @@ antdwc-breadcrumb,
 antdwc-collapse,
 antdwc-menu,
 antdwc-layout,
-antdwc-typography-text,
 antdwc-typography-title,
-antdwc-typography-paragraph,
-antdwc-typography-link {
+antdwc-typography-paragraph {
   display: block;
+}
+
+/* Typography Text / Link are inline by contract: nesting them in a paragraph must
+ * keep the sentence in one line, so they cannot join the block group above. */
+antdwc-typography-text,
+antdwc-typography-link {
+  display: inline;
 }
 
 /*

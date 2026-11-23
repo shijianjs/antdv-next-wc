@@ -219,5 +219,18 @@
     "group",
     "max-count",
     "responsive"
+  ],
+  "typography": [
+    "basic",
+    "copyable",
+    "editable",
+    "ellipsis-controlled",
+    "ellipsis-middle",
+    "ellipsis",
+    "shimmer",
+    "suffix",
+    "text",
+    "title",
+    "_semantic"
   ]
 }

@@ -838,6 +838,79 @@ try {
   }
   await gridPlayground.screenshot({path: 'docs/build/grid-playground.png'})
 
+  await page.goto(`${base}#/components/typography`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(700)
+  const typographies = await page.evaluate(() => {
+    const panels = [...document.querySelectorAll('antdwc-card.demo-panel')]
+    const inline = panels[0]?.querySelector('antdwc-typography-text')
+    return {
+      demos: panels.length,
+      styles: document.querySelectorAll('#root [style]').length,
+      inlineDisplay: inline ? getComputedStyle(inline).display : null,
+      errors: [...document.querySelectorAll('.demo-code-editor')].flatMap(editor => {
+        try {
+          new Function('create', 'slot', editor.value)
+          return []
+        } catch (error) {
+          return [String(error)]
+        }
+      }),
+    }
+  })
+  console.log('typography', JSON.stringify(typographies))
+  await page.screenshot({path: 'docs/build/site-typography.png', fullPage: false})
+  if (typographies.demos !== 11) throw new Error(`expected 11 typography demos, got ${typographies.demos}`)
+  if (typographies.styles) throw new Error(`typography demos leave light-DOM inline styles: ${typographies.styles}`)
+  if (typographies.errors.length) throw new Error(`typography demos do not parse:\n${typographies.errors.join('\n')}`)
+  if (typographies.inlineDisplay !== 'inline') {
+    throw new Error(`typography text host should be inline, got ${typographies.inlineDisplay}`)
+  }
+
+  const typographyRunErrors = []
+  for (let index = 0; index < typographies.demos; index += 1) {
+    const panel = page.locator('antdwc-card.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) typographyRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('typography run', JSON.stringify({errors: typographyRunErrors}))
+  if (typographyRunErrors.length) throw new Error(`typography playground failed:\n${typographyRunErrors.join('\n')}`)
+
+  const typographyEditablePanel = page.locator('antdwc-card.demo-panel').nth(4)
+  const typographyFirstParagraph = typographyEditablePanel.locator('antdwc-typography-paragraph').first()
+  await typographyFirstParagraph.locator('.ant-typography-edit').first().click({force: true})
+  await page.waitForTimeout(200)
+  const typographyTextarea = typographyFirstParagraph.locator('textarea').first()
+  await typographyTextarea.fill('Edited typography')
+  await typographyTextarea.press('Enter')
+  await page.waitForTimeout(300)
+  const typographyEditedText = await typographyFirstParagraph.evaluate(host => host.textContent)
+  console.log('typography edit', JSON.stringify({text: typographyEditedText}))
+  if (typographyEditedText !== 'Edited typography') {
+    throw new Error(`typography editable.onChange did not write back: ${typographyEditedText}`)
+  }
+  await typographyEditablePanel.screenshot({path: 'docs/build/typography-editable.png'})
+
+  const typographyControlledPanel = page.locator('antdwc-card.demo-panel').nth(7)
+  const typographyControlledParagraph = typographyControlledPanel.locator('antdwc-typography-paragraph')
+  const typographyControlledSlider = typographyControlledPanel.locator('antdwc-slider')
+  const typographySliderWidth = (await typographyControlledSlider.boundingBox())?.width ?? 0
+  await typographyControlledPanel.locator('antdwc-switch').click({force: true})
+  await page.waitForTimeout(250)
+  await typographyControlledSlider.click({position: {x: 20, y: 16}})
+  await page.keyboard.press('End')
+  await page.waitForTimeout(250)
+  const typographyControlled = await typographyControlledParagraph.evaluate(host => host.ellipsis)
+  console.log('typography controlled', JSON.stringify({width: typographySliderWidth, ...typographyControlled}))
+  if (typographySliderWidth < 300) {
+    throw new Error(`typography toolbar slider collapsed to ${typographySliderWidth}px`)
+  }
+  if (typographyControlled?.expanded !== true || typographyControlled?.rows !== 20) {
+    throw new Error(`typography controlled ellipsis is wrong: ${JSON.stringify(typographyControlled)}`)
+  }
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

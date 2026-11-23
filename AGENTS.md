@@ -127,6 +127,14 @@ flowchart LR
    8/16/24。宿主 `.value` 只是初始值，用户拖动后不会反向写回 property；验收要读重算后的 DOM/文本，
    不要断言 `host.value`。Playwright 要在宿主上真实点击轨道再按 `End`/方向键，直接
    `shadowRoot.querySelector('.ant-slider').focus()` 收不到键盘事件。
+7.4 **Typography 的宿主盒必须按语义分 inline / block。** `antdwc-typography-text` 与
+   `-link` 是 `display:inline`，否则嵌在段落里的 `strong` / `code` / 链接会把整句拆成块；
+   `-paragraph` / `-title` 才是 block。`styles` 是上游真实 prop，可用于宽度 / max-width / margin，
+   不要往 light DOM 写 `style`。`editable` 的 `edit:change` 目前不会穿出宿主，回写正文请放进
+   `editable.onChange`；自定义图标 / enterIcon 是 Vue vnode，图标包未包装时只能保留默认图标。
+7.5 **flex 行里的自定义元素没有默认宽度。** 把 `antdwc-slider` 放进 `display:flex` 工具条时，
+   `ant-*` 的宽度在 shadow 内算不出来，宿主会塌成 10px 左右并让父容器拦截点击。要给宿主写
+   `flex: 1 1 220px; min-width: 180px`，而不是给 inner `.ant-slider` 加宽度。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。
