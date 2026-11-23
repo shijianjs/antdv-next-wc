@@ -1,5 +1,10 @@
 import 'antdv-next/dist/reset.css';
-import {antwcTheme, configureAntwc} from 'antdv-next-wc';
+import {antwcTheme, configureAntwc, registerAntwc} from 'antdv-next-wc';
+
+// Element modules register themselves on import, but a production bundle only
+// keeps the exports that are actually referenced; registering explicitly is
+// the documented entry point and survives tree-shaking.
+registerAntwc();
 
 import './style.css';
 
