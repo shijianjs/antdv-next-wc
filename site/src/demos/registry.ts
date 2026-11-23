@@ -3,6 +3,7 @@ import { affixDemos } from './affix'
 import { breadcrumbDemos } from './breadcrumb'
 import { buttonDemos } from './button'
 import { checkboxDemos } from './checkbox'
+import { descriptionsDemos } from './descriptions'
 import { dividerDemos } from './divider'
 import { emptyDemos } from './empty'
 import { flexDemos } from './flex'
@@ -20,6 +21,7 @@ const demos = [
   ...breadcrumbDemos,
   ...buttonDemos,
   ...checkboxDemos,
+  ...descriptionsDemos,
   ...dividerDemos,
   ...emptyDemos,
   ...flexDemos,

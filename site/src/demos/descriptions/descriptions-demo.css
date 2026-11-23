@@ -1,0 +1,42 @@
+.descriptions-demo-semantic {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.descriptions-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  color: rgb(0 0 0 / 0.65);
+  font-size: 12px;
+  list-style: none;
+}
+
+.descriptions-demo-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.descriptions-legend-root,
+.descriptions-legend-header,
+.descriptions-legend-title,
+.descriptions-legend-extra,
+.descriptions-legend-label,
+.descriptions-legend-content {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgb(0 0 0 / 0.15);
+  border-radius: 2px;
+}
+
+.descriptions-legend-root { background: #e6f4ff; }
+.descriptions-legend-header { background: #fff1f0; }
+.descriptions-legend-title { background: #1677ff; }
+.descriptions-legend-extra { background: #fffbe6; }
+.descriptions-legend-label { background: #f6ffed; }
+.descriptions-legend-content { background: #fff7e6; }

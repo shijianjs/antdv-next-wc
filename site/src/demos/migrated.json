@@ -159,5 +159,17 @@
     "hover-with-click",
     "style-class",
     "_semantic"
+  ],
+  "descriptions": [
+    "basic",
+    "border",
+    "size",
+    "responsive",
+    "vertical",
+    "vertical-border",
+    "sfc",
+    "style-class",
+    "block",
+    "_semantic"
   ]
 }

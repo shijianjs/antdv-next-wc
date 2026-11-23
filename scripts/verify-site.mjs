@@ -466,6 +466,48 @@ try {
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.waitForTimeout(300)
 
+  await page.goto(`${base}#/components/descriptions`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const descriptionSets = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('descriptions', JSON.stringify(descriptionSets))
+  await page.screenshot({path: 'docs/build/site-descriptions.png', fullPage: false})
+  const descriptionRunErrors = []
+  for (let index = 0; index < descriptionSets.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) descriptionRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('descriptions run', JSON.stringify({errors: descriptionRunErrors}))
+  if (descriptionRunErrors.length) throw new Error(`descriptions playground failed:\n${descriptionRunErrors.join('\n')}`)
+
+  const sizeDescriptionPanel = page.locator('.demo-panel', {hasText: '尺寸'}).first()
+  await sizeDescriptionPanel.getByText('medium', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const sizes = await sizeDescriptionPanel.locator('antdwc-descriptions').evaluateAll((hosts) => hosts.map((host) => host.size))
+  console.log('descriptions size', JSON.stringify(sizes))
+  if (!sizes.every((size) => size === 'medium')) throw new Error(`segmented did not drive descriptions size: ${JSON.stringify(sizes)}`)
+
+  const semanticDescriptionPanel = page.locator('.demo-panel', {hasText: '语义 DOM'}).first()
+  await semanticDescriptionPanel.locator('antdwc-switch .ant-switch').click()
+  await page.waitForTimeout(300)
+  const borderedOn = await semanticDescriptionPanel.locator('antdwc-descriptions').evaluate((host) => Boolean(host.bordered))
+  console.log('descriptions border toggle', JSON.stringify({bordered: borderedOn}))
+  if (!borderedOn) throw new Error('semantic descriptions switch did not toggle bordered')
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
@@ -520,6 +562,9 @@ try {
   if (affixes.demos !== 3) throw new Error(`expected 3 affix demos, got ${affixes.demos}`)
   if (affixes.errors.length) throw new Error(`affix demos do not parse:\n${affixes.errors.join('\n')}`)
   if (affixes.styles) throw new Error(`affix demos leave light-DOM inline styles: ${affixes.styles}`)
+  if (descriptionSets.demos !== 10) throw new Error(`expected 10 descriptions demos, got ${descriptionSets.demos}`)
+  if (descriptionSets.errors.length) throw new Error(`descriptions demos do not parse:\n${descriptionSets.errors.join('\n')}`)
+  if (descriptionSets.styles) throw new Error(`descriptions demos leave light-DOM inline styles: ${descriptionSets.styles}`)
   if (input.errors.length) throw new Error(`input demos do not parse:\n${input.errors.join('\n')}`)
   if (!input.hash.includes('/components/input')) throw new Error(`menu navigation failed: ${input.hash}`)
   if (filtered !== 1) throw new Error(`expected one Table menu item, got ${filtered}`)

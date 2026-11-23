@@ -40,8 +40,8 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - 上游 `docs/src/pages`：1301 个文件已复制到 `site/reference/upstream/pages`
 - 组件目录：72 个（7 个分组）
 - `<demo>` 条目：947 个
-- 已迁移：135 个（Affix 3 / Alert 14 / Breadcrumb 9 / Button 15 / Checkbox 9 / Divider 9 / Empty 7 / Flex 5 / Input 24 / Popover 9 / Rate 9 / Switch 8 / Timeline 14）
-- 未迁移：812 个，页面里折叠列出并链接到上游 `.vue` 源码
+- 已迁移：145 个（Affix 3 / Alert 14 / Breadcrumb 9 / Button 15 / Checkbox 9 / Descriptions 10 / Divider 9 / Empty 7 / Flex 5 / Input 24 / Popover 9 / Rate 9 / Switch 8 / Timeline 14）
+- 未迁移：802 个，页面里折叠列出并链接到上游 `.vue` 源码
 
 ### 注意事项
 

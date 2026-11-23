@@ -32,10 +32,10 @@
 | 组件目录（站点导航） | 72 |
 | 分组 | 7 |
 | 官方 `<demo>` 条目 | 947 |
-| 已迁移为纯 WC demo | 135 |
-| 未迁移 | 812 |
+| 已迁移为纯 WC demo | 145 |
+| 未迁移 | 802 |
 
-已迁移：`affix` 3/3、`alert` 14/14、`breadcrumb` 9/9、`button` 15/15、`checkbox` 9/9、`divider` 9/9、`empty` 7/7、`flex` 5/5、`input` 24/24、`popover` 9/9、`rate` 9/9、`switch` 8/8、`timeline` 14/14。未迁移条目仍显示在组件页，折叠列出并链接到
+已迁移：`affix` 3/3、`alert` 14/14、`breadcrumb` 9/9、`button` 15/15、`checkbox` 9/9、`descriptions` 10/10、`divider` 9/9、`empty` 7/7、`flex` 5/5、`input` 24/24、`popover` 9/9、`rate` 9/9、`switch` 8/8、`timeline` 14/14。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
 ## 已完成（67）
