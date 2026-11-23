@@ -2034,6 +2034,134 @@ try {
   await page.locator('antdwc-card.demo-panel').nth(6).screenshot({path: 'docs/build/result-error.png'})
   await page.locator('antdwc-card.demo-panel').nth(8).screenshot({path: 'docs/build/result-style-class.png'})
 
+  await page.goto(`${base}#/components/popconfirm`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(700)
+  const popconfirmPanels = await page.locator('antdwc-card.demo-panel').count()
+  const popconfirmHosts = await page.locator('antdwc-popconfirm').count()
+  const placements = await page.locator('antdwc-popconfirm').evaluateAll(elements => elements.slice(2, 14).map(element => element.placement))
+  console.log('popconfirm', JSON.stringify({panels: popconfirmPanels, hosts: popconfirmHosts, placements}))
+  if (popconfirmPanels !== 10 || popconfirmHosts !== 22) throw new Error(`unexpected popconfirm counts: ${popconfirmPanels}/${popconfirmHosts}`)
+  if (placements.length !== 12 || !placements.includes('topLeft') || !placements.includes('bottomRight')) {
+    throw new Error(`popconfirm placements are wrong: ${JSON.stringify(placements)}`)
+  }
+
+  const basicConfirm = page.locator('antdwc-popconfirm').nth(0)
+  await basicConfirm.locator('antdwc-button').click()
+  await page.waitForTimeout(400)
+  const basicPopupVisible = await basicConfirm.locator('.ant-popconfirm').isVisible()
+  await basicConfirm.locator('button').filter({hasText: 'Yes'}).click()
+  await page.waitForTimeout(300)
+  const basicStatus = await page.locator('antdwc-card.demo-panel').nth(0).locator('.popconfirm-status').textContent()
+  console.log('popconfirm basic', JSON.stringify({visible: basicPopupVisible, status: basicStatus}))
+  if (!basicPopupVisible || !basicStatus.includes('Confirm clicked')) throw new Error('popconfirm basic confirm failed')
+
+  const localeConfirm = page.locator('antdwc-popconfirm').nth(1)
+  await localeConfirm.locator('antdwc-button').click()
+  await page.waitForTimeout(300)
+  const localeLabels = await localeConfirm.locator('.ant-popconfirm-buttons button').allTextContents()
+  await localeConfirm.locator('button').filter({hasText: 'No'}).click()
+  await page.waitForTimeout(300)
+  console.log('popconfirm locale', JSON.stringify(localeLabels))
+  if (!localeLabels.includes('Yes') || !localeLabels.includes('No')) throw new Error('popconfirm locale labels are wrong')
+
+  const dynamicConfirm = page.locator('antdwc-popconfirm').nth(15)
+  await dynamicConfirm.locator('antdwc-button').click()
+  await page.waitForTimeout(300)
+  const dynamicState = await page.locator('antdwc-card.demo-panel').nth(4).evaluate(panel => ({
+    status: panel.querySelector('.popconfirm-status')?.textContent,
+    open: panel.querySelector('antdwc-popconfirm')?.open,
+    popup: panel.querySelector('antdwc-popconfirm')?.shadowRoot?.querySelector('.ant-popconfirm'),
+  }))
+  const dynamicPopupVisible = await dynamicConfirm.locator('.ant-popconfirm').isVisible().catch(() => false)
+  console.log('popconfirm dynamic', JSON.stringify({status: dynamicState.status, open: dynamicState.open, popup: dynamicPopupVisible}))
+  if (!dynamicState.status.includes('Next step.') || dynamicState.open || dynamicPopupVisible) {
+    throw new Error('popconfirm dynamic trigger failed')
+  }
+
+  const iconConfirm = page.locator('antdwc-popconfirm').nth(16)
+  await iconConfirm.locator('antdwc-button').click()
+  await page.waitForTimeout(300)
+  const iconState = await iconConfirm.evaluate(element => ({
+    light: element.textContent,
+    visible: Boolean(element.shadowRoot?.querySelector('.ant-popconfirm')),
+    icon: element.querySelector('.popconfirm-icon')?.textContent,
+  }))
+  console.log('popconfirm icon', JSON.stringify({visible: iconState.visible, icon: iconState.icon}))
+  if (!iconState.visible || iconState.icon !== '?') throw new Error('popconfirm icon slot failed')
+  await page.keyboard.press('Escape')
+
+  const asyncConfirm = page.locator('antdwc-popconfirm').nth(17)
+  await asyncConfirm.locator('antdwc-button').click()
+  await page.waitForTimeout(300)
+  await asyncConfirm.locator('button').filter({hasText: 'OK'}).click()
+  await page.waitForTimeout(400)
+  const asyncLoading = await asyncConfirm.locator('button').filter({hasText: 'OK'}).evaluate(button => button.className)
+  await page.waitForTimeout(1900)
+  const asyncState = await asyncConfirm.evaluate(element => ({
+    open: element.open,
+    status: element.parentElement?.querySelector('.popconfirm-status')?.textContent,
+  }))
+  const asyncVisible = await asyncConfirm.locator('.ant-popconfirm').isVisible().catch(() => false)
+  console.log('popconfirm async', JSON.stringify({loading: asyncLoading.includes('ant-btn-loading'), open: asyncState.open, visible: asyncVisible}))
+  if (!asyncLoading.includes('ant-btn-loading') || asyncState.open || asyncVisible) throw new Error('popconfirm async close failed')
+
+  const promiseConfirm = page.locator('antdwc-popconfirm').nth(18)
+  await promiseConfirm.locator('antdwc-button').click()
+  await page.waitForTimeout(300)
+  await promiseConfirm.locator('button').filter({hasText: 'OK'}).click()
+  await page.waitForTimeout(3300)
+  const promiseState = await promiseConfirm.evaluate(element => ({
+    open: element.open,
+    status: element.parentElement?.querySelector('.popconfirm-status')?.textContent,
+  }))
+  const promiseVisible = await promiseConfirm.locator('.ant-popconfirm').isVisible().catch(() => false)
+  console.log('popconfirm promise', JSON.stringify({open: promiseState.open, visible: promiseVisible, status: promiseState.status}))
+  if (promiseState.open || promiseVisible || !promiseState.status.includes('resolved')) {
+    throw new Error('popconfirm promise flow failed')
+  }
+
+  const popconfirmStyles = await page.locator('antdwc-popconfirm').evaluateAll(elements => elements.slice(19).map(element => {
+    const container = element.shadowRoot?.querySelector('.ant-popover-container')
+    const title = element.shadowRoot?.querySelector('.ant-popconfirm-title')
+    if (!container) return null
+    return {
+      background: getComputedStyle(container).backgroundColor,
+      titleColor: getComputedStyle(title).color,
+    }
+  }))
+  console.log('popconfirm styles', JSON.stringify(popconfirmStyles))
+  if (!popconfirmStyles[0].background.includes('238, 238, 238') || !popconfirmStyles[1].background.includes('53, 71, 125')) {
+    throw new Error(`popconfirm object/function styles failed: ${JSON.stringify(popconfirmStyles)}`)
+  }
+  if (!popconfirmStyles[2].background.includes('246, 255, 237') || popconfirmStyles[2].titleColor !== 'rgb(22, 119, 255)') {
+    throw new Error('popconfirm semantic styles failed')
+  }
+
+  const popconfirmCodeErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (popconfirmCodeErrors.length) throw new Error(`popconfirm demos do not parse:\n${popconfirmCodeErrors.join('\n')}`)
+  const popconfirmRunErrors = []
+  for (let index = 0; index < popconfirmPanels; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) popconfirmRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('popconfirm run', JSON.stringify({errors: popconfirmRunErrors}))
+  if (popconfirmRunErrors.length) throw new Error(`popconfirm playground failed:\n${popconfirmRunErrors.join('\n')}`)
+  await page.locator('antdwc-card.demo-panel').nth(0).screenshot({path: 'docs/build/popconfirm-basic.png'})
+  await page.locator('antdwc-card.demo-panel').nth(8).screenshot({path: 'docs/build/popconfirm-style-class.png'})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

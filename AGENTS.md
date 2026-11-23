@@ -200,6 +200,14 @@ flowchart LR
    按 `status` 计算的函数 `styles` 也生效；`classes` 只落 shadow 类名，视觉必须靠 `styles` 或页面
    CSS。验收数按钮要数 `antdwc-result` 的 light DOM `antdwc-button`，不要数 shadow 里的 `button`
    （自定义元素自身有 shadow，外层 `querySelectorAll('button')` 是 0）。
+7.19 **Popconfirm 的标题/描述既可以走 prop，也可以走 `title` / `description` 插槽；弹层根是
+   `.ant-popconfirm`，语义样式落在 `.ant-popover-container`。** `styles.container` 的
+   `backgroundColor` / `boxShadow` / `border` 都写在容器上，`styles.title` / `styles.content`
+   分别落在 `.ant-popconfirm-title` / `.ant-popconfirm-description`。`okText` / `cancelText` 是
+   prop，`icon` 是插槽。受控用 `open` + `antdwc-openChange`（驼峰，不换成短横线）；确认/取消是
+   `antdwc-confirm` / `antdwc-cancel`。异步关闭既要 `open=false`，也要把 `okButtonProps` 换成一个
+   新对象（`{loading:true}` → `{loading:false}`），原地改旧对象不触发重渲染。弹层里的插槽文字
+   不在 Popconfirm shadow 的 `textContent` 里，验收读宿主 light DOM 或 Playwright 的 visible text。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

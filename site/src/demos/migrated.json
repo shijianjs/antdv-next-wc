@@ -227,6 +227,18 @@
     "style-class",
     "_semantic"
   ],
+  "popconfirm": [
+    "basic",
+    "locale",
+    "placement",
+    "shift",
+    "dynamic-trigger",
+    "icon",
+    "async",
+    "promise",
+    "style-class",
+    "_semantic"
+  ],
   "descriptions": [
     "basic",
     "border",
