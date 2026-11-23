@@ -176,6 +176,7 @@ light DOM 无法还原 vnode。统一改用 `items` / `options` 等 **DOM 字段
 | `pnpm build` | Vite lib ESM + `preserveModules`，`dist/antwc.css`，`tsc` 声明齐全 |
 | `pnpm demo:build` | demo 产物写入 `docs/build/demo` |
 | `node scripts/verify-demo.mjs` | Playwright（本机缓存的 Chromium）加载 demo：46 种宿主标签、1875 字符正文、无缺失定义；控制台仅剩 `prefix` conflict 警告与 favicon 404 |
+| 生产包（`vite preview --base /antdv-next-wc/demo/`） | 同一脚本通过：46 种标签、无缺失定义、无控制台错误/警告；`registerAntwc()` 保证元素在 tree-shaking 后仍注册 |
 | 目视 | 全页截图 `docs/build/demo-verify.png`：按钮/表单/表格类展示、Tabs/Steps/Menu/Collapse、Progress/QRCode/Result、Row/Col 与 Layout（Sider 侧栏）均正常 |
 
 ## 下一步（按优先级）
