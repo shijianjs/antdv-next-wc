@@ -41,6 +41,12 @@ export interface AntdwcElementOptions {
   excludeEvents?: string[];
   /** Emit names to forward in addition to the component's declared emits. */
   includeEvents?: string[];
+  /**
+   * Wrap the default-slot outlet in a real `<span>`. Components such as
+   * Tooltip pick their trigger child from the default slot and attach refs and
+   * pointer handlers to it; a bare `<slot>` vnode is not a usable trigger.
+   */
+  wrapDefaultSlot?: boolean;
   /** Exposed methods of the wrapped component to mirror on the element. */
   expose?: string[];
   /** Override the event prefix; `false` keeps the original event names. */
@@ -96,11 +102,19 @@ const RESERVED_PROP_NAMES: Set<string> = (() => {
   return names;
 })();
 
+/**
+ * Names that must never become element props even though a component declares
+ * them. `children` is the native content channel: declaring it makes Vue warn
+ * about overwriting the element's own `children` accessor and can replace the
+ * child nodes with a prop value.
+ */
+const NON_DECLARABLE_PROP_NAMES = new Set(['children']);
+
 function declarableProps(comp: Component, extra: Record<string, unknown>): Record<string, unknown> {
   const merged = {...normalizeProps(comp), ...extra};
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(merged)) {
-    if (RESERVED_PROP_NAMES.has(key)) continue;
+    if (RESERVED_PROP_NAMES.has(key) || NON_DECLARABLE_PROP_NAMES.has(key)) continue;
     out[key] = value;
   }
   return out;
@@ -336,6 +350,7 @@ export function defineAntdwcElement(
   const declared = declarableProps(component, options.extraProps ?? {});
   const props = relaxPropTypes(declared);
   const supportsPopupContainer = 'getPopupContainer' in declared;
+  const supportsContainer = 'getContainer' in declared;
 
   const excluded = new Set(options.excludeEvents ?? []);
   const events = Array.from(
@@ -389,7 +404,11 @@ export function defineAntdwcElement(
         const slotArgs: Record<string, () => VNode> = {};
         for (const name of slotNames) {
           if (!available.get(name)) continue;
-          slotArgs[name] = () => h('slot', name === 'default' ? null : {name}) as VNode;
+          const outlet = h('slot', name === 'default' ? null : {name}) as VNode;
+          slotArgs[name] =
+            name === 'default' && options.wrapDefaultSlot
+              ? () => h('span', {class: 'antdwc-slot-trigger'}, [outlet]) as VNode
+              : () => outlet;
         }
 
         const forwarded: Record<string, (...args: unknown[]) => void> = {};
@@ -413,6 +432,13 @@ export function defineAntdwcElement(
           (merged as any).getPopupContainer !== null
         ) {
           (merged as any).getPopupContainer = popupContainer;
+        }
+
+        // Modal/Drawer portal their dialog root through `getContainer`. Keep it
+        // in the shadow root as well; `false` is a meaningful "render inline"
+        // value, so only fill in an absent prop.
+        if (supportsContainer && (merged as any).getContainer === undefined) {
+          (merged as any).getContainer = popupContainer;
         }
 
         if (options.expose?.length) {

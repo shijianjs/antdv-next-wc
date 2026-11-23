@@ -10,6 +10,7 @@ export {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
 export {AntdwcCollapse} from './collapse';
 export {AntdwcDescriptions} from './descriptions';
 export {AntdwcDivider} from './divider';
+export {AntdwcDropdown} from './popup';
 export {AntdwcEmpty} from './empty';
 export {AntdwcFlex} from './flex';
 export {
@@ -28,6 +29,7 @@ export {
   AntdwcLayoutSider,
 } from './layout';
 export {AntdwcMenu} from './menu';
+export {AntdwcDrawer, AntdwcModal} from './modal';
 export {AntdwcPagination} from './pagination';
 export {AntdwcProgress} from './progress';
 export {AntdwcQrcode} from './qrcode';
@@ -44,6 +46,7 @@ export {AntdwcSteps} from './steps';
 export {AntdwcSwitch} from './switch';
 export {AntdwcTabs} from './tabs';
 export {AntdwcTag} from './tag';
+export {AntdwcTooltip} from './popup';
 export {AntdwcTextarea} from './textarea';
 export {AntdwcTimeline} from './timeline';
 export {
@@ -78,7 +81,9 @@ import {
   AntdwcLayoutSider,
 } from './layout';
 import {AntdwcMenu} from './menu';
+import {AntdwcDrawer, AntdwcModal} from './modal';
 import {AntdwcPagination} from './pagination';
+import {AntdwcPopconfirm, AntdwcPopover, AntdwcTooltip, AntdwcDropdown} from './popup';
 import {AntdwcProgress} from './progress';
 import {AntdwcQrcode} from './qrcode';
 import {AntdwcRadio, AntdwcRadioButton, AntdwcRadioGroup} from './radio';
@@ -120,6 +125,8 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-collapse': AntdwcCollapse,
   'antdwc-descriptions': AntdwcDescriptions,
   'antdwc-divider': AntdwcDivider,
+  'antdwc-drawer': AntdwcDrawer,
+  'antdwc-dropdown': AntdwcDropdown,
   'antdwc-empty': AntdwcEmpty,
   'antdwc-flex': AntdwcFlex,
   'antdwc-input': AntdwcInput,
@@ -132,7 +139,10 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-layout-header': AntdwcLayoutHeader,
   'antdwc-layout-sider': AntdwcLayoutSider,
   'antdwc-menu': AntdwcMenu,
+  'antdwc-modal': AntdwcModal,
   'antdwc-pagination': AntdwcPagination,
+  'antdwc-popconfirm': AntdwcPopconfirm,
+  'antdwc-popover': AntdwcPopover,
   'antdwc-progress': AntdwcProgress,
   'antdwc-qrcode': AntdwcQrcode,
   'antdwc-radio': AntdwcRadio,
@@ -153,6 +163,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-tag': AntdwcTag,
   'antdwc-textarea': AntdwcTextarea,
   'antdwc-timeline': AntdwcTimeline,
+  'antdwc-tooltip': AntdwcTooltip,
   'antdwc-typography-link': AntdwcTypographyLink,
   'antdwc-typography-paragraph': AntdwcTypographyParagraph,
   'antdwc-typography-text': AntdwcTypographyText,
@@ -182,6 +193,8 @@ declare module 'vue' {
     'antdwc-collapse': typeof AntdwcCollapse;
     'antdwc-descriptions': typeof AntdwcDescriptions;
     'antdwc-divider': typeof AntdwcDivider;
+    'antdwc-drawer': typeof AntdwcDrawer;
+    'antdwc-dropdown': typeof AntdwcDropdown;
     'antdwc-empty': typeof AntdwcEmpty;
     'antdwc-flex': typeof AntdwcFlex;
     'antdwc-input': typeof AntdwcInput;
@@ -194,7 +207,10 @@ declare module 'vue' {
     'antdwc-layout-header': typeof AntdwcLayoutHeader;
     'antdwc-layout-sider': typeof AntdwcLayoutSider;
     'antdwc-menu': typeof AntdwcMenu;
+    'antdwc-modal': typeof AntdwcModal;
     'antdwc-pagination': typeof AntdwcPagination;
+    'antdwc-popconfirm': typeof AntdwcPopconfirm;
+    'antdwc-popover': typeof AntdwcPopover;
     'antdwc-progress': typeof AntdwcProgress;
     'antdwc-qrcode': typeof AntdwcQrcode;
     'antdwc-radio': typeof AntdwcRadio;
@@ -215,6 +231,7 @@ declare module 'vue' {
     'antdwc-tag': typeof AntdwcTag;
     'antdwc-textarea': typeof AntdwcTextarea;
     'antdwc-timeline': typeof AntdwcTimeline;
+    'antdwc-tooltip': typeof AntdwcTooltip;
     'antdwc-typography-link': typeof AntdwcTypographyLink;
     'antdwc-typography-paragraph': typeof AntdwcTypographyParagraph;
     'antdwc-typography-text': typeof AntdwcTypographyText;

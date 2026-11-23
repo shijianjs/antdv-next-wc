@@ -65,13 +65,18 @@ node scripts/verify-demo.mjs http://localhost:4173/antdv-next-wc/demo/
    Timeline / Breadcrumb 走 `items`，Select 走 `options`；属性传数组不现实，用 property。
 7. **结构型组件注意宿主盒。** `antdwc-col`、`antdwc-layout-*` 在 `src/antdwc.css` 里是
    `display: contents`；`Layout` 通过 `deriveProps(host)` 读宿主直接子节点决定 `hasSider`。
-8. **弹层默认留在 shadow。** 对声明了 `getPopupContainer` 的组件，工厂注入 shadow 内
-   `div[data-antdwc-popup]`，否则弹层到 `body` 后没有 shadow 样式。
-9. **原生属性冲突。** 有 setter 的原生名（`id` / `title` / `tabIndex`）从 props 表剔除；
-   只读的 `prefix` 保留声明（Input/Select/Statistic 需要它），dev 下有一条已知 conflict 警告，别去掉。
-10. **数字属性要自己转。** 属性永远是字符串，Vue 只对 `type: Number` 精确匹配做转换；
+8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
+   `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
+   有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。
+9. **弹层触发器要真实节点。** Tooltip / Popover / Popconfirm / Dropdown 会从 default slot 里挑 child 当 trigger；
+   裸 `<slot>` 不行，这四个标签必须设 `wrapDefaultSlot: true`，让 slot 出口包一层 `span.antdwc-slot-trigger`。
+   验收用 Playwright 真实鼠标点击（先滚进视口），不要用 `page.evaluate` 里的 `.click()`。
+10. **原生属性冲突。** 有 setter 的原生名（`id` / `title` / `tabIndex`）从 props 表剔除；`children` 一律剔除，
+   子内容是原生 slot 的通道。只读的 `prefix` 保留声明（Input/Select/Statistic 需要它），dev 下有一条已知 conflict
+   警告，别去掉。
+11. **数字属性要自己转。** 属性永远是字符串，Vue 只对 `type: Number` 精确匹配做转换；
     `gutter` / `column` / slider `value` 通过 `coerceNumbers` 在 setup 转。
-11. **全局配置不新增状态。** `configureAntdwc()` 记录配置，并在每个 shadow 内用 `ConfigProvider`
+12. **全局配置不新增状态。** `configureAntdwc()` 记录配置，并在每个 shadow 内用 `ConfigProvider`
     应用（`theme.zeroRuntime` 强制 true）；命令式服务直接导出 `antdwcMessage` / `antdwcNotification`。
 12. **不扩展任务范围。** 组件纳入/排除以 `docs/development/coverage.md` 为准，变更要先改文档。
 
@@ -97,6 +102,8 @@ packages/antdv-next-wc/src/
 2. 导入上游统一用 **`antdv-next/dist/<目录>/index`**；`antdv-next/dist/<目录>` 在 Node/Vite 下会解析失败
    （exports 只取首个候选）。
 3. 明确 slot 列表（`slots`）、要暴露的方法（`expose`）、需要剔除的事件（`excludeEvents`）。
+   以 default slot 子节点当 trigger 的弹层（Tooltip / Popover / Popconfirm / Dropdown）加
+   `wrapDefaultSlot: true`；Modal 的 `title` / `footer` / `closeIcon`、Drawer 的 `title` / `footer` / `extra` 走命名 slot。
 4. 在 `src/elements/index.ts` 导出 + 加进 `antdwcElements`；需要的话补
    `declare module 'vue' GlobalComponents`。
 5. `test/elements.test.ts` 的冒烟表会自动覆盖新标签；结构型组件补 `test/composition.test.ts`，

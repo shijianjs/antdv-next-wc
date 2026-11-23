@@ -25,6 +25,24 @@ describe('element smoke test', () => {
   });
 });
 
+describe('portal components', () => {
+  it.each([
+    ['antdwc-modal', '.ant-modal'],
+    ['antdwc-drawer', '.ant-drawer'],
+  ])('%s portals its dialog into the shadow popup container', async (tag, selector) => {
+    const el = document.createElement(tag) as any;
+    el.open = true;
+    el.textContent = 'body';
+    document.body.append(el);
+    await nextTick();
+    await nextTick();
+    await nextTick();
+
+    const popup = shadowOf(el).querySelector('div[data-antdwc-popup]');
+    expect(popup?.querySelector(selector)).not.toBeNull();
+  });
+});
+
 describe('property-driven composition', () => {
   it('select takes options from a property', async () => {
     const el = document.createElement('antdwc-select') as any;

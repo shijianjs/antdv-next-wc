@@ -6,16 +6,17 @@
 pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，暂不 push。
 
 - 总计：70
-- 已完成：37（35 个标签族 + `message` / `notification` 服务）
+- 已完成：43（41 个标签族 + `message` / `notification` 服务）
 - 明确不做：3（`config-provider` / `app` / `space`）
-- 待完成：30
+- 待完成：24
 
 详细清单与判据：[docs/development/coverage.md](docs/development/coverage.md)
 
 ### 当前待办
 
-- [ ] 弹层类：`tooltip` / `popover` / `popconfirm` / `dropdown`
-- [ ] 遮罩类：`modal` / `drawer` / `tour`
+- [x] 弹层类：`tooltip` / `popover` / `popconfirm` / `dropdown`
+- [x] 遮罩类：`modal` / `drawer`
+- [ ] 遮罩类剩余：`tour`
 - [ ] 表单类：`form` / `form-item`（跨 CE 的 context 桥接验证）
 - [ ] 数据展示：`table` / `tree` / `calendar` / `carousel` / `image`
 - [ ] 选择器类：`date-picker` / `time-picker` / `cascader` / `auto-complete` / `color-picker`

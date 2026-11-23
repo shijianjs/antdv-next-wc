@@ -16,21 +16,21 @@
 | 状态 | 数量 |
 |---|---:|
 | 总计 | 70 |
-| 已完成 | 37 |
+| 已完成 | 43 |
 | 明确不做 | 3 |
-| 待完成 | 30 |
+| 待完成 | 24 |
 
-`37 + 3 + 30 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
+`43 + 3 + 24 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
 `antdwcMessage` / `antdwcNotification`。
 
-## 已完成（37）
+## 已完成（43）
 
-标签形态（35 个目录 / 50 个标签）：
+标签形态（41 个目录 / 55 个标签）：
 
 `alert` `avatar` `badge` `breadcrumb` `button` `card` `checkbox` `collapse` `descriptions` `divider`
-`empty` `flex` `grid` `input` `input-number` `layout` `menu` `pagination` `progress` `qrcode`
-`radio` `rate` `result` `segmented` `select` `skeleton` `slider` `spin` `statistic` `steps`
-`switch` `tabs` `tag` `timeline` `typography`
+`drawer` `dropdown` `empty` `flex` `grid` `input` `input-number` `layout` `menu` `modal`
+`pagination` `popconfirm` `popover` `progress` `qrcode` `radio` `rate` `result` `segmented` `select`
+`skeleton` `slider` `spin` `statistic` `steps` `switch` `tabs` `tag` `timeline` `tooltip` `typography`
 
 服务形态（2 个目录）：
 
@@ -46,16 +46,10 @@ holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调�
 | `app` | `App` 的价值在 `useApp()` 提供的 message/notification/modal 上下文，跨 CE 边界取不到；服务 API 直接走 `antdwcMessage` / `antdwcNotification` |
 | `space` | 间距实现是「把每个 child 包进 `.ant-space-item`」。每个元素只有一个经 slot 投影的 child，间距语义无法还原；等价能力由 `antdwc-flex`（`gap` 生效）承担 |
 
-## 待完成（30）
+## 待完成（24）
 
 ### 弹层 / 浮层
 
-- [ ] `tooltip`
-- [ ] `popover`
-- [ ] `popconfirm`
-- [ ] `dropdown`
-- [ ] `modal`
-- [ ] `drawer`
 - [ ] `tour`
 
 ### 数据录入 / 选择
@@ -145,8 +139,32 @@ flowchart TB
 
 ### 弹层留在 shadow 内
 
-对声明了 `getPopupContainer` 的组件，工厂默认注入一个 shadow 内的 `div[data-antdwc-popup]`，
-让 Select 等下拉弹层继续吃到 shadow 样式，而不是 teleport 到 `body`。
+弹层有两类 portal 入口，工厂都默认改写到 shadow 内的 `div[data-antdwc-popup]`：
+
+- `getPopupContainer`：Select / Tooltip / Popover / Popconfirm / Dropdown 等弹出层；
+- `getContainer`：Modal / Drawer 的对话框根节点（`false` 仍保留原意：就地渲染）。
+
+```mermaid
+flowchart TB
+  H["antdwc-* 宿主<br/>open shadow root"] --> P["div[data-antdwc-popup]"]
+  P --> T["Tooltip / Popover / Dropdown<br/>getPopupContainer"]
+  P --> M["Modal / Drawer<br/>getContainer"]
+  H --> S["default slot"]
+  S --> W["span.antdwc-slot-trigger"]
+  W -->|"trigger 点击/悬停"| T
+```
+
+#### slot 触发器需要真实节点
+
+Tooltip / Popover / Popconfirm / Dropdown 会从 default slot 中挑一个真实 child 作为 trigger，
+并在它上面挂 ref 与指针事件。裸 `<slot>` 的 vnode type 是 symbol，不能当 trigger；工厂的
+`wrapDefaultSlot` 因此把默认插槽出口包进 `<span class="antdwc-slot-trigger"><slot></slot></span>`。
+只对这四个弹层启用，普通组件的默认插槽不受影响。
+
+验收注意：`page.evaluate(() => trigger.click())` 这类程序化点击不可靠，必须用 Playwright 的真实
+`page.mouse.click`（先 `scrollIntoViewIfNeeded`）。`scripts/verify-demo.mjs` 的 `popups` / `overlays`
+两组结果就是这么取的：前者检查 `.ant-tooltip` 等是否出现在宿主自己的 shadow root，后者检查
+Modal / Drawer 的对话框背景与宽度，并用关闭按钮验证 `antdwc-update-open` / `antdwc-close` 回写。
 
 ### 复用上游运行时 props 表
 

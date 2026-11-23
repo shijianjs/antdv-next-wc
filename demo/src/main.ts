@@ -365,6 +365,89 @@ const typography = section(
   ),
 );
 
+// ---------------------------------------------------------------- popups
+const dropdown = el<HTMLElement & {menu: unknown}>(
+  'antdwc-dropdown',
+  {trigger: ['click']},
+  el('antdwc-button', {}, 'dropdown'),
+);
+dropdown.menu = {
+  items: [
+    {key: '1', label: 'Action 1'},
+    {key: '2', label: 'Action 2'},
+    {key: '3', label: 'Action 3'},
+  ],
+};
+
+const popups = section(
+  '8 · Tooltip / Popover / Popconfirm / Dropdown',
+  '触发器仍在 default slot；浮层内容走 title/content 属性或具名 slot，并留在同一个 shadow root 内。',
+  row(
+    el('antdwc-tooltip', {title: 'Tooltip content', trigger: ['click']}, el('antdwc-button', {}, 'tooltip')),
+    el(
+      'antdwc-popover',
+      {title: 'Popover title', content: 'Popover content rendered in the shadow root.', trigger: ['click']},
+      el('antdwc-button', {}, 'popover'),
+    ),
+    el(
+      'antdwc-popconfirm',
+      {title: 'Delete this item?', description: 'The action cannot be undone.', okText: 'Delete', cancelText: 'Cancel'},
+      el('antdwc-button', {danger: true}, 'popconfirm'),
+    ),
+    dropdown,
+    el('antdwc-tooltip', {}, el('antdwc-button', {}, 'hover tooltip'), slot('title', 'Slotted title')),
+  ),
+);
+
+// ---------------------------------------------------------------- modal / drawer
+function eventValue(event: CustomEvent): unknown {
+  const detail = event.detail;
+  return Array.isArray(detail) ? detail[0] : detail;
+}
+
+const modal = el<HTMLElement & {open: boolean}>(
+  'antdwc-modal',
+  {title: 'Modal title', okText: 'Confirm', cancelText: 'Cancel'},
+  'Modal body stays inside the element shadow root; the dialog is portalled to div[data-antdwc-popup].',
+);
+modal.open = false;
+modal.addEventListener('antdwc-update-open', (event) => {
+  modal.open = Boolean(eventValue(event as CustomEvent));
+});
+modal.addEventListener('antdwc-cancel', () => {
+  modal.open = false;
+});
+
+const drawer = el<HTMLElement & {open: boolean}>(
+  'antdwc-drawer',
+  {title: 'Drawer title', placement: 'right'},
+  'Drawer body projected through the default slot.',
+);
+drawer.open = false;
+drawer.addEventListener('antdwc-update-open', (event) => {
+  drawer.open = Boolean(eventValue(event as CustomEvent));
+});
+drawer.addEventListener('antdwc-close', () => {
+  drawer.open = false;
+});
+
+const modalButton = el('antdwc-button', {type: 'primary'}, 'open modal');
+modalButton.addEventListener('antdwc-click', () => {
+  modal.open = true;
+});
+const drawerButton = el('antdwc-button', {}, 'open drawer');
+drawerButton.addEventListener('antdwc-click', () => {
+  drawer.open = true;
+});
+
+const overlays = section(
+  '9 · Modal / Drawer',
+  '弹层默认挂到 shadow 内的 div[data-antdwc-popup]；open 是属性，关闭通过 antdwc-update-open / cancel / close 事件回写。',
+  row(modalButton, drawerButton),
+  modal,
+  drawer,
+);
+
 // ---------------------------------------------------------------- services
 const messageButton = el('antdwc-button', {type: 'primary'}, 'message.success');
 messageButton.addEventListener('antdwc-click', () => {
@@ -384,12 +467,12 @@ notifyButton.addEventListener('antdwc-click', () => {
 });
 
 const services = section(
-  '8 · Message / Notification（服务 API）',
+  '10 · Message / Notification（服务 API）',
   '这两个不是标签，而是全局服务：holder 自动挂到 document.body，任何框架都能直接调用。',
   row(messageButton, notificationButton, notifyButton),
 );
 
 // ---------------------------------------------------------------- assemble
-const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
+const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
 page.append(logBox);
 root.append(page);

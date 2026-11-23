@@ -111,7 +111,66 @@ const outerShadow = await page.evaluate(async () => {
     background: node ? getComputedStyle(node).backgroundColor : '',
   }
 })
-console.log(JSON.stringify({ ...report, services, outerShadow }, null, 2))
+
+// Popup overlays must land inside the element's own shadow root, otherwise the
+// static component CSS adopted there cannot reach them.
+const popups = []
+{
+  const tags = ['antdwc-tooltip', 'antdwc-popover', 'antdwc-popconfirm', 'antdwc-dropdown']
+  for (const tag of tags) {
+    const locators = page.locator(tag)
+    const count = await locators.count()
+    for (let i = 0; i < count; i++) {
+      const host = locators.nth(i)
+      await host.scrollIntoViewIfNeeded()
+      const box = await host.boundingBox()
+      if (!box) continue
+      await page.mouse.click(box.x + Math.min(20, box.width / 2), box.y + box.height / 2)
+      await page.waitForTimeout(400)
+      popups.push(
+        await host.evaluate((el) => ({
+          tag: el.tagName.toLowerCase(),
+          popup: Boolean(el.shadowRoot?.querySelector('.ant-tooltip, .ant-popover, .ant-dropdown')),
+          popupContainer: Boolean(el.shadowRoot?.querySelector('div[data-antdwc-popup]')),
+          sheetCount: el.shadowRoot?.adoptedStyleSheets.length ?? 0,
+        })),
+      )
+    }
+  }
+}
+// Modal/Drawer use `getContainer`, not `getPopupContainer`. Opening through a
+// real click also proves the trigger's open prop and the dialog's own close
+// button round-trip through antdwc-* events.
+const overlays = []
+{
+  for (const {openText, tag, selector, closeSelector} of [
+    {openText: 'open modal', tag: 'antdwc-modal', selector: '.ant-modal-container', closeSelector: '.ant-modal-close'},
+    {openText: 'open drawer', tag: 'antdwc-drawer', selector: '.ant-drawer-section', closeSelector: '.ant-drawer-close'},
+  ]) {
+    await page.getByText(openText, {exact: true}).click()
+    await page.waitForTimeout(500)
+    const host = page.locator(tag).first()
+    const overlayState = await host.evaluate(
+      (el, {selector}) => {
+        const dialog = el.shadowRoot?.querySelector(selector)
+        return {
+          tag: el.tagName.toLowerCase(),
+          open: el.open,
+          dialog: Boolean(dialog),
+          popupContainer: Boolean(el.shadowRoot?.querySelector('div[data-antdwc-popup]')),
+          background: dialog ? getComputedStyle(dialog).backgroundColor : null,
+          width: dialog?.getBoundingClientRect().width ?? 0,
+        }
+      },
+      {selector},
+    )
+    await host.locator(closeSelector).click()
+    await page.waitForTimeout(500)
+    overlays.push({...overlayState, closed: (await host.evaluate((el) => el.open)) === false})
+  }
+}
+
+console.log(JSON.stringify({ ...report, services, outerShadow, popups, overlays }, null, 2))
 if (problems.length) {
   console.log('--- console problems ---')
   console.log([...new Set(problems)].slice(0, 30).join('\n'))
@@ -134,7 +193,17 @@ if (
   outerShadow.htmlLength === 0 ||
   outerShadow.adoptedSheets === 0 ||
   outerShadow.background === '' ||
-  outerShadow.background === 'rgba(0, 0, 0, 0)'
+  outerShadow.background === 'rgba(0, 0, 0, 0)' ||
+  popups.length < 5 ||
+  popups.some((popup) => !popup.popup || !popup.popupContainer) ||
+  overlays.length < 2 ||
+  overlays.some(
+    (overlay) =>
+      !overlay.dialog ||
+      overlay.background === 'rgba(0, 0, 0, 0)' ||
+      overlay.width === 0 ||
+      !overlay.closed,
+  )
 ) {
   process.exitCode = 1
 }

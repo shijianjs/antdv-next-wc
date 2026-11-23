@@ -6,7 +6,7 @@
 Web Components**：不需要 Vue，也不需要构建框架，在原生 DOM、React、Svelte、Kotlin/JS 里都能直接用
 `<antdwc-button>`、`<antdwc-select>` 这样的标签。
 
-> 本地试验阶段：覆盖 70 个组件目录中的 37 个（35 个标签族 + message / notification 服务），暂未发布 npm。
+> 本地试验阶段：覆盖 70 个组件目录中的 43 个（41 个标签族 + message / notification 服务），暂未发布 npm。
 
 ## 为什么
 
