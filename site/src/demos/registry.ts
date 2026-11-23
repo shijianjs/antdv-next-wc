@@ -1,7 +1,9 @@
 import { alertDemos } from './alert'
+import { breadcrumbDemos } from './breadcrumb'
 import { buttonDemos } from './button'
 import { checkboxDemos } from './checkbox'
 import { dividerDemos } from './divider'
+import { emptyDemos } from './empty'
 import { flexDemos } from './flex'
 import { inputDemos } from './input'
 import { rateDemos } from './rate'
@@ -12,9 +14,11 @@ import type { DemoDefinition } from '../docs/demo/types'
 
 const demos = [
   ...alertDemos,
+  ...breadcrumbDemos,
   ...buttonDemos,
   ...checkboxDemos,
   ...dividerDemos,
+  ...emptyDemos,
   ...flexDemos,
   ...inputDemos,
   ...rateDemos,

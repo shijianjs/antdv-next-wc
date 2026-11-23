@@ -123,5 +123,25 @@
     "half",
     "size",
     "text"
+  ],
+  "empty": [
+    "basic",
+    "simple",
+    "customize",
+    "config-provider",
+    "style-class",
+    "description",
+    "_semantic"
+  ],
+  "breadcrumb": [
+    "basic",
+    "withIcon",
+    "withParams",
+    "separator",
+    "overlay",
+    "separator-component",
+    "sfc",
+    "style-class",
+    "_semantic"
   ]
 }

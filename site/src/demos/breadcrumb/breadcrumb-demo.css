@@ -1,0 +1,29 @@
+.breadcrumb-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  color: rgb(0 0 0 / 0.65);
+  font-size: 12px;
+  list-style: none;
+}
+
+.breadcrumb-demo-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.breadcrumb-legend-root,
+.breadcrumb-legend-item,
+.breadcrumb-legend-separator {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgb(0 0 0 / 0.15);
+  border-radius: 2px;
+}
+
+.breadcrumb-legend-root { background: #e6f4ff; }
+.breadcrumb-legend-item { background: #fff1f0; }
+.breadcrumb-legend-separator { background: #1677ff; }

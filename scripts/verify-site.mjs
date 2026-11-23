@@ -307,6 +307,79 @@ try {
   console.log('rate run', JSON.stringify({errors: rateRunErrors}))
   if (rateRunErrors.length) throw new Error(`rate playground failed:\n${rateRunErrors.join('\n')}`)
 
+  await page.goto(`${base}#/components/empty`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const empties = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('empty', JSON.stringify(empties))
+  await page.screenshot({path: 'docs/build/site-empty.png', fullPage: false})
+  const emptyRunErrors = []
+  for (let index = 0; index < empties.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) emptyRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('empty run', JSON.stringify({errors: emptyRunErrors}))
+  if (emptyRunErrors.length) throw new Error(`empty playground failed:\n${emptyRunErrors.join('\n')}`)
+
+  const configEmptyPanel = page.locator('.demo-panel', {hasText: '全局配置'}).first()
+  const emptyCountBefore = await page.locator('antdwc-empty').count()
+  await configEmptyPanel.locator('antdwc-switch .ant-switch').click()
+  await page.waitForTimeout(300)
+  const toggledEmpty = await page.locator('antdwc-empty').count()
+  console.log('empty toggle', JSON.stringify({before: emptyCountBefore, after: toggledEmpty}))
+  if (toggledEmpty <= emptyCountBefore) throw new Error('empty config demo did not swap back to the default empty state')
+
+  await page.goto(`${base}#/components/breadcrumb`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const breadcrumbs = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('breadcrumb', JSON.stringify(breadcrumbs))
+  await page.screenshot({path: 'docs/build/site-breadcrumb.png', fullPage: false})
+  const breadcrumbRunErrors = []
+  for (let index = 0; index < breadcrumbs.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) breadcrumbRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('breadcrumb run', JSON.stringify({errors: breadcrumbRunErrors}))
+  if (breadcrumbRunErrors.length) throw new Error(`breadcrumb playground failed:\n${breadcrumbRunErrors.join('\n')}`)
+
+  const overlayPanel = page.locator('.demo-panel', {hasText: '带下拉菜单'}).first()
+  await overlayPanel.locator('.ant-breadcrumb span', {hasText: 'General'}).first().hover()
+  await page.waitForTimeout(300)
+  const overlayMenu = await page.locator('.ant-dropdown:visible').first().innerText()
+  console.log('breadcrumb overlay', JSON.stringify(overlayMenu))
+  if (!overlayMenu.includes('General') || !overlayMenu.includes('Layout')) {
+    throw new Error(`breadcrumb overlay menu did not render: ${overlayMenu}`)
+  }
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
@@ -349,6 +422,12 @@ try {
   if (rates.demos !== 9) throw new Error(`expected 9 rate demos, got ${rates.demos}`)
   if (rates.errors.length) throw new Error(`rate demos do not parse:\n${rates.errors.join('\n')}`)
   if (rates.styles) throw new Error(`rate demos leave light-DOM inline styles: ${rates.styles}`)
+  if (empties.demos !== 7) throw new Error(`expected 7 empty demos, got ${empties.demos}`)
+  if (empties.errors.length) throw new Error(`empty demos do not parse:\n${empties.errors.join('\n')}`)
+  if (empties.styles) throw new Error(`empty demos leave light-DOM inline styles: ${empties.styles}`)
+  if (breadcrumbs.demos !== 9) throw new Error(`expected 9 breadcrumb demos, got ${breadcrumbs.demos}`)
+  if (breadcrumbs.errors.length) throw new Error(`breadcrumb demos do not parse:\n${breadcrumbs.errors.join('\n')}`)
+  if (breadcrumbs.styles) throw new Error(`breadcrumb demos leave light-DOM inline styles: ${breadcrumbs.styles}`)
   if (input.errors.length) throw new Error(`input demos do not parse:\n${input.errors.join('\n')}`)
   if (!input.hash.includes('/components/input')) throw new Error(`menu navigation failed: ${input.hash}`)
   if (filtered !== 1) throw new Error(`expected one Table menu item, got ${filtered}`)
