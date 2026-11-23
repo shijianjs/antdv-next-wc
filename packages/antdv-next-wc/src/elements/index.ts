@@ -9,6 +9,7 @@ export {AntdwcCard} from './card';
 export {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
 export {AntdwcCollapse} from './collapse';
 export {AntdwcDescriptions} from './descriptions';
+export {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
 export {AntdwcDivider} from './divider';
 export {AntdwcDropdown} from './popup';
 export {AntdwcEmpty} from './empty';
@@ -44,6 +45,7 @@ export {AntdwcSpin} from './spin';
 export {AntdwcStatistic} from './statistic';
 export {AntdwcSteps} from './steps';
 export {AntdwcSwitch} from './switch';
+export {AntdwcTable} from './table';
 export {AntdwcTabs} from './tabs';
 export {AntdwcTag} from './tag';
 export {AntdwcTooltip} from './popup';
@@ -65,6 +67,7 @@ import {AntdwcCard} from './card';
 import {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
 import {AntdwcCollapse} from './collapse';
 import {AntdwcDescriptions} from './descriptions';
+import {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
 import {AntdwcDivider} from './divider';
 import {AntdwcEmpty} from './empty';
 import {AntdwcFlex} from './flex';
@@ -97,6 +100,7 @@ import {AntdwcSpin} from './spin';
 import {AntdwcStatistic} from './statistic';
 import {AntdwcSteps} from './steps';
 import {AntdwcSwitch} from './switch';
+import {AntdwcTable} from './table';
 import {AntdwcTabs} from './tabs';
 import {AntdwcTag} from './tag';
 import {AntdwcTextarea} from './textarea';
@@ -118,6 +122,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-badge': AntdwcBadge,
   'antdwc-breadcrumb': AntdwcBreadcrumb,
   'antdwc-button': AntdwcButton,
+  'antdwc-calendar': AntdwcCalendar,
   'antdwc-card': AntdwcCard,
   'antdwc-checkbox': AntdwcCheckbox,
   'antdwc-checkbox-group': AntdwcCheckboxGroup,
@@ -129,6 +134,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-dropdown': AntdwcDropdown,
   'antdwc-empty': AntdwcEmpty,
   'antdwc-flex': AntdwcFlex,
+  'antdwc-image': AntdwcImage,
   'antdwc-input': AntdwcInput,
   'antdwc-input-number': AntdwcInputNumber,
   'antdwc-input-password': AntdwcInputPassword,
@@ -159,11 +165,13 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-statistic': AntdwcStatistic,
   'antdwc-steps': AntdwcSteps,
   'antdwc-switch': AntdwcSwitch,
+  'antdwc-table': AntdwcTable,
   'antdwc-tabs': AntdwcTabs,
   'antdwc-tag': AntdwcTag,
   'antdwc-textarea': AntdwcTextarea,
   'antdwc-timeline': AntdwcTimeline,
   'antdwc-tooltip': AntdwcTooltip,
+  'antdwc-watermark': AntdwcWatermark,
   'antdwc-typography-link': AntdwcTypographyLink,
   'antdwc-typography-paragraph': AntdwcTypographyParagraph,
   'antdwc-typography-text': AntdwcTypographyText,
@@ -186,6 +194,7 @@ declare module 'vue' {
     'antdwc-badge': typeof AntdwcBadge;
     'antdwc-breadcrumb': typeof AntdwcBreadcrumb;
     'antdwc-button': typeof AntdwcButton;
+    'antdwc-calendar': typeof AntdwcCalendar;
     'antdwc-card': typeof AntdwcCard;
     'antdwc-checkbox': typeof AntdwcCheckbox;
     'antdwc-checkbox-group': typeof AntdwcCheckboxGroup;
@@ -197,6 +206,7 @@ declare module 'vue' {
     'antdwc-dropdown': typeof AntdwcDropdown;
     'antdwc-empty': typeof AntdwcEmpty;
     'antdwc-flex': typeof AntdwcFlex;
+    'antdwc-image': typeof AntdwcImage;
     'antdwc-input': typeof AntdwcInput;
     'antdwc-input-number': typeof AntdwcInputNumber;
     'antdwc-input-password': typeof AntdwcInputPassword;
@@ -227,11 +237,13 @@ declare module 'vue' {
     'antdwc-statistic': typeof AntdwcStatistic;
     'antdwc-steps': typeof AntdwcSteps;
     'antdwc-switch': typeof AntdwcSwitch;
+    'antdwc-table': typeof AntdwcTable;
     'antdwc-tabs': typeof AntdwcTabs;
     'antdwc-tag': typeof AntdwcTag;
     'antdwc-textarea': typeof AntdwcTextarea;
     'antdwc-timeline': typeof AntdwcTimeline;
     'antdwc-tooltip': typeof AntdwcTooltip;
+    'antdwc-watermark': typeof AntdwcWatermark;
     'antdwc-typography-link': typeof AntdwcTypographyLink;
     'antdwc-typography-paragraph': typeof AntdwcTypographyParagraph;
     'antdwc-typography-text': typeof AntdwcTypographyText;

@@ -71,9 +71,9 @@ node scripts/verify-demo.mjs http://localhost:4173/antdv-next-wc/demo/
 9. **弹层触发器要真实节点。** Tooltip / Popover / Popconfirm / Dropdown 会从 default slot 里挑 child 当 trigger；
    裸 `<slot>` 不行，这四个标签必须设 `wrapDefaultSlot: true`，让 slot 出口包一层 `span.antdwc-slot-trigger`。
    验收用 Playwright 真实鼠标点击（先滚进视口），不要用 `page.evaluate` 里的 `.click()`。
-10. **原生属性冲突。** 有 setter 的原生名（`id` / `title` / `tabIndex`）从 props 表剔除；`children` 一律剔除，
-   子内容是原生 slot 的通道。只读的 `prefix` 保留声明（Input/Select/Statistic 需要它），dev 下有一条已知 conflict
-   警告，别去掉。
+10. **原生属性冲突。** 有 setter 的原生名（`id` / `title` / `tabIndex`）和原生方法名（Table 的 `scroll` ↔
+    `element.scroll()`）从 props 表剔除；`children` 一律剔除，子内容是原生 slot 的通道。只读的 `prefix`
+    保留声明（Input/Select/Statistic 需要它），dev 下有一条已知 conflict 警告，别去掉。
 11. **数字属性要自己转。** 属性永远是字符串，Vue 只对 `type: Number` 精确匹配做转换；
     `gutter` / `column` / slider `value` 通过 `coerceNumbers` 在 setup 转。
 12. **全局配置不新增状态。** `configureAntdwc()` 记录配置，并在每个 shadow 内用 `ConfigProvider`

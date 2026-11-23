@@ -77,12 +77,14 @@ function normalizeProps(comp: Component): Record<string, unknown> {
 }
 
 /**
- * Props whose names already exist on the HTMLElement prototype **with a setter**
+ * Props whose names already exist on the HTMLElement prototype with a setter
  * (`id`, `title`, `tabIndex`, `slot`…) cannot become element accessors: Vue
  * warns and the accessor shadows the native property (an element's `id` stops
- * being its id). They are dropped from the declared table; because every
- * light-DOM attribute still lands in the element's prop bag (and is merged into
- * the inner vnode), `title="…"` and friends keep reaching the antd component.
+ * being its id). Native methods (`scroll`, `remove`…) are dropped for the same
+ * reason: declaring Table's `scroll` prop would replace `element.scroll()`.
+ * They are dropped from the declared table; because every light-DOM attribute
+ * still lands in the element's prop bag (and is merged into the inner vnode),
+ * `title="…"` and friends keep reaching the antd component.
  *
  * Read-only natives such as `Node.prefix` are deliberately *not* filtered: antd
  * uses `prefix` as a real prop (Input/Select/Statistic), and assigning it on a
@@ -96,7 +98,9 @@ const RESERVED_PROP_NAMES: Set<string> = (() => {
   for (const proto of [HTMLElement.prototype, Element.prototype, Node.prototype, EventTarget.prototype]) {
     for (const name of Object.getOwnPropertyNames(proto)) {
       const descriptor = Object.getOwnPropertyDescriptor(proto, name);
-      if (descriptor && typeof descriptor.set === 'function') names.add(name);
+      if (descriptor && (typeof descriptor.set === 'function' || typeof descriptor.value === 'function')) {
+        names.add(name);
+      }
     }
   }
   return names;

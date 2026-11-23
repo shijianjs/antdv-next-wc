@@ -448,6 +448,51 @@ const overlays = section(
   drawer,
 );
 
+// ---------------------------------------------------------------- table
+const table = el<HTMLElement & {columns: unknown[]; dataSource: unknown[]; pagination: boolean}>('antdwc-table');
+table.columns = [
+  {title: 'Name', dataIndex: 'name', key: 'name'},
+  {title: 'Role', dataIndex: 'role', key: 'role'},
+  {title: 'City', dataIndex: 'city', key: 'city'},
+];
+table.dataSource = [
+  {key: '1', name: 'Ada', role: 'Engineer', city: 'Hangzhou'},
+  {key: '2', name: 'Lin', role: 'Designer', city: 'Shanghai'},
+];
+table.pagination = false;
+
+const tableSection = section(
+  '10 · Table',
+  'columns / dataSource 走 DOM property；表格与表头都在宿主 shadow root 内，分页按需开启。',
+  table,
+);
+
+// ---------------------------------------------------------------- display
+const imageSvg =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160"><rect width="320" height="160" fill="#1677ff"/><text x="160" y="88" fill="#fff" font-size="24" text-anchor="middle">antdwc image</text></svg>',
+  );
+const image = el('antdwc-image', {src: imageSvg, width: 320, alt: 'demo'});
+
+const calendar = el<HTMLElement & {fullscreen: boolean}>('antdwc-calendar');
+calendar.fullscreen = false;
+
+const watermark = el<HTMLElement & {content: string; font: unknown}>(
+  'antdwc-watermark',
+  {},
+  'Watermark paints repeated text over this light-DOM content.',
+);
+watermark.content = 'antd-next-wc';
+watermark.font = {color: 'rgba(0, 0, 0, 0.12)', fontSize: 16};
+
+const displaySection = section(
+  '11 · Image / Calendar / Watermark',
+  'Image 预览走 shadow 内 popup；Calendar 用 property 控制 fullscreen；Watermark 的 canvas 覆盖默认插槽内容。',
+  row(image, calendar),
+  watermark,
+);
+
 // ---------------------------------------------------------------- services
 const messageButton = el('antdwc-button', {type: 'primary'}, 'message.success');
 messageButton.addEventListener('antdwc-click', () => {
@@ -467,12 +512,12 @@ notifyButton.addEventListener('antdwc-click', () => {
 });
 
 const services = section(
-  '10 · Message / Notification（服务 API）',
+  '12 · Message / Notification（服务 API）',
   '这两个不是标签，而是全局服务：holder 自动挂到 document.body，任何框架都能直接调用。',
   row(messageButton, notificationButton, notifyButton),
 );
 
 // ---------------------------------------------------------------- assemble
-const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
+const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
 page.append(logBox);
 root.append(page);

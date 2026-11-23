@@ -170,7 +170,35 @@ const overlays = []
   }
 }
 
-console.log(JSON.stringify({ ...report, services, outerShadow, popups, overlays }, null, 2))
+// Table is property-driven (`columns` / `dataSource`), so a row count proves
+// the property bag reached the component and the rows render in the shadow.
+const table = await page.locator('antdwc-table').first().evaluate((el) => ({
+  rows: el.shadowRoot?.querySelectorAll('.ant-table-row').length ?? 0,
+  headers: el.shadowRoot?.querySelectorAll('.ant-table-thead th').length ?? 0,
+  background:
+    el.shadowRoot?.querySelector('.ant-table')
+      ? getComputedStyle(el.shadowRoot.querySelector('.ant-table')).backgroundColor
+      : null,
+}))
+
+const display = {
+  image: await page.locator('antdwc-image').first().evaluate((el) => {
+    const img = el.shadowRoot?.querySelector('img');
+    return {src: Boolean(img?.src.startsWith('data:image/svg+xml')), width: img?.getBoundingClientRect().width ?? 0};
+  }),
+  calendar: await page.locator('antdwc-calendar').first().evaluate((el) => ({
+    cells: el.shadowRoot?.querySelectorAll('.ant-picker-cell').length ?? 0,
+    header: Boolean(el.shadowRoot?.querySelector('.ant-picker-calendar-header')),
+  })),
+  watermark: await page.locator('antdwc-watermark').first().evaluate((el) => ({
+    // antd paints a generated PNG as a background layer; there is no canvas node.
+    layers: [...(el.shadowRoot?.querySelectorAll('div') ?? [])].filter(
+      (div) => getComputedStyle(div).backgroundImage !== 'none',
+    ).length,
+  })),
+}
+
+console.log(JSON.stringify({ ...report, services, outerShadow, popups, overlays, table, display }, null, 2))
 if (problems.length) {
   console.log('--- console problems ---')
   console.log([...new Set(problems)].slice(0, 30).join('\n'))
@@ -203,7 +231,16 @@ if (
       overlay.background === 'rgba(0, 0, 0, 0)' ||
       overlay.width === 0 ||
       !overlay.closed,
-  )
+  ) ||
+  table.rows !== 2 ||
+  table.headers !== 3 ||
+  table.background === null ||
+  table.background === 'rgba(0, 0, 0, 0)' ||
+  !display.image.src ||
+  display.image.width === 0 ||
+  display.calendar.cells < 28 ||
+  !display.calendar.header ||
+  display.watermark.layers === 0
 ) {
   process.exitCode = 1
 }

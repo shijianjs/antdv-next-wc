@@ -41,6 +41,24 @@ describe('portal components', () => {
     const popup = shadowOf(el).querySelector('div[data-antdwc-popup]');
     expect(popup?.querySelector(selector)).not.toBeNull();
   });
+  it('table reads columns and dataSource from properties', async () => {
+    const table = document.createElement('antdwc-table') as any;
+    table.pagination = false;
+    table.columns = [
+      {title: 'Name', dataIndex: 'name'},
+      {title: 'Role', dataIndex: 'role'},
+    ];
+    table.dataSource = [
+      {key: '1', name: 'Ada', role: 'Engineer'},
+      {key: '2', name: 'Lin', role: 'Designer'},
+    ];
+    document.body.append(table);
+    await nextTick();
+    await nextTick();
+
+    expect(shadowOf(table).querySelectorAll('.ant-table-row')).toHaveLength(2);
+    expect(shadowOf(table).querySelectorAll('.ant-table-thead th')).toHaveLength(2);
+  });
 });
 
 describe('property-driven composition', () => {
