@@ -335,5 +335,17 @@
     "style-class",
     "_semantic",
     "_semantic_element"
+  ],
+  "result": [
+    "success",
+    "info",
+    "warning",
+    "403",
+    "404",
+    "500",
+    "error",
+    "customIcon",
+    "style-class",
+    "_semantic"
   ]
 }

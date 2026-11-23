@@ -194,6 +194,12 @@ flowchart LR
    `SkeletonNode` 的 `default` 插槽放自定义图标。主 `antdwc-skeleton` 也要暴露 `default` 插槽，
    `loading=false` 时才渲染子内容。`antdwc-skeleton-button` 的 `shape` 是 `default|square|round|circle`，
    `avatar` 只有 `circle|square`，不要把两者当同一个联合类型。
+7.18 **Result 的 `title` / `subTitle` 是 prop，`extra` / `icon` 是命名插槽。** `extra` 塞多个按钮时
+   直接 `slot('extra', a, b)`，Vue 会包成 `<span slot="extra">`；正文走默认插槽，落在
+   `.ant-result-content`。`styles.root` 同时给 `borderWidth` + `borderStyle` 可以正常合成边框，
+   按 `status` 计算的函数 `styles` 也生效；`classes` 只落 shadow 类名，视觉必须靠 `styles` 或页面
+   CSS。验收数按钮要数 `antdwc-result` 的 light DOM `antdwc-button`，不要数 shadow 里的 `button`
+   （自定义元素自身有 shadow，外层 `querySelectorAll('button')` 是 0）。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

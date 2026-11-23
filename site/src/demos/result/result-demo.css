@@ -1,0 +1,24 @@
+.result-custom-icon {
+  color: #52c41a;
+  font-size: 64px;
+  line-height: 1;
+}
+
+.result-error-body {
+  margin-top: 16px;
+}
+
+.result-error-icon {
+  color: #ff4d4f;
+  margin-right: 4px;
+}
+
+.result-error-link {
+  color: #1677ff;
+  text-decoration: none;
+}
+
+.result-semantic-body {
+  margin-top: 16px;
+  text-align: center;
+}

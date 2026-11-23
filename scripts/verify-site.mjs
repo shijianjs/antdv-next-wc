@@ -1959,6 +1959,81 @@ try {
   await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/skeleton-basic.png'})
   await page.locator('antdwc-card.demo-panel').nth(5).screenshot({path: 'docs/build/skeleton-style-class.png'})
 
+  await page.goto(`${base}#/components/result`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const resultPanels = await page.locator('antdwc-card.demo-panel').count()
+  const resultHosts = await page.locator('antdwc-result').evaluateAll(elements => elements.map(element => {
+    const shadow = element.shadowRoot
+    return {
+      status: shadow?.querySelector('.ant-result')?.className.match(/ant-result-(\w+)/)?.[1],
+      title: shadow?.querySelector('.ant-result-title')?.textContent,
+      buttons: element.querySelectorAll('antdwc-button').length,
+      text: element.textContent,
+      extraBackground: getComputedStyle(shadow?.querySelector('.ant-result-extra')).backgroundColor,
+    }
+  }))
+  const resultStyleRoots = await page.locator('antdwc-result').evaluateAll(elements => elements.slice(8).map(element => {
+    const root = element.shadowRoot?.querySelector('.ant-result')
+    const title = root?.querySelector('.ant-result-title')
+    if (!root) return null
+    const style = getComputedStyle(root)
+    return {
+      border: style.border,
+      background: style.backgroundColor,
+      padding: style.padding,
+      titleColor: getComputedStyle(title).color,
+      titleStyle: getComputedStyle(title).fontStyle,
+    }
+  }))
+  console.log('result', JSON.stringify({panels: resultPanels, hosts: resultHosts.length, styles: resultStyleRoots}))
+  if (resultPanels !== 10) throw new Error(`expected 10 result demos, got ${resultPanels}`)
+  if (resultHosts.length !== 11) throw new Error(`expected 11 result instances, got ${resultHosts.length}`)
+  const expectedStatuses = ['success', 'info', 'warning', '403', '404', '500', 'error', 'info', 'info', 'success', 'info']
+  if (JSON.stringify(resultHosts.map(host => host.status)) !== JSON.stringify(expectedStatuses)) {
+    throw new Error(`unexpected result statuses: ${JSON.stringify(resultHosts.map(host => host.status))}`)
+  }
+  if (JSON.stringify(resultHosts.map(host => host.buttons)) !== JSON.stringify([2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1])) {
+    throw new Error(`unexpected result extra buttons: ${JSON.stringify(resultHosts.map(host => host.buttons))}`)
+  }
+  if (!resultHosts[7].text.includes('🙂') || !resultHosts[6].text.includes('Apply Unlock')) {
+    throw new Error('result custom icon or error body is missing')
+  }
+  if (!resultHosts[10].text.includes('The Content of Result')) throw new Error('result semantic body is missing')
+  if (!resultStyleRoots[0].border.includes('2px dashed') || resultStyleRoots[0].titleStyle !== 'italic') {
+    throw new Error(`result object styles are wrong: ${JSON.stringify(resultStyleRoots[0])}`)
+  }
+  if (!resultStyleRoots[1].background.includes('246, 255, 237') || !resultStyleRoots[2].border.includes('1px dashed')) {
+    throw new Error(`result function or semantic styles are wrong: ${JSON.stringify(resultStyleRoots)}`)
+  }
+  if (resultStyleRoots[0].extraBackground === 'rgba(0, 0, 0, 0)') {
+    throw new Error('result extra style did not apply')
+  }
+  const resultCodeErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (resultCodeErrors.length) throw new Error(`result demos do not parse:\n${resultCodeErrors.join('\n')}`)
+  const resultRunErrors = []
+  for (let index = 0; index < resultPanels; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) resultRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('result run', JSON.stringify({errors: resultRunErrors}))
+  if (resultRunErrors.length) throw new Error(`result playground failed:\n${resultRunErrors.join('\n')}`)
+  await page.locator('antdwc-card.demo-panel').first().screenshot({path: 'docs/build/result-basic.png'})
+  await page.locator('antdwc-card.demo-panel').nth(6).screenshot({path: 'docs/build/result-error.png'})
+  await page.locator('antdwc-card.demo-panel').nth(8).screenshot({path: 'docs/build/result-style-class.png'})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
