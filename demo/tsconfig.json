@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"],
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "antdv-next-wc": ["../packages/antdv-next-wc/src/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}

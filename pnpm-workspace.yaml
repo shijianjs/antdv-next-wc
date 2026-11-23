@@ -1,0 +1,12 @@
+# Deliverables of this repository, each its own package:
+#   packages/*  published npm libraries (antdv-next-wc today, other wrappers later)
+#   demo        the plain-DOM demo (no framework) deployed under /demo/
+packages:
+  - 'packages/*'
+  - 'demo'
+
+# pnpm does not run dependency install scripts unless each one is decided here.
+# esbuild's postinstall downloads its platform binary, without which Vite
+# cannot transform anything.
+onlyBuiltDependencies:
+  - esbuild

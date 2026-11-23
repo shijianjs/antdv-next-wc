@@ -1,0 +1,52 @@
+{
+  "name": "antdv-next-wc",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Ant Design Vue (antdv-next) components packaged as framework-agnostic custom elements.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shijianjs/antdv-next-wc.git",
+    "directory": "packages/antdv-next-wc"
+  },
+  "sideEffects": [
+    "./dist/**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./elements/*": {
+      "types": "./dist/elements/*.d.ts",
+      "import": "./dist/elements/*.js"
+    },
+    "./antwc.css": "./dist/antwc.css",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "README.en.md"
+  ],
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "antdv-next": "^1.8.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "antdv-next": "^1.8.2",
+    "jsdom": "^27.4.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.3.6",
+    "vitest": "^5.0.0",
+    "vue": "^3.5.46"
+  }
+}

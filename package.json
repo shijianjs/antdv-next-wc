@@ -1,0 +1,21 @@
+{
+  "name": "antdv-next-wc-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.5.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "pnpm --filter antdv-next-wc build",
+    "typecheck": "pnpm --recursive --parallel typecheck",
+    "test": "pnpm --filter antdv-next-wc test",
+    "demo": "pnpm --filter @antdv-next-wc/demo dev",
+    "demo:build": "pnpm --filter @antdv-next-wc/demo build",
+    "site": "node scripts/build-site.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}

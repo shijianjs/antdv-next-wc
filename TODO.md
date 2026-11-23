@@ -1,0 +1,32 @@
+# TODO
+
+## antdv-next → Web Components 包装
+
+把 `antdv-next`（Ant Design Vue）组件包装为框架无关的 `antwc-*` 自定义元素，
+pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，暂不 push。
+
+- 总计：70
+- 已完成：35
+- 明确不做：5
+- 待完成：30
+
+详细清单与判据：[docs/development/coverage.md](docs/development/coverage.md)
+
+### 当前待办
+
+- [ ] 弹层类：`tooltip` / `popover` / `popconfirm` / `dropdown`
+- [ ] 遮罩类：`modal` / `drawer` / `tour`
+- [ ] 表单类：`form` / `form-item`（跨 CE 的 context 桥接验证）
+- [ ] 数据展示：`table` / `tree` / `calendar` / `carousel` / `image`
+- [ ] 选择器类：`date-picker` / `time-picker` / `cascader` / `auto-complete` / `color-picker`
+- [ ] 其余：`upload` / `transfer` / `tree-select` / `mentions` / `splitter` / `watermark`
+- [ ] 导航/新组件：`affix` / `anchor` / `float-button` / `listy` / `masonry` / `border-beam`
+- [ ] 文档站（Docusaurus，中英双语）与包 README
+- [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做
+
+### 注意事项
+
+- 统计单位是上游**组件目录**；子组件缺口单列，不重复计数。
+- 排除项理由必须具体（`config-provider` / `app` / `message` / `notification` / `space`）。
+- 本地验证优先：`pnpm test` + `pnpm typecheck` + `node scripts/verify-demo.mjs`。
+- 不 push；提交按项目约定（当前为本地试验阶段）。
