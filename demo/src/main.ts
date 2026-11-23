@@ -693,6 +693,28 @@ const tourSection = section(
   row(tourTarget, tourButton, tour),
 );
 
+// ---------------------------------------------------------------- containers
+const carousel = el(
+  'antdwc-carousel',
+  {dots: true, style: 'width: 360px'},
+  el('div', {style: 'height: 140px; background: #1677ff; color: #fff; display: flex; align-items: center; justify-content: center;'}, 'Slide 1'),
+  el('div', {style: 'height: 140px; background: #52c41a; color: #fff; display: flex; align-items: center; justify-content: center;'}, 'Slide 2'),
+  el('div', {style: 'height: 140px; background: #faad14; color: #fff; display: flex; align-items: center; justify-content: center;'}, 'Slide 3'),
+);
+
+const splitter = el(
+  'antdwc-splitter',
+  {style: 'width: 360px; height: 140px'},
+  el('div', {style: 'height: 100%; background: #e6f4ff; display: flex; align-items: center; justify-content: center;'}, 'Panel A'),
+  el('div', {style: 'height: 100%; background: #f6ffed; display: flex; align-items: center; justify-content: center;'}, 'Panel B'),
+);
+
+const containersSection = section(
+  '20 · Carousel / Splitter',
+  '两者都按真实 child 数量工作；宿主 light DOM 的每个子元素会被克隆成独立 vnode 交给上游。',
+  row(carousel, splitter),
+);
+
 // ---------------------------------------------------------------- services
 const messageButton = el('antdwc-button', {type: 'primary'}, 'message.success');
 messageButton.addEventListener('antdwc-click', () => {
@@ -712,12 +734,12 @@ notifyButton.addEventListener('antdwc-click', () => {
 });
 
 const services = section(
-  '20 · Message / Notification（服务 API）',
+  '21 · Message / Notification（服务 API）',
   '这两个不是标签，而是全局服务：holder 自动挂到 document.body，任何框架都能直接调用。',
   row(messageButton, notificationButton, notifyButton),
 );
 
 // ---------------------------------------------------------------- assemble
-const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, pickerSection, inputPopupSection, navigationSection, effectsSection, interactionSection, uploadSection, tourSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
+const page = el('main', {class: 'page'}, hero, buttons, flexDemo, alertDemo, inputs, navDemo, feedback, typography, popups, overlays, tableSection, displaySection, treeSection, pickerSection, inputPopupSection, navigationSection, effectsSection, interactionSection, uploadSection, tourSection, containersSection, services, el('p', {class: 'muted'}, 'dom 字段写法：el.items = [...]; el.options = [...]。attribute 只用于 string / number / boolean。'));
 page.append(logBox);
 root.append(page);

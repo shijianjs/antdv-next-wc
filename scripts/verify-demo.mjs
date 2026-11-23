@@ -350,6 +350,22 @@ await tourHost.evaluate((el) => {
   el.open = false
 })
 
+const containers = {
+  carousel: await page.locator('antdwc-carousel').first().evaluate((el) => ({
+    root: el.shadowRoot?.querySelectorAll('.ant-carousel').length ?? 0,
+    slides: el.shadowRoot?.querySelectorAll('.slick-slide:not(.slick-cloned)').length ?? 0,
+    dots: el.shadowRoot?.querySelectorAll('.slick-dots li').length ?? 0,
+  })),
+  splitter: await page.locator('antdwc-splitter').first().evaluate((el) => ({
+    root: el.shadowRoot?.querySelectorAll('.ant-splitter').length ?? 0,
+    panels: el.shadowRoot?.querySelectorAll('.ant-splitter-panel').length ?? 0,
+    bars: el.shadowRoot?.querySelectorAll('.ant-splitter-bar').length ?? 0,
+    text:
+      (el.shadowRoot?.textContent?.includes('Panel A') ?? false) &&
+      (el.shadowRoot?.textContent?.includes('Panel B') ?? false),
+  })),
+}
+
 const interaction = {
   affix: await page.locator('antdwc-affix').first().evaluate((el) => ({
     root: el.shadowRoot?.querySelectorAll('div').length ?? 0,
@@ -381,6 +397,7 @@ console.log(
       interaction,
       upload,
       tour,
+      containers,
     },
     null,
     2,
@@ -456,7 +473,14 @@ if (
   !upload.text ||
   tour.panel === 0 ||
   !tour.popupContainer ||
-  !tour.text
+  !tour.text ||
+  containers.carousel.root === 0 ||
+  containers.carousel.slides !== 3 ||
+  containers.carousel.dots !== 3 ||
+  containers.splitter.root === 0 ||
+  containers.splitter.panels !== 2 ||
+  containers.splitter.bars !== 1 ||
+  !containers.splitter.text
 ) {
   process.exitCode = 1
 }

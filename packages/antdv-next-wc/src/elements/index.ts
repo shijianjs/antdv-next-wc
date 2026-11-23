@@ -11,6 +11,7 @@ export {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
 export {AntdwcCollapse} from './collapse';
 export {AntdwcDescriptions} from './descriptions';
 export {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
+export {AntdwcCarousel} from './carousel';
 export {AntdwcBorderBeam, AntdwcMasonry} from './effects';
 export {AntdwcListy} from './listy';
 export {AntdwcAnchor, AntdwcFloatButton, AntdwcFloatButtonBackTop, AntdwcTransfer} from './navigation';
@@ -48,6 +49,7 @@ export {AntdwcSelect} from './select';
 export {AntdwcSkeleton} from './skeleton';
 export {AntdwcSlider} from './slider';
 export {AntdwcSpin} from './spin';
+export {AntdwcSplitter} from './splitter';
 export {AntdwcStatistic} from './statistic';
 export {AntdwcSteps} from './steps';
 export {AntdwcSwitch} from './switch';
@@ -78,6 +80,7 @@ import {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
 import {AntdwcCollapse} from './collapse';
 import {AntdwcDescriptions} from './descriptions';
 import {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
+import {AntdwcCarousel} from './carousel';
 import {AntdwcDivider} from './divider';
 import {AntdwcBorderBeam, AntdwcMasonry} from './effects';
 import {AntdwcListy} from './listy';
@@ -113,6 +116,7 @@ import {AntdwcSelect} from './select';
 import {AntdwcSkeleton} from './skeleton';
 import {AntdwcSlider} from './slider';
 import {AntdwcSpin} from './spin';
+import {AntdwcSplitter} from './splitter';
 import {AntdwcStatistic} from './statistic';
 import {AntdwcSteps} from './steps';
 import {AntdwcSwitch} from './switch';
@@ -146,6 +150,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-button': AntdwcButton,
   'antdwc-calendar': AntdwcCalendar,
   'antdwc-card': AntdwcCard,
+  'antdwc-carousel': AntdwcCarousel,
   'antdwc-cascader': AntdwcCascader,
   'antdwc-checkbox': AntdwcCheckbox,
   'antdwc-checkbox-group': AntdwcCheckboxGroup,
@@ -193,6 +198,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-skeleton': AntdwcSkeleton,
   'antdwc-slider': AntdwcSlider,
   'antdwc-spin': AntdwcSpin,
+  'antdwc-splitter': AntdwcSplitter,
   'antdwc-statistic': AntdwcStatistic,
   'antdwc-steps': AntdwcSteps,
   'antdwc-switch': AntdwcSwitch,
@@ -238,6 +244,7 @@ declare module 'vue' {
     'antdwc-button': typeof AntdwcButton;
     'antdwc-calendar': typeof AntdwcCalendar;
     'antdwc-card': typeof AntdwcCard;
+    'antdwc-carousel': typeof AntdwcCarousel;
     'antdwc-cascader': typeof AntdwcCascader;
     'antdwc-checkbox': typeof AntdwcCheckbox;
     'antdwc-checkbox-group': typeof AntdwcCheckboxGroup;
@@ -285,6 +292,7 @@ declare module 'vue' {
     'antdwc-skeleton': typeof AntdwcSkeleton;
     'antdwc-slider': typeof AntdwcSlider;
     'antdwc-spin': typeof AntdwcSpin;
+    'antdwc-splitter': typeof AntdwcSplitter;
     'antdwc-statistic': typeof AntdwcStatistic;
     'antdwc-steps': typeof AntdwcSteps;
     'antdwc-switch': typeof AntdwcSwitch;

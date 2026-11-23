@@ -71,6 +71,10 @@ node scripts/verify-demo.mjs http://localhost:4173/antdv-next-wc/demo/
 9. **弹层触发器要真实节点。** Tooltip / Popover / Popconfirm / Dropdown 会从 default slot 里挑 child 当 trigger；
    裸 `<slot>` 不行，这四个标签必须设 `wrapDefaultSlot: true`，让 slot 出口包一层 `span.antdwc-slot-trigger`。
    验收用 Playwright 真实鼠标点击（先滚进视口），不要用 `page.evaluate` 里的 `.click()`。
+9.1 **多子项容器单独开 `cloneDefaultChildren`。** Carousel / Splitter 按真实 child 数量建索引，单个
+   `<slot>` 只算一个 vnode；这两个标签把 light DOM 每个子元素克隆成独立 vnode。Splitter 还需要
+   `cloneChildComponent: SplitterPanel`，因为它的面板内容从 child 的 `children.default` 取。克隆只复制
+   tag / 属性 / 文本，事件监听和组件语义不复制，只适合纯展示子项。
 10. **原生成员冲突。** 与 `HTMLElement` / `Element` / `Node` 原型同名的 prop（`id` / `title` / `scrollWidth`、
     方法 `scroll`）一律从 props 表剔除，避免把原生成员换成属性访问器；`ariaLabel` 这类 ARIA 反射 prop 同样剔除
     （它们本来就是原生属性），`children` 也剔除、子内容走原生 slot。唯一例外是只读的 `prefix`：

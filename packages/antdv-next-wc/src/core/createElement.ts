@@ -47,6 +47,19 @@ export interface AntdwcElementOptions {
    * pointer handlers to it; a bare `<slot>` vnode is not a usable trigger.
    */
   wrapDefaultSlot?: boolean;
+  /**
+   * Render the host's light-DOM child nodes as Vue vnodes instead of a single
+   * native `<slot>` outlet. Carousel / Splitter count and index real children,
+   * which a single slot vnode cannot express. The trade-off is that the light
+   * DOM originals are not projected; simple presentational children only.
+   */
+  cloneDefaultChildren?: boolean;
+  /**
+   * With `cloneDefaultChildren`, wrap each cloned child in this component.
+   * Splitter only reads content from the child vnode's `children.default`
+   * slots object, so its light-DOM children must become `SplitterPanel` vnodes.
+   */
+  cloneChildComponent?: Component;
   /** Exposed methods of the wrapped component to mirror on the element. */
   expose?: string[];
   /** Override the event prefix; `false` keeps the original event names. */
@@ -328,6 +341,45 @@ function slotContent(host: HTMLElement): Map<string, boolean> {
   return slots;
 }
 
+/**
+ * CSS in an HTML attribute is a string; Vue props want `style` as an object
+ * here because upstream code spreads `node.props.style` when building items.
+ */
+function parseStyleAttr(text: string): Record<string, string> {
+  const style: Record<string, string> = {};
+  for (const declaration of text.split(';')) {
+    const colon = declaration.indexOf(':');
+    if (colon < 1) continue;
+    const name = declaration.slice(0, colon).trim();
+    const value = declaration.slice(colon + 1).trim();
+    if (name && value) style[name] = value;
+  }
+  return style;
+}
+
+/**
+ * Turn a light-DOM child node into a Vue vnode. Only presentational structure
+ * is copied: tag, attributes and text. Used by `cloneDefaultChildren`.
+ */
+function cloneNode(node: ChildNode, wrapper?: Component): VNode | string | null {
+  if (node.nodeType === Node.TEXT_NODE) {
+    return node.textContent?.trim() ? node.textContent : null;
+  }
+  if (node.nodeType !== Node.ELEMENT_NODE) return null;
+  const el = node as Element;
+  const props: Record<string, unknown> = {};
+  for (const attr of Array.from(el.attributes)) {
+    props[attr.name] = attr.name === 'style' ? parseStyleAttr(attr.value) : attr.value;
+  }
+  const children = Array.from(el.childNodes)
+    .map(child => cloneNode(child))
+    .filter((child): child is VNode | string => child !== null);
+  if (wrapper) {
+    return h(wrapper, props, {default: () => children});
+  }
+  return h(el.tagName.toLowerCase(), props, children);
+}
+
 function dispatch(host: HTMLElement, name: string, args: unknown[]): void {
   const detail = args.length <= 1 ? args[0] : args;
   host.dispatchEvent(new CustomEvent(name, {detail, bubbles: true, composed: true}));
@@ -412,9 +464,16 @@ export function defineAntdwcElement(
         // outlet for a slot that actually has content, so "slot present" checks
         // (icon-only buttons, Input prefix/suffix) keep their meaning.
         const available = slotContent(host);
-        const slotArgs: Record<string, () => VNode> = {};
+        const slotArgs: Record<string, () => any> = {};
         for (const name of slotNames) {
           if (!available.get(name)) continue;
+          if (name === 'default' && options.cloneDefaultChildren) {
+            slotArgs[name] = () =>
+              Array.from(host.childNodes as ChildNode[])
+                .map(node => cloneNode(node, options.cloneChildComponent))
+                .filter((child): child is VNode | string => child !== null);
+            continue;
+          }
           const outlet = h('slot', name === 'default' ? null : {name}) as VNode;
           slotArgs[name] =
             name === 'default' && options.wrapDefaultSlot
