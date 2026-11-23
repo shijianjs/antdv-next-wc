@@ -118,6 +118,15 @@ flowchart LR
 7.1 **包的 CSS 必须显式进站点。** `sideEffects` 写成 `"**/*.css"`；站点把包 alias 到源码入口时
    Vite 仍会丢掉 `antdwc.css`，所以 `site/src/main.ts` 额外显式 import 一次。少了这份 CSS，宿主
    `display: contents`、`antdwc-flex` 的 block 等默认规则全不生效，Layout 会整片塌掉。
+7.2 **Grid 的宿主盒与测试口径。** `antdwc-row` 宿主是 block，`antdwc-col` 是 `display: contents`：
+   Playwright 读 `antdwc-col` 的 `getBoundingClientRect().width` 永远是 0，要断言列宽必须进
+   `col.shadowRoot.querySelector('.ant-col')`。`gutter` 支持数字 / 响应式对象 / `[水平, 垂直]`；
+   `useBreakpoint` 没有 WC 等价 Hook，demo 用 `matchMedia` 复刻，description 必须写明不是等价 API。
+7.3 **Slider 的 marks 是一份完整的刻度表，不是可选提示。** 一个页面多个 Slider 不能共用一个
+   `marks`：列数滑块的 marks 是 `{0:2,…,5:12}`，间距滑块是 `{0:8,…,5:48}`，共用会把列数标签显示成
+   8/16/24。宿主 `.value` 只是初始值，用户拖动后不会反向写回 property；验收要读重算后的 DOM/文本，
+   不要断言 `host.value`。Playwright 要在宿主上真实点击轨道再按 `End`/方向键，直接
+   `shadowRoot.querySelector('.ant-slider').focus()` 收不到键盘事件。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

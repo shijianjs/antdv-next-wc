@@ -8,6 +8,7 @@ import { descriptionsDemos } from './descriptions'
 import { dividerDemos } from './divider'
 import { emptyDemos } from './empty'
 import { flexDemos } from './flex'
+import { gridDemos } from './grid'
 import { inputDemos } from './input'
 import { layoutDemos } from './layout'
 import { popoverDemos } from './popover'
@@ -29,6 +30,7 @@ const demos = [
   ...dividerDemos,
   ...emptyDemos,
   ...flexDemos,
+  ...gridDemos,
   ...inputDemos,
   ...layoutDemos,
   ...popoverDemos,

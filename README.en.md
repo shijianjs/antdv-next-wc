@@ -162,7 +162,7 @@ create<K extends keyof HTMLElementTagNameMap>(
 `packages/antdv-next-wc/src/elements/index.ts`, so element instances carry real prop types. There is
 no `el(tag: string, ...)` overload and no pile of small setters; slots use `slot(name, ...children)`.
 
-Affix / Alert / Avatar / Breadcrumb / Button / Checkbox / Descriptions / Divider / Empty / Flex / Input / Layout / Popover / Rate / Switch / Tag / Timeline have 172 migrated official demos (all seventeen components are complete);
+Affix / Alert / Avatar / Breadcrumb / Button / Checkbox / Descriptions / Divider / Empty / Flex / Grid / Input / Layout / Popover / Rate / Switch / Tag / Timeline have 185 migrated official demos (all eighteen components are complete);
 the rest stay listed with a “not migrated yet” note and a link to their Vue source. See [site/README.md](site/README.md) for the
 workflow.
 

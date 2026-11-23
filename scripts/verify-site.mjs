@@ -753,6 +753,91 @@ try {
     throw new Error(`fixed-sider viewport is wrong: ${JSON.stringify(fixedSiderViewport)}`)
   }
 
+  await page.goto(`${base}#/components/grid`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(700)
+  const grids = await page.evaluate(() => {
+    const panels = [...document.querySelectorAll('antdwc-card.demo-panel')]
+    const first = panels[0]
+    return {
+      demos: panels.length,
+      styles: document.querySelectorAll('#root [style]').length,
+      cols: first?.querySelectorAll('antdwc-col').length,
+      hostWidths: [...(first?.querySelectorAll('antdwc-col') ?? [])].map(host => host.getBoundingClientRect().width),
+      innerWidths: [...(first?.querySelectorAll('antdwc-col') ?? [])].map(host => host.shadowRoot?.querySelector('.ant-col')?.getBoundingClientRect().width),
+      errors: [...document.querySelectorAll('.demo-code-editor')].flatMap(editor => {
+        try {
+          new Function('create', 'slot', editor.value)
+          return []
+        } catch (error) {
+          return [String(error)]
+        }
+      }),
+    }
+  })
+  console.log('grid', JSON.stringify(grids))
+  await page.screenshot({path: 'docs/build/site-grid.png', fullPage: false})
+  if (grids.demos !== 13) throw new Error(`expected 13 grid demos, got ${grids.demos}`)
+  if (grids.styles) throw new Error(`grid demos leave light-DOM inline styles: ${grids.styles}`)
+  if (grids.errors.length) throw new Error(`grid demos do not parse:\n${grids.errors.join('\n')}`)
+  if (grids.cols !== 10) throw new Error(`basic grid should have 10 cols, got ${grids.cols}`)
+  if (grids.hostWidths.some(width => width !== 0)) {
+    throw new Error(`antdwc-col host should be display:contents, got widths ${JSON.stringify(grids.hostWidths)}`)
+  }
+  const firstColWidth = grids.innerWidths[0]
+  const lastColWidth = grids.innerWidths.at(-1)
+  if (!firstColWidth || Math.abs(firstColWidth - lastColWidth * 4) > 2) {
+    throw new Error(`grid spans collapsed: ${JSON.stringify({firstColWidth, lastColWidth})}`)
+  }
+
+  const gridRunErrors = []
+  for (let index = 0; index < grids.demos; index += 1) {
+    const panel = page.locator('antdwc-card.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) gridRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('grid run', JSON.stringify({errors: gridRunErrors}))
+  if (gridRunErrors.length) throw new Error(`grid playground failed:\n${gridRunErrors.join('\n')}`)
+
+  const gridPlayground = page.locator('antdwc-card.demo-panel').nth(11)
+  const gridSliders = gridPlayground.locator('antdwc-slider')
+  if (await gridSliders.count() !== 3) throw new Error('grid playground should expose 3 sliders')
+  console.log('grid playground before', await gridPlayground.evaluate(element => ({
+    cols: element.querySelectorAll('antdwc-col').length,
+    colSpan: element.querySelector('antdwc-col')?.span,
+    code: element.querySelector('.grid-code')?.textContent?.split('\n')[0],
+  })))
+  await gridSliders.nth(0).click({position: {x: 20, y: 16}})
+  await page.keyboard.press('End')
+  await page.waitForTimeout(250)
+  await gridSliders.nth(2).click({position: {x: 20, y: 16}})
+  await page.keyboard.press('End')
+  await page.waitForTimeout(300)
+  const gridPlaygroundAfter = await gridPlayground.evaluate(element => ({
+    cols: element.querySelectorAll('antdwc-col').length,
+    colSpan: element.querySelector('antdwc-col')?.span,
+    code: element.querySelector('.grid-code')?.textContent,
+    marks: [...(element.querySelectorAll('antdwc-slider')[2]?.shadowRoot?.querySelectorAll('.ant-slider-mark-text') ?? [])].map(node => node.textContent),
+  }))
+  console.log('grid playground after', JSON.stringify({
+    cols: gridPlaygroundAfter.cols,
+    colSpan: gridPlaygroundAfter.colSpan,
+    code: gridPlaygroundAfter.code?.split('\n')[0],
+    marks: gridPlaygroundAfter.marks,
+  }))
+  if (gridPlaygroundAfter.cols !== 24 || gridPlaygroundAfter.colSpan !== 2) {
+    throw new Error(`grid playground did not regenerate 12 columns: ${JSON.stringify(gridPlaygroundAfter)}`)
+  }
+  if (!gridPlaygroundAfter.code?.includes(':span="2"') || !gridPlaygroundAfter.code?.includes('gutter="[48, 16]"')) {
+    throw new Error(`grid playground code did not follow sliders: ${gridPlaygroundAfter.code?.split('\n')[0]}`)
+  }
+  if (gridPlaygroundAfter.marks.join(',') !== '2,3,4,6,8,12') {
+    throw new Error(`grid playground marks are wrong: ${gridPlaygroundAfter.marks.join(',')}`)
+  }
+  await gridPlayground.screenshot({path: 'docs/build/grid-playground.png'})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

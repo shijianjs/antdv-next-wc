@@ -34,6 +34,21 @@
     "wrap",
     "combination"
   ],
+  "grid": [
+    "basic",
+    "flex-align",
+    "flex-order",
+    "flex-stretch",
+    "flex",
+    "gutter",
+    "offset",
+    "playground",
+    "responsive-flex",
+    "responsive-more",
+    "responsive",
+    "sort",
+    "useBreakpoint"
+  ],
   "input": [
     "basic",
     "size",
