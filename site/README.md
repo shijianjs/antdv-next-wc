@@ -119,16 +119,16 @@ props，并 `Omit` 掉 `HTMLElement` 同名成员，避免 `VueElementConstructo
 
 ## 当前迁移进度
 
-上游 72 个组件、947 条 `<demo>`。已登记 **40** 条：
+上游 72 个组件、947 条 `<demo>`。已登记 **53** 条：
 
 | 组件 | 已迁移 | 上游总数 |
 | --- | --- | --- |
-| Button | 4 | 15 |
+| Button | 15 | 15 |
 | Divider | 9 | 9 |
-| Flex | 3 | 5 |
+| Flex | 5 | 5 |
 | Input | 24 | 24 |
 
-剩余 907 条按组件批次推进：每批先补 `<demo>` 的 `render` + `code`，再更新 `migrated.json`，
+剩余 894 条按组件批次推进：每批先补 `<demo>` 的 `render` + `code`，再更新 `migrated.json`，
 最后跑 `typecheck` / `build` / `verify-site`。完整清单在 `src/docs/catalog.json`。
 
 ## 命令

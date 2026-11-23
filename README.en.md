@@ -162,7 +162,7 @@ create<K extends keyof HTMLElementTagNameMap>(
 `packages/antdv-next-wc/src/elements/index.ts`, so element instances carry real prop types. There is
 no `el(tag: string, ...)` overload and no pile of small setters; slots use `slot(name, ...children)`.
 
-Button / Divider / Flex / Input have 40 migrated official demos (Divider and Input are complete);
+Button / Divider / Flex / Input have 53 migrated official demos (all four components are complete);
 the rest stay listed with a “not migrated yet” note and a link to their Vue source. See [site/README.md](site/README.md) for the
 workflow.
 

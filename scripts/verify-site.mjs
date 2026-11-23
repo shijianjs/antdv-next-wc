@@ -62,6 +62,19 @@ try {
     }),
   )
   if (buttonCodeErrors.length) throw new Error(`button demos do not parse:\n${buttonCodeErrors.join('\n')}`)
+  const buttonRunErrors = []
+  for (let index = 0; index < button.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(60)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) buttonRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('button run', JSON.stringify({errors: buttonRunErrors}))
+  if (buttonRunErrors.length) throw new Error(`button playground failed:\n${buttonRunErrors.join('\n')}`)
+  await page.reload({waitUntil: 'networkidle'})
+  await page.waitForTimeout(500)
   await page.locator('.demo-group').first().scrollIntoViewIfNeeded()
   await page.waitForTimeout(400)
   await page.screenshot({path: 'docs/build/site-button.png', fullPage: false})
@@ -131,6 +144,23 @@ try {
   if (divider.demos !== 9) throw new Error(`expected 9 divider demos, got ${divider.demos}`)
   if (divider.errors.length) throw new Error(`divider demos do not parse:\n${divider.errors.join('\n')}`)
 
+  await page.goto(`${base}#/components/flex`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const flex = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('flex', JSON.stringify(flex))
+  if (flex.demos !== 5) throw new Error(`expected 5 flex demos, got ${flex.demos}`)
+  if (flex.errors.length) throw new Error(`flex demos do not parse:\n${flex.errors.join('\n')}`)
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
@@ -151,7 +181,7 @@ try {
   await page.getByText('Input 输入框').click()
 
   if (home.cards < 72) throw new Error(`expected 72 component cards, got ${home.cards}`)
-  if (button.demos !== 4) throw new Error(`expected 4 button demos, got ${button.demos}`)
+  if (button.demos !== 15) throw new Error(`expected 15 button demos, got ${button.demos}`)
   if (button.toc < 10) throw new Error(`expected a populated TOC, got ${button.toc}`)
   if (playground.tokens < 20) throw new Error(`expected highlighted code tokens, got ${playground.tokens}`)
   if (!playground.edited || playground.error) {

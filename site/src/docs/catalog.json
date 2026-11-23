@@ -15,8 +15,19 @@
       "migratedDemos": [
         "basic",
         "color-variant",
+        "icon",
+        "icon-placement",
         "disabled",
-        "size"
+        "loading",
+        "ghost",
+        "size",
+        "danger",
+        "multiple",
+        "block",
+        "linear-gradient",
+        "chinese-space",
+        "style-class",
+        "_semantic"
       ],
       "demos": [
         {
@@ -379,8 +390,10 @@
       "demoCount": 5,
       "migratedDemos": [
         "basic",
+        "align",
         "gap",
-        "wrap"
+        "wrap",
+        "combination"
       ],
       "demos": [
         {

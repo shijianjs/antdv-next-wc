@@ -1,5 +1,21 @@
 {
-  "button": ["basic", "color-variant", "size", "disabled"],
+  "button": [
+    "basic",
+    "color-variant",
+    "icon",
+    "icon-placement",
+    "disabled",
+    "loading",
+    "ghost",
+    "size",
+    "danger",
+    "multiple",
+    "block",
+    "linear-gradient",
+    "chinese-space",
+    "style-class",
+    "_semantic"
+  ],
   "divider": [
     "horizontal",
     "with-text",
@@ -11,7 +27,7 @@
     "style-calss",
     "_semantic"
   ],
-  "flex": ["basic", "gap", "wrap"],
+  "flex": ["basic", "align", "gap", "wrap", "combination"],
   "input": [
     "basic",
     "size",

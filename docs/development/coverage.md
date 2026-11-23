@@ -32,10 +32,10 @@
 | 组件目录（站点导航） | 72 |
 | 分组 | 7 |
 | 官方 `<demo>` 条目 | 947 |
-| 已迁移为纯 WC demo | 40 |
-| 未迁移 | 907 |
+| 已迁移为纯 WC demo | 53 |
+| 未迁移 | 894 |
 
-已迁移：`button` 4/15、`divider` 9/9、`flex` 3/5、`input` 24/24。未迁移条目仍显示在组件页，折叠列出并链接到
+已迁移：`button` 15/15、`divider` 9/9、`flex` 5/5、`input` 24/24。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
 ## 已完成（67）
@@ -74,7 +74,7 @@ holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调�
 - `card`: `CardGrid` / `CardMeta`
 - `skeleton`: `SkeletonAvatar` / `SkeletonButton` / `SkeletonImage` / `SkeletonInput` / `SkeletonNode`
 - `statistic`: `StatisticTimer`
-- `input`: `InputGroup` / `InputOTP`
+- `input`: `InputGroup`
 - `steps` / `tabs` / `timeline` / `collapse` / `menu` / `breadcrumb` / `descriptions` / `select` 的子项
   已通过 `items` / `options` 字段覆盖，不再单独出标签。
 

@@ -178,7 +178,7 @@ export const AntdwcSwitch: AntdwcElement<typeof Switch> = element('antdwc-switch
 `Record<string, unknown>` 兜底，显式写 `VueElementConstructor<Record<string, unknown>>` 说明该组件
 确实没有可用 props 类型。
 
-当前已迁移 Button / Divider / Flex / Input 的 40 个官方 demo（Divider 与 Input 已全量完成），其余在上游清单里带「尚未迁移」
+当前已迁移 Button / Divider / Flex / Input 的 53 个官方 demo（这四个组件已全量完成），其余在上游清单里带「尚未迁移」
 标记并链到 Vue 源码。迁移方式与目录约定见 [site/README.md](site/README.md)。
 
 ## 仓库
