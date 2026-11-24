@@ -1,0 +1,46 @@
+.tree-demo-frame {
+  width: 100%;
+}
+
+.tree-demo-narrow {
+  width: 200px;
+}
+
+.tree-demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.tree-demo-search {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.tree-demo-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.tree-demo-control {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+}
+
+.tree-demo-control > span {
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+}
+
+.tree-demo-state {
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+  line-height: 20px;
+  min-height: 20px;
+}

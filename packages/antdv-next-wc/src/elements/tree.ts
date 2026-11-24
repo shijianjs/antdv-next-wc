@@ -9,6 +9,7 @@ import {element, type AntdwcElement} from './_define';
  */
 export const AntdwcTree: AntdwcElement<typeof Tree> = element('antdwc-tree', Tree, {
   slots: ['switcherLoadingIcon', 'switcherIcon', 'draggableIcon', 'icon', 'titleRender'],
+  expose: ['scrollTo'],
 });
 
 export const AntdwcTreeSelect: AntdwcElement<typeof TreeSelect> = element('antdwc-tree-select', TreeSelect, {

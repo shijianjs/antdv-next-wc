@@ -7033,6 +7033,188 @@ try {
   }
   await page.screenshot({path: 'docs/build/site-icon.png', fullPage: false})
 
+  await page.goto(`${base}#/components/tree`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(1200)
+  const treePage = await page.evaluate(() => ({
+    demos: Array.from(document.querySelectorAll('.demo-panel')).filter(panel => panel.querySelector('.demo-panel-title')).length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('tree', JSON.stringify(treePage))
+  if (treePage.demos !== 16) throw new Error(`expected 16 tree demos, got ${treePage.demos}`)
+  if (treePage.migration !== 0) throw new Error(`tree still has ${treePage.migration} unmigrated block(s)`)
+  if (treePage.errors.length) throw new Error(`tree demos do not parse:\n${treePage.errors.join('\n')}`)
+
+  {
+  const treePanels = page.locator('.demo-panel').filter({has: page.locator('.demo-panel-title')})
+  const treePreview = index => treePanels.nth(index).locator('.demo-panel-preview')
+  const treeRunErrors = []
+  for (let index = 0; index < treePage.demos; index += 1) {
+    const panel = treePanels.nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(150)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) treeRunErrors.push(`#${index + 1}: ${error.trim().slice(0, 500)}`)
+    await panel.getByText('重置', {exact: true}).click()
+    await page.waitForTimeout(120)
+  }
+  console.log('tree run', JSON.stringify({errors: treeRunErrors}))
+  if (treeRunErrors.length) throw new Error(`tree code snippets do not run:\n${treeRunErrors.join('\n')}`)
+
+  const treeState = async index => treePreview(index).locator('antdwc-tree').evaluateAll(hosts =>
+    hosts.map((host) => {
+      const root = host.shadowRoot
+      return {
+        nodes: root.querySelectorAll('.ant-tree-treenode').length,
+        checked: root.querySelectorAll('.ant-tree-treenode-checkbox-checked').length,
+        selected: root.querySelectorAll('.ant-tree-treenode-selected').length,
+        disabled: root.querySelectorAll('.ant-tree-treenode-disabled').length,
+        draggable: root.querySelectorAll('.ant-tree-treenode-draggable').length,
+        icons: root.querySelectorAll('.ant-tree-iconEle').length,
+        text: [...root.querySelectorAll('.ant-tree-title')].map(node => node.textContent).join(' ').replace(/\s+/g, ' ').trim().slice(0, 200),
+        width: getComputedStyle(host).width,
+      }
+    }))
+
+  const basic = await treeState(0)
+  console.log('tree basic', JSON.stringify(basic))
+  if (basic[0]?.nodes !== 7 || basic[0]?.checked < 2 || basic[0]?.selected !== 1 || basic[0]?.disabled !== 1) {
+    throw new Error(`tree basic is wrong: ${JSON.stringify(basic)}`)
+  }
+
+  const controlled = await treeState(1)
+  console.log('tree controlled', JSON.stringify(controlled))
+  if (controlled[0]?.nodes !== 13 || controlled[0]?.checked < 1) {
+    throw new Error(`tree controlled is wrong: ${JSON.stringify(controlled)}`)
+  }
+
+  const block = await treeState(11)
+  console.log('tree block-node', JSON.stringify(block))
+  if (block[0]?.nodes !== 4 || block[0]?.selected !== 1) {
+    throw new Error(`tree block-node is wrong: ${JSON.stringify(block)}`)
+  }
+
+  const multipleLine = await treeState(13)
+  console.log('tree multiple-line', JSON.stringify(multipleLine))
+  if (multipleLine[0]?.nodes !== 7 || multipleLine[0]?.width !== '200px' ||
+    !multipleLine[0]?.text.includes('very very very very long')) {
+    throw new Error(`tree multiple-line is wrong: ${JSON.stringify(multipleLine)}`)
+  }
+
+  const search = treePanels.nth(4)
+  await search.locator('antdwc-input-search input').fill('0-0')
+  await page.waitForTimeout(400)
+  const searchState = await search.locator('.tree-demo-state').textContent()
+  const searchHighlight = await treePreview(4).locator('antdwc-tree').evaluate(host => ({
+    highlights: [...host.shadowRoot.querySelectorAll('span')].filter(span => getComputedStyle(span).color === 'rgb(255, 85, 0)').length,
+    text: (host.shadowRoot.textContent ?? '').replace(/\s+/g, ' ').slice(0, 160),
+  }))
+  console.log('tree search', JSON.stringify({searchState, searchHighlight}))
+  if (searchState?.trim() !== 'expanded: 0-0' || searchHighlight.highlights < 1) {
+    throw new Error(`tree search is wrong: ${JSON.stringify({searchState, searchHighlight})}`)
+  }
+
+  const line = treePanels.nth(5)
+  const lineState = await treePreview(5).locator('antdwc-tree').evaluate(host => ({
+    showLine: host.shadowRoot.querySelectorAll('.ant-tree-show-line').length,
+    icons: host.shadowRoot.querySelectorAll('.ant-tree-iconEle .anticon, .ant-tree-iconEle').length,
+    text: (host.shadowRoot.textContent ?? '').replace(/\s+/g, ' ').slice(0, 160),
+  }))
+  console.log('tree line', JSON.stringify(lineState))
+  if (lineState.showLine < 1) throw new Error(`tree line is missing: ${JSON.stringify(lineState)}`)
+  await line.locator('antdwc-switch').nth(1).click()
+  await page.waitForTimeout(300)
+  const lineIcons = await treePreview(5).locator('antdwc-tree').evaluate(host =>
+    (host.shadowRoot.textContent ?? '').includes('☺'))
+  console.log('tree line icons', JSON.stringify({lineIcons}))
+  if (!lineIcons) throw new Error('tree line showIcon did not add icons')
+  await line.locator('antdwc-select input').click()
+  await page.waitForTimeout(300)
+  await line.locator('.ant-select-dropdown .ant-select-item-option').filter({hasText: 'Custom icon'}).click()
+  await page.waitForTimeout(300)
+  const lineLeaf = await treePreview(5).locator('antdwc-tree').evaluate(host =>
+    (host.shadowRoot.textContent ?? '').includes('✓'))
+  console.log('tree line custom leaf', JSON.stringify({lineLeaf}))
+  if (!lineLeaf) throw new Error('tree line custom leaf icon did not render')
+
+  const customized = await treeState(6)
+  console.log('tree customized-icon', JSON.stringify(customized))
+  if (customized[0]?.nodes !== 4 || customized[0]?.selected !== 1 || customized[0]?.icons < 3) {
+    throw new Error(`tree customized-icon is wrong: ${JSON.stringify(customized)}`)
+  }
+
+  const directory = await treeState(7)
+  console.log('tree directory', JSON.stringify(directory))
+  if (directory[0]?.nodes !== 7 || directory[0]?.draggable < 1 || !directory[0]?.text.includes('▣')) {
+    throw new Error(`tree directory is wrong: ${JSON.stringify(directory)}`)
+  }
+
+  const switcher = await treeState(8)
+  const switcherText = await treePreview(8).locator('antdwc-tree').evaluate(host =>
+    [...host.shadowRoot.querySelectorAll('.ant-tree-switcher')].map(node => node.textContent).join(''))
+  console.log('tree switcher-icon', JSON.stringify({switcher, switcherText}))
+  if (switcher[0]?.nodes !== 7 || !switcherText.includes('⌄')) {
+    throw new Error(`tree switcher-icon is wrong: ${JSON.stringify({switcher, switcherText})}`)
+  }
+
+  const virtual = await treeState(9)
+  console.log('tree virtual-scroll', JSON.stringify(virtual))
+  if (!virtual[0] || virtual[0].nodes < 5 || virtual[0].nodes >= 10000) {
+    throw new Error(`tree virtual-scroll is wrong: ${JSON.stringify(virtual)}`)
+  }
+
+  const scroll = treePanels.nth(10)
+  await scroll.locator('.demo-panel-preview antdwc-button').first().click()
+  await page.waitForTimeout(500)
+  const scrollText = await treePreview(10).locator('antdwc-tree').evaluate(host =>
+    (host.shadowRoot.textContent ?? '').replace(/\s+/g, ' '))
+  console.log('tree scroll-to', JSON.stringify({scrollText: scrollText.slice(-60)}))
+  if (!scrollText.includes('0-1-1-1-1')) throw new Error('tree scroll-to did not reveal the target')
+
+  const bigData = await treeState(12)
+  console.log('tree big-data', JSON.stringify(bigData))
+  if (!bigData[0] || bigData[0].nodes < 10 || bigData[0].nodes >= 10000) {
+    throw new Error(`tree big-data is wrong: ${JSON.stringify(bigData)}`)
+  }
+
+  const draggable = await treeState(2)
+  console.log('tree draggable', JSON.stringify(draggable))
+  if (draggable[0]?.nodes !== 10 || draggable[0]?.draggable < 1) {
+    throw new Error(`tree draggable is wrong: ${JSON.stringify(draggable)}`)
+  }
+
+  const styleClass = await treePreview(14).locator('antdwc-tree').evaluateAll(hosts =>
+    hosts.map(host => ({
+      border: getComputedStyle(host.shadowRoot.querySelector('.ant-tree')).borderColor,
+      items: host.shadowRoot.querySelectorAll('.tree-demo-item').length,
+      nodes: host.shadowRoot.querySelectorAll('.ant-tree-treenode').length,
+    })))
+  console.log('tree style-class', JSON.stringify(styleClass))
+  if (styleClass.length !== 2 || styleClass[0].border !== 'rgb(217, 217, 217)' ||
+    styleClass[1].border !== 'rgb(229, 217, 242)' || styleClass[1].items < 1) {
+    throw new Error(`tree style-class is wrong: ${JSON.stringify(styleClass)}`)
+  }
+
+  const semantic = await treePreview(15).locator('antdwc-tree').evaluate(host => {
+    const root = host.shadowRoot
+    const item = root.querySelector('.tree-demo-semantic-item')
+    return {
+      border: getComputedStyle(root.querySelector('.ant-tree')).borderColor,
+      itemBackground: item ? getComputedStyle(item).backgroundColor : '',
+      icon: root.querySelector('.tree-demo-semantic-icon')?.getBoundingClientRect().width ?? 0,
+      title: root.querySelector('.tree-demo-semantic-title')?.getBoundingClientRect().width ?? 0,
+      switcher: root.querySelector('.tree-demo-semantic-switcher')?.getBoundingClientRect().width ?? 0,
+    }
+  })
+  console.log('tree semantic', JSON.stringify(semantic))
+  if (semantic.border !== 'rgb(145, 202, 255)' || semantic.itemBackground !== 'rgb(246, 255, 237)' ||
+    semantic.icon < 1 || semantic.title < 1 || semantic.switcher < 1) {
+    throw new Error(`tree semantic classes are wrong: ${JSON.stringify(semantic)}`)
+  }
+  await page.screenshot({path: 'docs/build/site-tree.png', fullPage: false})
+  }
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

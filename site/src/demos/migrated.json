@@ -870,12 +870,30 @@
     "maxCount",
     "style-class",
     "_semantic"
-+  ],
-+  "icon": [
-+    "basic",
-+    "two-tone",
-+    "custom",
-+    "iconfont",
-+    "scriptUrl"
-   ]
- }
+  ],
+  "icon": [
+    "basic",
+    "two-tone",
+    "custom",
+    "iconfont",
+    "scriptUrl"
+  ],
+  "tree": [
+    "basic",
+    "basic-controlled",
+    "draggable",
+    "dynamic",
+    "search",
+    "line",
+    "customized-icon",
+    "directory",
+    "switcher-icon",
+    "virtual-scroll",
+    "scroll-to",
+    "block-node",
+    "big-data",
+    "multiple-line",
+    "style-class",
+    "_semantic"
+  ]
+}
