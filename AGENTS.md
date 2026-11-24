@@ -222,6 +222,12 @@ flowchart LR
    不可用，label 只能用文本（图标用 emoji 占位）。单 Radio 用 `antdwc-update-checked`（detail 布尔），
    RadioGroup 用 `antdwc-change`（detail 是 `{target: {value}}`）。按钮选项的选中类是
    `.ant-radio-button-wrapper-checked`，普通选项才是 `.ant-radio-wrapper-checked`，验收按形态分开查。
+7.22 **QRCode 的插槽全关，`statusRender` 不可用。** 包装声明 `slots: []`，自定义状态只能退回组件自带的
+   `loading` / `expired` / `scanned` 覆盖层；`expired` 的内置刷新按钮发 `antdwc-refresh`，监听后把
+   `status` 改回 `active` 即可。图标用内联 SVG data URI，别用跨域 URL：canvas 会被污染，
+   `toDataURL` 直接抛安全错误，下载 demo 就失效。canvas / svg 原生节点都在 shadow 里，导出要走
+   `qrcode.shadowRoot.querySelector('canvas' | 'svg')`。语义只有 `root` / `cover`，`styles` 的函数形式
+   （含 `cover.color`）在 QRCode 上可用。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

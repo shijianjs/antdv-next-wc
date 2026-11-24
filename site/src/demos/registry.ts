@@ -18,6 +18,7 @@ import { layoutDemos } from './layout'
 import { popoverDemos } from './popover'
 import { popconfirmDemos } from './popconfirm'
 import { progressDemos } from './progress'
+import { qrCodeDemos } from './qr-code'
 import { radioDemos } from './radio'
 import { rateDemos } from './rate'
 import { resultDemos } from './result'
@@ -54,6 +55,7 @@ const demos = [
   ...popconfirmDemos,
   ...popoverDemos,
   ...progressDemos,
+  ...qrCodeDemos,
   ...radioDemos,
   ...rateDemos,
   ...resultDemos,

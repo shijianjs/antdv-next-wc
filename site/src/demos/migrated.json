@@ -193,6 +193,20 @@
     "_semantic",
     "_semantic_group"
   ],
+  "qr-code": [
+    "base",
+    "icon",
+    "status",
+    "customStatusRender",
+    "type",
+    "customSize",
+    "customColor",
+    "download",
+    "errorLevel",
+    "Popover",
+    "style-class",
+    "_semantic"
+  ],
   "empty": [
     "basic",
     "simple",

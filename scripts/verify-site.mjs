@@ -2405,6 +2405,148 @@ try {
   await radioPanels.nth(3).screenshot({path: 'docs/build/radio-more.png'})
   await radioPanels.nth(11).screenshot({path: 'docs/build/radio-semantic.png'})
 
+  await page.goto(`${base}#/components/qr-code`, {waitUntil: 'networkidle'})
+  await page.waitForSelector('antdwc-card.demo-panel')
+  await page.waitForTimeout(400)
+  const qrPanels = page.locator('antdwc-card.demo-panel')
+  const qrCodeCount = await qrPanels.count()
+  const qrCounts = {
+    qrs: await page.locator('antdwc-qrcode').count(),
+    canvas: await page.locator('antdwc-qrcode canvas').count(),
+    svg: await page.locator('antdwc-qrcode svg').count(),
+    styles: await page.evaluate(() => document.querySelectorAll('#root [style]').length),
+  }
+  console.log('qr-code', JSON.stringify({panels: qrCodeCount, ...qrCounts}))
+  if (qrCodeCount !== 12) throw new Error(`expected 12 qr-code demos, got ${qrCodeCount}`)
+  if (qrCounts.qrs !== 20 || qrCounts.canvas < 18 || qrCounts.svg < 2) {
+    throw new Error(`unexpected qr-code renderer counts: ${JSON.stringify(qrCounts)}`)
+  }
+  if (qrCounts.styles !== 0) throw new Error('qr-code demos leave light-DOM inline styles')
+
+  await qrPanels.nth(0).locator('antdwc-input input').fill('https://example.com/updated')
+  await page.waitForTimeout(250)
+  const qrBase = await qrPanels.nth(0).evaluate(panel => {
+    const qr = panel.querySelector('antdwc-qrcode')
+    return {value: qr?.value, canvas: !!qr?.shadowRoot?.querySelector('canvas')}
+  })
+  console.log('qr-code base', JSON.stringify(qrBase))
+  if (qrBase.value !== 'https://example.com/updated' || !qrBase.canvas) {
+    throw new Error(`qr-code base input did not drive value: ${JSON.stringify(qrBase)}`)
+  }
+
+  const expiredQr = qrPanels.nth(2).locator('antdwc-qrcode').nth(2)
+  await expiredQr.locator('button').click()
+  await page.waitForTimeout(300)
+  const qrStatus = await expiredQr.evaluate(qr => ({
+    status: qr.status,
+    canvas: !!qr.shadowRoot?.querySelector('canvas'),
+    cover: !!qr.shadowRoot?.querySelector('.ant-qrcode-cover'),
+  }))
+  console.log('qr-code status', JSON.stringify(qrStatus))
+  if (qrStatus.status !== 'active' || !qrStatus.canvas || qrStatus.cover) {
+    throw new Error(`qr-code refresh did not restore active: ${JSON.stringify(qrStatus)}`)
+  }
+
+  const qrSizePanel = qrPanels.nth(5)
+  const qrLarger = qrSizePanel.locator('antdwc-button').filter({hasText: 'Larger'})
+  await qrLarger.locator('button').click()
+  await page.waitForTimeout(120)
+  await qrLarger.locator('button').click()
+  await page.waitForTimeout(250)
+  const qrSize = await qrSizePanel.evaluate(panel => {
+    const qr = panel.querySelector('antdwc-qrcode')
+    return {size: qr?.size, iconSize: qr?.iconSize, width: qr?.getBoundingClientRect().width}
+  })
+  console.log('qr-code size', JSON.stringify(qrSize))
+  if (qrSize.size !== 180 || qrSize.iconSize !== 45 || Math.abs((qrSize.width ?? 0) - 180) > 2) {
+    throw new Error(`qr-code size controls failed: ${JSON.stringify(qrSize)}`)
+  }
+
+  const qrDownloadPanel = qrPanels.nth(7)
+  await qrDownloadPanel.locator('antdwc-segmented').getByText('svg', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const qrDownloadPromise = page.waitForEvent('download')
+  await qrDownloadPanel.locator('antdwc-button').filter({hasText: 'Download'}).locator('button').click()
+  const qrDownload = await qrDownloadPromise
+  const qrFileName = qrDownload.suggestedFilename()
+  await qrDownload.cancel()
+  console.log('qr-code download', qrFileName)
+  if (!qrFileName.endsWith('.svg')) throw new Error(`qr-code svg download failed: ${qrFileName}`)
+
+  const qrPopoverPanel = qrPanels.nth(9)
+  await qrPopoverPanel.locator('antdwc-button').filter({hasText: 'Hover me'}).hover()
+  await page.waitForTimeout(400)
+  const qrPopover = await qrPopoverPanel.evaluate(panel => {
+    const popover = panel.querySelector('antdwc-popover')
+    const popup = popover?.shadowRoot?.querySelector('.ant-popover')
+    return {
+      qr: !!panel.querySelector('antdwc-qrcode'),
+      popupWidth: popup?.getBoundingClientRect().width,
+      popupVisible: popup ? getComputedStyle(popup).display !== 'none' : false,
+    }
+  })
+  console.log('qr-code popover', JSON.stringify(qrPopover))
+  if (!qrPopover.qr || !qrPopover.popupVisible || (qrPopover.popupWidth ?? 0) < 150) {
+    throw new Error(`qr-code popover content did not open: ${JSON.stringify(qrPopover)}`)
+  }
+
+  const qrStyles = await qrPanels.nth(10).evaluate(panel =>
+    [...panel.querySelectorAll('antdwc-qrcode')].map(qr => {
+      const root = qr.shadowRoot?.querySelector('.ant-qrcode')
+      const cover = qr.shadowRoot?.querySelector('.ant-qrcode-cover')
+      return {
+        rootBorder: root ? getComputedStyle(root).border : '',
+        rootBackground: root ? getComputedStyle(root).backgroundColor : '',
+        coverColor: cover ? getComputedStyle(cover).color : '',
+      }
+    }),
+  )
+  console.log('qr-code styles', JSON.stringify(qrStyles))
+  if (!qrStyles[0].rootBorder.includes('1px solid rgb(145, 202, 255)')
+    || !qrStyles[0].rootBackground.includes('230, 244, 255')) {
+    throw new Error(`qr-code object styles are wrong: ${JSON.stringify(qrStyles[0])}`)
+  }
+  if (!qrStyles[1].rootBorder.includes('1px dashed rgb(255, 163, 158)')
+    || !qrStyles[1].coverColor.includes('207, 19, 34')) {
+    throw new Error(`qr-code function styles are wrong: ${JSON.stringify(qrStyles[1])}`)
+  }
+
+  const qrSemantic = await qrPanels.nth(11).evaluate(panel => {
+    const qr = panel.querySelector('antdwc-qrcode')
+    const root = qr?.shadowRoot?.querySelector('.qr-semantic-root')
+    return {border: root ? getComputedStyle(root).border : '', status: qr?.status}
+  })
+  console.log('qr-code semantic', JSON.stringify(qrSemantic))
+  if (!qrSemantic.border.includes('1px solid rgb(183, 235, 143)') || qrSemantic.status !== 'loading') {
+    throw new Error(`qr-code semantic styles are wrong: ${JSON.stringify(qrSemantic)}`)
+  }
+
+  const qrCodeErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (qrCodeErrors.length) throw new Error(`qr-code demos do not parse:\n${qrCodeErrors.join('\n')}`)
+  const qrRunErrors = []
+  for (let index = 0; index < qrCodeCount; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) qrRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('qr-code run', JSON.stringify({errors: qrRunErrors}))
+  if (qrRunErrors.length) throw new Error(`qr-code playground failed:\n${qrRunErrors.join('\n')}`)
+  await qrPanels.first().screenshot({path: 'docs/build/qr-code-basic.png'})
+  await qrPanels.nth(2).screenshot({path: 'docs/build/qr-code-status.png'})
+  await qrPanels.nth(10).screenshot({path: 'docs/build/qr-code-style.png'})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
