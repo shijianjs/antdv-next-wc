@@ -1,0 +1,57 @@
+.input-number-demo-column,
+.input-number-demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.input-number-demo-status {
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.input-number-demo-digit {
+  width: 200px;
+}
+
+.input-number-demo-variant,
+.input-number-demo-wide,
+.input-number-demo-semantic {
+  width: 200px;
+}
+
+.input-number-demo-spinner {
+  width: 150px;
+}
+
+.input-number-demo-form {
+  max-width: 320px;
+}
+
+.input-number-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: #595959;
+}
+
+.input-number-demo-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.input-number-demo-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.input-number-demo-shard {
+  border: 1px solid #1677ff;
+  border-radius: 8px;
+  width: 200px;
+}

@@ -4655,6 +4655,104 @@ try {
   await splitterPanels.nth(6).screenshot({path: 'docs/build/splitter-group.png'})
   await splitterPanels.nth(10).screenshot({path: 'docs/build/splitter-style.png'})
 
+  await page.goto(`${base}#/components/slider`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const sliders = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    hosts: document.querySelectorAll('antdwc-slider').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('slider', JSON.stringify(sliders))
+  const sliderDetails = await page.evaluate(() => {
+    const basic = document.querySelectorAll('.demo-panel')[0]
+    const hosts = Array.from(basic.querySelectorAll('antdwc-slider'))
+    return {
+      values: hosts.map(host => host.value),
+      disabled: hosts.map(host => host.disabled),
+      rails: hosts.map(host => host.shadowRoot?.querySelectorAll('.ant-slider-rail').length ?? 0),
+      verticalHeights: Array.from(document.querySelectorAll('.demo-panel')[6].querySelectorAll('antdwc-slider'))
+        .map(host => Math.round(host.getBoundingClientRect().height)),
+      marks: Array.from(document.querySelectorAll('antdwc-slider'))
+        .reduce((sum, host) => sum + (host.shadowRoot?.querySelectorAll('.ant-slider-mark-text').length ?? 0), 0),
+    }
+  })
+  console.log('slider details', JSON.stringify(sliderDetails))
+  if (sliders.demos !== 15) throw new Error(`expected 15 slider demos, got ${sliders.demos}`)
+  if (sliders.errors.length) throw new Error(`slider demos do not parse:\n${sliders.errors.join('\n')}`)
+  if (sliderDetails.rails.some(count => count !== 1)) throw new Error(`slider rails missing: ${JSON.stringify(sliderDetails.rails)}`)
+  if (sliderDetails.verticalHeights.some(height => height < 250)) {
+    throw new Error(`vertical sliders collapsed: ${JSON.stringify(sliderDetails.verticalHeights)}`)
+  }
+  if (!sliderDetails.marks) throw new Error('slider marks did not render')
+  const sliderRunErrors = []
+  for (let index = 0; index < sliders.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) sliderRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('slider run', JSON.stringify({errors: sliderRunErrors}))
+  if (sliderRunErrors.length) throw new Error(`slider playground failed:\n${sliderRunErrors.join('\n')}`)
+  await page.locator('.demo-panel').nth(0).locator('antdwc-switch .ant-switch').click()
+  await page.waitForTimeout(120)
+  const sliderDisabled = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-panel')[0].querySelectorAll('antdwc-slider'))
+      .every(host => host.disabled === true))
+  console.log('slider disabled', sliderDisabled)
+  if (!sliderDisabled) throw new Error('slider switch did not disable both sliders')
+
+  await page.goto(`${base}#/components/input-number`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const numbers = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    hosts: document.querySelectorAll('antdwc-input-number').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('input-number', JSON.stringify(numbers))
+  if (numbers.demos !== 17) throw new Error(`expected 17 input-number demos, got ${numbers.demos}`)
+  if (numbers.errors.length) throw new Error(`input-number demos do not parse:\n${numbers.errors.join('\n')}`)
+  const numberRunErrors = []
+  for (let index = 0; index < numbers.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) numberRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('input-number run', JSON.stringify({errors: numberRunErrors}))
+  if (numberRunErrors.length) throw new Error(`input-number playground failed:\n${numberRunErrors.join('\n')}`)
+  const numberBasic = page.locator('.demo-panel').nth(0).locator('antdwc-input-number')
+  const beforeStep = await numberBasic.evaluate(host => host.value)
+  await numberBasic.locator('input').hover()
+  await page.waitForTimeout(200)
+  await numberBasic.locator('.ant-input-number-action-up').click()
+  await page.waitForTimeout(120)
+  const afterStep = await numberBasic.evaluate(host => host.value)
+  console.log('input-number step', JSON.stringify({before: beforeStep, after: afterStep}))
+  if (!(afterStep > beforeStep)) throw new Error(`input-number step handler did not update the value: ${beforeStep} -> ${afterStep}`)
+  const numberSizes = await page.locator('.demo-panel').nth(1).locator('antdwc-input-number').evaluateAll(hosts =>
+    hosts.map(host => Math.round(host.getBoundingClientRect().height)))
+  console.log('input-number sizes', JSON.stringify(numberSizes))
+  if (numberSizes.join(',') !== '40,32,24') throw new Error(`input-number sizes are wrong: ${numberSizes.join(',')}`)
+  await page.screenshot({path: 'docs/build/site-slider-input-number.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

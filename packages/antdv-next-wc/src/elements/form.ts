@@ -240,6 +240,7 @@ const FormItemBridge = defineComponent({
     required: {type: Boolean, default: false},
     validateTrigger: {type: [String, Array, Boolean], default: 'change'},
     validateFirst: {type: [Boolean, String], default: false},
+    validateStatus: {type: String, default: undefined},
     help: {type: String, default: ''},
     layout: {type: String, default: undefined},
     labelCol: {type: Object as PropType<Record<string, any>>, default: undefined},
@@ -270,6 +271,7 @@ const FormItemBridge = defineComponent({
       if (errors.value.length) return 'error';
       return validating.value ? 'validating' : '';
     });
+    const feedbackStatus = computed(() => props.validateStatus || status.value);
     const help = computed(() => errors.value[0] ?? props.help);
 
     function collectRules(trigger?: string): AntdwcFormRule[] {
@@ -430,7 +432,7 @@ const FormItemBridge = defineComponent({
           label: props.label || undefined,
           name: props.name,
           required: props.required,
-          validateStatus: status.value || undefined,
+          validateStatus: feedbackStatus.value || undefined,
           help: help.value || undefined,
           layout: layout.value,
           labelCol: labelCol.value,

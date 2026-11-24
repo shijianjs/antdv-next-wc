@@ -561,5 +561,41 @@
     "placement",
     "style-class",
     "_semantic"
+  ],
+  "slider": [
+    "basic",
+    "input-number",
+    "icon-slider",
+    "tip-formatter",
+    "event",
+    "mark",
+    "vertical",
+    "show-tooltip",
+    "reverse",
+    "draggableTrack",
+    "multiple",
+    "editable",
+    "disabled-handle",
+    "style-class",
+    "_semantic"
+  ],
+  "input-number": [
+    "basic",
+    "size",
+    "disabled",
+    "digit",
+    "formatter",
+    "keyboard",
+    "change-on-wheel",
+    "variant",
+    "spinner",
+    "out-of-range",
+    "presuffix",
+    "allow-clear",
+    "status",
+    "focus",
+    "style-class",
+    "feedback-suffix-debug",
+    "_semantic"
   ]
 }

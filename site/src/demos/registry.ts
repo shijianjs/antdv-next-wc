@@ -19,6 +19,7 @@ import { floatButtonDemos } from './float-button'
 import { flexDemos } from './flex'
 import { gridDemos } from './grid'
 import { inputDemos } from './input'
+import { inputNumberDemos } from './input-number'
 import { layoutDemos } from './layout'
 import { popoverDemos } from './popover'
 import { paginationDemos } from './pagination'
@@ -32,6 +33,7 @@ import { segmentedDemos } from './segmented'
 import { statisticDemos } from './statistic'
 import { masonryDemos } from './masonry'
 import { skeletonDemos } from './skeleton'
+import { sliderDemos } from './slider'
 import { spinDemos } from './spin'
 import { splitterDemos } from './splitter'
 import { stepsDemos } from './steps'
@@ -67,6 +69,7 @@ const demos = [
   ...floatButtonDemos,
   ...gridDemos,
   ...inputDemos,
+  ...inputNumberDemos,
   ...layoutDemos,
   ...paginationDemos,
   ...popconfirmDemos,
@@ -80,6 +83,7 @@ const demos = [
   ...statisticDemos,
   ...masonryDemos,
   ...skeletonDemos,
+  ...sliderDemos,
   ...spinDemos,
   ...splitterDemos,
   ...stepsDemos,

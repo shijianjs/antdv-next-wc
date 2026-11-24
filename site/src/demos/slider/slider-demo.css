@@ -1,0 +1,135 @@
+.slider-demo-basic,
+.slider-demo-stack,
+.slider-demo-marks,
+.slider-demo-semantic {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.slider-demo-basic > span {
+  font-size: 14px;
+}
+
+.slider-demo-basic > antdwc-slider,
+.slider-demo-stack > antdwc-slider,
+.slider-demo-marks > antdwc-slider {
+  display: block;
+  width: 100%;
+}
+
+.slider-demo-status {
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.slider-demo-heading {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.slider-demo-marks antdwc-slider {
+  margin-bottom: 4px;
+}
+
+.slider-demo-sync {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.slider-demo-sync-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  gap: 24px;
+  align-items: center;
+  width: 100%;
+}
+
+.slider-demo-sync-slider {
+  width: 100%;
+}
+
+.slider-demo-icons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.slider-demo-icons antdwc-slider {
+  display: block;
+  flex: 1;
+}
+
+.slider-demo-face {
+  font-size: 20px;
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.25);
+}
+
+.slider-demo-face.is-active {
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.slider-demo-vertical-row {
+  display: flex;
+  gap: 56px;
+  align-items: flex-start;
+}
+
+.slider-demo-vertical {
+  width: 80px;
+  height: 300px;
+}
+
+.slider-demo-vertical antdwc-slider {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.slider-demo-handles {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.slider-demo-handle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.slider-demo-custom {
+  width: 300px;
+}
+
+.slider-demo-custom-vertical {
+  width: 100px;
+}
+
+.slider-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: #595959;
+}
+
+.slider-demo-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.slider-demo-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 8px;
+  border-radius: 2px;
+}
