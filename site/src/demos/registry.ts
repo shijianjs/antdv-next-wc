@@ -10,6 +10,7 @@ import { breadcrumbDemos } from './breadcrumb'
 import { buttonDemos } from './button'
 import { calendarDemos } from './calendar'
 import { cardDemos } from './card'
+import { cascaderDemos } from './cascader'
 import { checkboxDemos } from './checkbox'
 import { collapseDemos } from './collapse'
 import { descriptionsDemos } from './descriptions'
@@ -71,6 +72,7 @@ const demos = [
   ...calendarDemos,
   ...cardDemos,
   ...carouselDemos,
+  ...cascaderDemos,
   ...checkboxDemos,
   ...collapseDemos,
   ...descriptionsDemos,

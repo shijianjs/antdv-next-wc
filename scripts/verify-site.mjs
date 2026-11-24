@@ -6377,6 +6377,275 @@ try {
   }
   await page.screenshot({path: 'docs/build/site-menu.png', fullPage: false})
 
+  await page.goto(`${base}#/components/cascader`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(900)
+  const cascaderPage = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('cascader', JSON.stringify(cascaderPage))
+  if (cascaderPage.demos !== 21) throw new Error(`expected 21 cascader demos, got ${cascaderPage.demos}`)
+  if (cascaderPage.migration !== 0) throw new Error(`cascader still has ${cascaderPage.migration} unmigrated block(s)`)
+  if (cascaderPage.errors.length) throw new Error(`cascader demos do not parse:\n${cascaderPage.errors.join('\n')}`)
+  const cascaderRunErrors = []
+  for (let index = 0; index < cascaderPage.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(120)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) cascaderRunErrors.push(`#${index + 1}: ${error.trim().slice(0, 500)}`)
+  }
+  console.log('cascader run', JSON.stringify({errors: cascaderRunErrors}))
+  if (cascaderRunErrors.length) throw new Error(`cascader playground failed:\n${cascaderRunErrors.join('\n')}`)
+
+  const cascaderDemoPanel = index => page.locator('.demo-panel').nth(index).locator('.demo-panel-preview')
+  const cascaderHosts = index => cascaderDemoPanel(index).locator('antdwc-cascader')
+  const cascaderHost = index => cascaderHosts(index).first()
+  const cascaderState = index => cascaderDemoPanel(index).innerText().then(text => text.replace(/\s+/g, ' '))
+  const cascaderFocus = async index => {
+    await cascaderDemoPanel(index).evaluate(element => element.scrollIntoView({block: 'center'}))
+    await page.waitForTimeout(250)
+  }
+  const cascaderItem = (host, label) => host.locator('.ant-cascader-menu-item')
+    .filter({hasText: new RegExp(`^${label}$`)}).first()
+  const openCascader = async index => {
+    await cascaderFocus(index)
+    await cascaderHost(index).click()
+    await page.waitForTimeout(300)
+  }
+  const cascaderSelections = index => cascaderHosts(index).evaluateAll(hosts => hosts.map(host =>
+    [...host.shadowRoot.querySelectorAll('.ant-select-content, .ant-select-selection-item')]
+      .map(node => ({text: node.textContent, title: node.getAttribute('title')}))))
+
+  await openCascader(0)
+  for (const label of ['Zhejiang', 'Hangzhou', 'West Lake']) {
+    await cascaderItem(cascaderHost(0), label).click()
+    await page.waitForTimeout(220)
+  }
+  const basicState = await cascaderState(0)
+  const basicSelection = (await cascaderSelections(0))[0][0]?.text
+  console.log('cascader basic', JSON.stringify({basicState, basicSelection}))
+  if (basicState !== 'value: ["zhejiang","hangzhou","xihu"]') throw new Error(`cascader basic state is wrong: ${basicState}`)
+  if (basicSelection !== 'Zhejiang / Hangzhou / West Lake') throw new Error(`cascader basic label is wrong: ${basicSelection}`)
+
+  const defaultSelection = (await cascaderSelections(1))[0][0]
+  console.log('cascader default', JSON.stringify(defaultSelection))
+  if (defaultSelection?.title !== 'Zhejiang / Hangzhou / West Lake') {
+    throw new Error(`cascader default value is wrong: ${JSON.stringify(defaultSelection)}`)
+  }
+
+  await cascaderFocus(2)
+  const triggerLink = cascaderHost(2).locator('a').last()
+  await triggerLink.click()
+  await page.waitForTimeout(300)
+  const triggerGeometry = await cascaderHost(2).evaluate(host => {
+    const popup = host.shadowRoot.querySelector('.ant-cascader-menus')
+    return {host: host.getBoundingClientRect().x, popup: popup?.getBoundingClientRect().x ?? 0}
+  })
+  if (Math.abs(triggerGeometry.host - triggerGeometry.popup) > 24) {
+    throw new Error(`cascader custom trigger popup is not anchored: ${JSON.stringify(triggerGeometry)}`)
+  }
+  for (const label of ['Zhejiang', 'Hangzhou']) {
+    await cascaderItem(cascaderHost(2), label).click()
+    await page.waitForTimeout(220)
+  }
+  const triggerState = await cascaderState(2)
+  console.log('cascader custom trigger', JSON.stringify({triggerGeometry, triggerState}))
+  if (triggerState !== 'Zhejiang, Hangzhou') throw new Error(`cascader custom trigger state is wrong: ${triggerState}`)
+
+  await openCascader(4)
+  const disabledOption = await cascaderItem(cascaderHost(4), 'Jiangsu').getAttribute('class')
+  console.log('cascader disabled option', disabledOption)
+  if (!disabledOption?.includes('ant-cascader-menu-item-disabled')) {
+    throw new Error(`cascader disabled option lost its class: ${disabledOption}`)
+  }
+
+  await openCascader(5)
+  await cascaderItem(cascaderHost(5), 'Zhejiang').click()
+  await page.waitForTimeout(300)
+  const changeOnSelect = await cascaderState(5)
+  console.log('cascader change-on-select', changeOnSelect)
+  if (changeOnSelect !== 'value: ["zhejiang"]') throw new Error(`cascader changeOnSelect state is wrong: ${changeOnSelect}`)
+
+  await openCascader(6)
+  await cascaderItem(cascaderHost(6), 'Light').locator('.ant-cascader-menu-item-content').click()
+  await page.waitForTimeout(350)
+  for (const label of ['Number 0', 'Number 1']) {
+    await cascaderItem(cascaderHost(6), label).locator('.ant-cascader-checkbox').click()
+    await page.waitForTimeout(220)
+  }
+  const multipleState = await cascaderState(6)
+  const multipleCheckboxes = await cascaderHost(6).locator('.ant-cascader-checkbox').count()
+  console.log('cascader multiple', JSON.stringify({multipleState, multipleCheckboxes}))
+  if (multipleCheckboxes !== 22) throw new Error(`cascader multiple checkboxes should be 22, got ${multipleCheckboxes}`)
+  if (multipleState !== 'value: [["light",0],["light",1]]') throw new Error(`cascader multiple state is wrong: ${multipleState}`)
+
+  const strategyValues = await cascaderHosts(7).evaluateAll(hosts => hosts.map(host => host.value))
+  console.log('cascader checked strategy', JSON.stringify(strategyValues))
+  if (JSON.stringify(strategyValues) !== JSON.stringify([
+    [['bamboo', 'little', 'fish'], ['bamboo', 'little', 'cards'], ['bamboo', 'little', 'bird']],
+    [['bamboo']],
+  ])) {
+    throw new Error(`cascader showCheckedStrategy values are wrong: ${JSON.stringify(strategyValues)}`)
+  }
+
+  const sizeClasses = await cascaderHosts(8).evaluateAll(hosts => hosts.map(host => host.shadowRoot.querySelector('.ant-select')?.className ?? ''))
+  console.log('cascader size', JSON.stringify(sizeClasses))
+  if (!sizeClasses[0].includes('ant-select-lg') || !sizeClasses[2].includes('ant-select-sm') ||
+    sizeClasses[1].includes('ant-select-lg') || sizeClasses[1].includes('ant-select-sm')) {
+    throw new Error(`cascader sizes are wrong: ${JSON.stringify(sizeClasses)}`)
+  }
+
+  const customRender = (await cascaderSelections(9))[0][0]?.text
+  console.log('cascader custom render', customRender)
+  if (!customRender?.includes('(752100)')) throw new Error(`cascader custom render label is wrong: ${customRender}`)
+
+  await openCascader(10)
+  await cascaderHost(10).locator('input').fill('West')
+  await page.waitForTimeout(400)
+  const searchPopup = (await cascaderHost(10).locator('.ant-cascader-menus').innerText()).replace(/\s+/g, ' ')
+  const searchState = await cascaderState(10)
+  console.log('cascader search', JSON.stringify({searchPopup, searchState}))
+  if (!searchPopup.includes('Zhejiang / Hangzhou / West Lake')) throw new Error(`cascader search result is wrong: ${searchPopup}`)
+  if (searchState !== 'search: West') throw new Error(`cascader search state is wrong: ${searchState}`)
+
+  await openCascader(11)
+  await cascaderItem(cascaderHost(11), 'Zhejiang').click()
+  await page.waitForTimeout(1400)
+  const lazyItems = await cascaderHost(11).locator('.ant-cascader-menu-item').allInnerTexts()
+  const lazyState = await cascaderState(11)
+  console.log('cascader lazy', JSON.stringify({lazyItems, lazyState}))
+  if (lazyItems.length !== 4 || !lazyItems.includes('Zhejiang Dynamic 2')) {
+    throw new Error(`cascader lazy options are wrong: ${JSON.stringify(lazyItems)}`)
+  }
+  if (lazyState !== 'loadData: Zhejiang loaded') throw new Error(`cascader lazy state is wrong: ${lazyState}`)
+
+  await openCascader(12)
+  for (const label of ['Zhejiang', 'Hangzhou', 'West Lake']) {
+    await cascaderItem(cascaderHost(12), label).click()
+    await page.waitForTimeout(220)
+  }
+  const fieldsState = await cascaderState(12)
+  console.log('cascader fields-name', fieldsState)
+  if (fieldsState !== 'value: ["zhejiang","hangzhou","xihu"]') throw new Error(`cascader fieldNames state is wrong: ${fieldsState}`)
+
+  const suffixPrefixes = await cascaderDemoPanel(13).locator('antdwc-cascader .ant-select-prefix').allInnerTexts()
+  await openCascader(13)
+  const expandHost = cascaderHosts(13).nth(2)
+  await expandHost.click()
+  await page.waitForTimeout(300)
+  const expandSlot = await expandHost.evaluate(host => {
+    const slot = host.shadowRoot.querySelector('.ant-cascader-menu-item-expand-icon slot')
+    return slot?.assignedNodes().map(node => node.textContent).join('') ?? ''
+  })
+  console.log('cascader suffix', JSON.stringify({suffixPrefixes, expandSlot}))
+  if (!suffixPrefixes.includes('☺')) throw new Error(`cascader prefix content is missing: ${JSON.stringify(suffixPrefixes)}`)
+  if (expandSlot !== '☺') throw new Error(`cascader expandIcon slot is wrong: ${expandSlot}`)
+
+  await openCascader(14)
+  const popupFooter = await cascaderHost(14).evaluate(host => {
+    const footer = host.shadowRoot.querySelector('.cascader-demo-popup-footer')
+    return footer?.textContent?.trim() ?? ''
+  })
+  console.log('cascader custom dropdown', popupFooter)
+  if (popupFooter !== 'The footer is not very short.') throw new Error(`cascader popupRender footer is wrong: ${popupFooter}`)
+
+  await cascaderFocus(15)
+  const placementBefore = await cascaderHost(15).evaluate(host => host.placement)
+  await cascaderDemoPanel(15).locator('.ant-radio-wrapper').filter({hasText: 'topRight'}).click()
+  await page.waitForTimeout(300)
+  const placementAfter = await cascaderHost(15).evaluate(host => host.placement)
+  const cascaderPlacementState = await cascaderState(15)
+  console.log('cascader placement', JSON.stringify({placementBefore, placementAfter, cascaderPlacementState}))
+  if (placementBefore !== 'topLeft' || placementAfter !== 'topRight' || cascaderPlacementState !== 'placement: topRight') {
+    throw new Error(`cascader placement is wrong: ${JSON.stringify({placementBefore, placementAfter, cascaderPlacementState})}`)
+  }
+
+  const variantClasses = await cascaderHosts(16).evaluateAll(hosts => hosts.map(host => host.shadowRoot.querySelector('.ant-select')?.className ?? ''))
+  const statusClasses = await cascaderHosts(17).evaluateAll(hosts => hosts.map(host => host.shadowRoot.querySelector('.ant-select')?.className ?? ''))
+  console.log('cascader variant/status', JSON.stringify({variantClasses, statusClasses}))
+  for (const variant of ['borderless', 'filled', 'outlined', 'underlined']) {
+    if (!variantClasses.some(className => className.includes(`ant-select-${variant}`))) {
+      throw new Error(`cascader variant ${variant} is missing: ${JSON.stringify(variantClasses)}`)
+    }
+  }
+  if (!statusClasses[0].includes('ant-select-status-error') || !statusClasses[1].includes('ant-select-status-warning') ||
+    !statusClasses[1].includes('ant-select-multiple')) {
+    throw new Error(`cascader status classes are wrong: ${JSON.stringify(statusClasses)}`)
+  }
+
+  const styleState = await cascaderHosts(18).evaluateAll(hosts => hosts.map(host => {
+    const root = host.shadowRoot
+    return {
+      className: root.querySelector('.ant-select')?.className ?? '',
+      prefix: root.querySelector('.ant-select-prefix') ? getComputedStyle(root.querySelector('.ant-select-prefix')).color : '',
+      prefixText: root.querySelector('.ant-select-prefix')?.textContent ?? '',
+    }
+  }))
+  await cascaderFocus(18)
+  await cascaderHosts(18).nth(1).click()
+  await page.waitForTimeout(350)
+  const stylePopupColor = await cascaderHosts(18).nth(1).locator('.ant-cascader-menu-item').first()
+    .evaluate(node => getComputedStyle(node).color)
+  console.log('cascader style-class', JSON.stringify({styleState, stylePopupColor}))
+  if (!styleState[0].className.includes('cascader-demo-root') || !styleState[1].className.includes('cascader-demo-root') ||
+    styleState[0].prefix !== 'rgb(204, 204, 204)' || styleState[1].prefix !== 'rgb(24, 144, 255)' ||
+    stylePopupColor !== 'rgb(24, 144, 255)') {
+    throw new Error(`cascader classes/styles are wrong: ${JSON.stringify({styleState, stylePopupColor})}`)
+  }
+
+  await cascaderFocus(19)
+  const panelCount = await cascaderDemoPanel(19).locator('antdwc-cascader-panel').count()
+  await cascaderDemoPanel(19).locator('antdwc-switch').click()
+  await page.waitForTimeout(400)
+  const panelSwitch = await cascaderDemoPanel(19).locator('antdwc-switch').evaluate(node => node.checked)
+  const panelItemClass = await cascaderDemoPanel(19).locator('antdwc-cascader-panel').first()
+    .locator('.ant-cascader-menu-item').first().getAttribute('class')
+  console.log('cascader panel', JSON.stringify({panelCount, panelSwitch, panelItemClass}))
+  if (panelCount !== 3 || !panelSwitch || !panelItemClass?.includes('ant-cascader-menu-item-disabled')) {
+    throw new Error(`cascader panel demo is wrong: ${JSON.stringify({panelCount, panelSwitch, panelItemClass})}`)
+  }
+
+  await cascaderFocus(20)
+  await cascaderDemoPanel(20).locator('antdwc-segmented .ant-segmented-item').filter({hasText: 'multiple'}).click()
+  await page.waitForTimeout(500)
+  const semantic = await cascaderHost(20).evaluate(host => {
+    const root = host.shadowRoot
+    const pick = selector => root.querySelector(selector)
+    const style = selector => {
+      const node = pick(selector)
+      return node ? getComputedStyle(node) : null
+    }
+    return {
+      rootClass: pick('.cascader-semantic-root')?.className ?? '',
+      rootBorder: style('.cascader-semantic-root')?.borderColor,
+      prefix: style('.cascader-semantic-prefix')?.color,
+      suffix: style('.cascader-semantic-suffix')?.color,
+      itemClass: pick('.cascader-semantic-item')?.className ?? '',
+      itemBackground: style('.cascader-semantic-item')?.backgroundColor,
+      itemContent: style('.cascader-semantic-item-content')?.color,
+      itemRemove: style('.cascader-semantic-item-remove')?.color,
+      popupList: style('.cascader-semantic-popup-list')?.backgroundColor,
+      popupItem: style('.cascader-semantic-popup-list-item')?.color,
+    }
+  })
+  console.log('cascader semantic', JSON.stringify(semantic))
+  if (!semantic.rootClass.includes('cascader-semantic-root') ||
+    semantic.rootBorder !== 'rgb(214, 228, 255)' ||
+    semantic.prefix !== 'rgb(22, 119, 255)' ||
+    semantic.suffix !== 'rgb(19, 194, 194)' ||
+    !semantic.itemClass.includes('cascader-semantic-item') ||
+    semantic.itemBackground !== 'rgb(255, 247, 230)' ||
+    semantic.itemContent !== 'rgb(212, 107, 8)' ||
+    semantic.itemRemove !== 'rgb(207, 19, 34)' ||
+    semantic.popupList !== 'rgb(246, 255, 237)' ||
+    semantic.popupItem !== 'rgb(56, 158, 13)') {
+    throw new Error(`cascader semantic classes are wrong: ${JSON.stringify(semantic)}`)
+  }
+  await page.screenshot({path: 'docs/build/site-cascader.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

@@ -1,0 +1,91 @@
+.cascader-demo-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.cascader-demo-state {
+  color: rgba(0, 0, 0, 0.45);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.cascader-demo-field {
+  width: 100%;
+}
+
+.cascader-demo-full {
+  width: 100%;
+}
+
+.cascader-demo-root {
+  width: 300px;
+  border-radius: 8px;
+}
+
+.cascader-demo-semantic {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(100%, 460px);
+  padding: 16px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+}
+
+.cascader-demo-semantic .cascader-demo-state {
+  word-break: break-word;
+}
+
+.cascader-demo-hint {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+}
+
+.cascader-demo-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #1677ff;
+}
+
+.cascader-demo-trigger-label {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.cascader-demo-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.cascader-demo-disabled {
+  margin-top: 12px;
+}
+
+.cascader-demo-glyph {
+  color: #1677ff;
+}
+
+.cascader-demo-popup {
+  padding-bottom: 4px;
+}
+
+.cascader-demo-popup-divider {
+  margin: 4px 0 0;
+  border-top: 1px solid #f0f0f0;
+}
+
+.cascader-demo-popup-footer {
+  padding: 8px;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.cascader-demo-placement {
+  width: 300px;
+  margin-top: 12px;
+}

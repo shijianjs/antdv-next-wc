@@ -16,7 +16,7 @@ export {AntdwcBorderBeam, AntdwcMasonry} from './effects';
 export {AntdwcListy} from './listy';
 export {AntdwcAnchor, AntdwcFloatButton, AntdwcFloatButtonBackTop, AntdwcFloatButtonGroup, AntdwcTransfer, FloatButtonModel} from './navigation';
 export {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
-export {AntdwcAutoComplete, AntdwcCascader, AntdwcColorPicker, AntdwcMentions, AutoCompleteInputModel} from './input-popup';
+export {AntdwcAutoComplete, AntdwcCascader, AntdwcCascaderPanel, AntdwcColorPicker, AntdwcMentions, AutoCompleteInputModel} from './input-popup';
 export {AntdwcDivider} from './divider';
 export {AntdwcDropdown} from './popup';
 export {AntdwcEmpty} from './empty';
@@ -105,7 +105,7 @@ import {AntdwcBorderBeam, AntdwcMasonry} from './effects';
 import {AntdwcListy} from './listy';
 import {AntdwcAnchor, AntdwcFloatButton, AntdwcFloatButtonBackTop, AntdwcFloatButtonGroup, AntdwcTransfer} from './navigation';
 import {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
-import {AntdwcAutoComplete, AntdwcCascader, AntdwcColorPicker, AntdwcMentions} from './input-popup';
+import {AntdwcAutoComplete, AntdwcCascader, AntdwcCascaderPanel, AntdwcColorPicker, AntdwcMentions} from './input-popup';
 import {AntdwcEmpty} from './empty';
 import {AntdwcFlex} from './flex';
 import {AntdwcForm, AntdwcFormItem} from './form';
@@ -185,6 +185,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-card-meta': AntdwcCardMeta,
   'antdwc-carousel': AntdwcCarousel,
   'antdwc-cascader': AntdwcCascader,
+  'antdwc-cascader-panel': AntdwcCascaderPanel,
   'antdwc-checkbox': AntdwcCheckbox,
   'antdwc-checkbox-group': AntdwcCheckboxGroup,
   'antdwc-checkable-tag': AntdwcCheckableTag,
@@ -296,6 +297,7 @@ declare global {
     'antdwc-card-meta': InstanceType<typeof AntdwcCardMeta>;
     'antdwc-carousel': InstanceType<typeof AntdwcCarousel>;
     'antdwc-cascader': InstanceType<typeof AntdwcCascader>;
+    'antdwc-cascader-panel': InstanceType<typeof AntdwcCascaderPanel>;
     'antdwc-checkbox': InstanceType<typeof AntdwcCheckbox>;
     'antdwc-checkbox-group': InstanceType<typeof AntdwcCheckboxGroup>;
     'antdwc-col': InstanceType<typeof AntdwcCol>;
@@ -399,6 +401,7 @@ declare module 'vue' {
     'antdwc-card-meta': typeof AntdwcCardMeta;
     'antdwc-carousel': typeof AntdwcCarousel;
     'antdwc-cascader': typeof AntdwcCascader;
+    'antdwc-cascader-panel': typeof AntdwcCascaderPanel;
     'antdwc-checkbox': typeof AntdwcCheckbox;
     'antdwc-checkbox-group': typeof AntdwcCheckboxGroup;
     'antdwc-col': typeof AntdwcCol;

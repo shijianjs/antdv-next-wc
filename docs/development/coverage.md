@@ -33,15 +33,15 @@
 | 组件目录（站点导航） | 72 |
 | 分组 | 7 |
 | 官方 `<demo>` 条目 | 947 |
-| 已迁移为纯 WC demo | 675 |
-| 未迁移 | 272 |
+| 已迁移为纯 WC demo | 696 |
+| 未迁移 | 251 |
 
-已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`auto-complete` 15/15、`badge` 15/15、`border-beam` 10/10、`breadcrumb` 9/9、`button` 15/15、`calendar` 9/9、`carousel` 6/6、`card` 14/14、`checkbox` 9/9、`collapse` 14/14、`color-picker` 16/16、`descriptions` 10/10、`divider` 9/9、`drawer` 14/14、`dropdown` 17/17、`empty` 7/7、`flex` 5/5、`float-button` 15/15、`grid` 13/13、`input` 24/24、`input-number` 17/17、`layout` 10/10、`masonry` 7/7、`menu` 14/14、`mentions` 15/15、`message` 11/11、`modal` 18/18、`notification` 14/14、`pagination` 14/14、`popconfirm` 10/10、`popover` 9/9、`progress` 17/17、`qrcode` 12/12、`radio` 12/12、`rate` 9/9、`result` 10/10、`segmented` 13/13、`skeleton` 8/8、`slider` 15/15、`splitter` 12/12、`spin` 11/11、`steps` 13/13、`statistic` 6/6、`switch` 8/8、`tabs` 18/18、`tag` 10/10、`time-picker` 17/17、`timeline` 14/14、`tooltip` 12/12、`tour` 9/9、`tree-select` 14/14、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
+已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`auto-complete` 15/15、`badge` 15/15、`border-beam` 10/10、`breadcrumb` 9/9、`button` 15/15、`calendar` 9/9、`carousel` 6/6、`card` 14/14、`cascader` 21/21、`checkbox` 9/9、`collapse` 14/14、`color-picker` 16/16、`descriptions` 10/10、`divider` 9/9、`drawer` 14/14、`dropdown` 17/17、`empty` 7/7、`flex` 5/5、`float-button` 15/15、`grid` 13/13、`input` 24/24、`input-number` 17/17、`layout` 10/10、`masonry` 7/7、`menu` 14/14、`mentions` 15/15、`message` 11/11、`modal` 18/18、`notification` 14/14、`pagination` 14/14、`popconfirm` 10/10、`popover` 9/9、`progress` 17/17、`qrcode` 12/12、`radio` 12/12、`rate` 9/9、`result` 10/10、`segmented` 13/13、`skeleton` 8/8、`slider` 15/15、`splitter` 12/12、`spin` 11/11、`steps` 13/13、`statistic` 6/6、`switch` 8/8、`tabs` 18/18、`tag` 10/10、`time-picker` 17/17、`timeline` 14/14、`tooltip` 12/12、`tour` 9/9、`tree-select` 14/14、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
 ## 已完成（67）
 
-标签形态（65 个目录 / 94 个标签）：
+标签形态（65 个目录 / 95 个标签）：
 
 `affix` `alert` `anchor` `auto-complete` `avatar` `avatar-group` `badge` `border-beam` `breadcrumb` `button`
 `calendar` `card` `carousel` `cascader` `checkbox` `collapse` `color-picker` `date-picker`
@@ -166,7 +166,7 @@ default children；item 驱动组件（Collapse）再用 `propsFor()` 返回 `it
 |---|---|
 | 属性是字符串，但 antd 只要 Number | `relaxPropTypes` 放宽 wrapper 接受 String；`coerceNumbers` 在 setup 里把纯数字字符串转成 number |
 | prop 与原生成员同名（`id` / `title` / `scrollWidth` / 方法 `scroll`） | 从声明表剔除，避免覆盖原生属性或方法。Table 虚拟滚动暂不支持；普通表格、Tree 布局不受影响 |
-| prop 与只读原生属性同名（`Node.prefix`） | 保留声明。Vue dev 下有一条 conflict 警告，属已知噪音。ColorPicker 打开面板时还有上游 `ColorSlider` 的 `Missing required prop "min"/"max"` dev 警告，production 无 |
+| prop 与只读原生访问器同名（`Node.prefix`） | 用 `excludeProps` 从宿主声明里剔除，避免 Vue 的 conflict 警告；组件确实需要时用 `localProps` 别名加 `deriveProps` 补回（Cascader 的 `prefixContent` → `prefix`）。ColorPicker 打开面板时还有上游 `ColorSlider` 的 `Missing required prop "min"/"max"` dev 警告，production 无 |
 | `required: true` 的上游 prop | wrapper 声明一律改为非必填：自定义元素的属性天然可能缺席，真正的必填由内部组件自己校验，或由 `deriveProps` 补齐（如 Listy 的 `rowKey` / `itemRender`） |
 | ARIA 反射 prop（`ariaLabel` / `ariaLive`） | 一律剔除：它们本来就是原生属性，声明会产生成批 conflict 警告 |
 | 组件声明 `children` | 一律剔除；子内容走原生 slot，不能变成 prop |
@@ -183,6 +183,10 @@ default children；item 驱动组件（Collapse）再用 `propsFor()` 返回 `it
 工厂扫描宿主 light DOM 的 `childNodes`（文本节点算 default，元素按 `slot` 属性归位），只在确实有内容时
 生成 `<slot>` 出口，保留「slot 存在」的语义（icon-only 按钮、Input 的 prefix/suffix）。内容仍留在宿主
 light DOM，由浏览器投影进 shadow，不做克隆。
+
+Cascader 是唯一例外：`defaultSlotAsVNode` 把 default light DOM 子节点转成 VNode 交给组件。原因是
+`@v-c/cascader` 直接取 `slots.default()[0]` 当触发器并测量它的位置；原生 `<slot>` 出口没有盒模型，
+popup 会落到 `(0,0)`。该选项只影响 default，具名 slot 仍走原生投影。
 
 ### 复合组件的组织方式
 
@@ -248,6 +252,10 @@ flowchart LR
   popup 与 inline 子菜单的 `<ul>` 都拿不到 `classes` / `styles.subMenu.list`；demo 改用同样生效的
   `subMenu.item` 展示嵌套语义样式。`openChange` 等 emit 名保留 camelCase，桥接为
   `antdwc-openChange` / `antdwc-update-openKeys`。
+- `Cascader`：`prefix` 与 `Node.prefix` 冲突，宿主字段改名为 `prefixContent`，由 `deriveProps` 映射回
+  上游 `prefix`。`defaultSlotAsVNode` 只用于自定义触发器，普通选择器没有 default 内容时仍走原生 slot。
+  `expandIcon` 原生 slot 显示在展开列的行尾，不在选择框箭头位置；`panel` demo 直接使用新的
+  `antdwc-cascader-panel` 标签。
 - `Upload`：默认插槽是触发区；`beforeUpload` 作为 DOM property 传入并返回 `false`，离线演示也能把
   文件加进列表（verify 用 `setInputFiles` 上传 `verify.txt`）。
 
@@ -262,6 +270,16 @@ flowchart LR
 | `node scripts/verify-demo.mjs`（dev） | 80 种宿主标签、80 个 shadow root、shared style 生效（Primary 按钮 `rgb(22,119,255)`）；弹层 / Modal / Drawer / 日期面板 / 输入浮层 / Upload / Tour / Carousel / Splitter / Form 均在 shadow 内命中 |
 | `vite preview --base /antdv-next-wc/demo/` + 同一脚本 | 80 种标签、无缺失定义、无控制台错误/警告；Form 的 2 个显式注册字段 + 1 个独立字段、校验 / 重置 / 提交均通过；服务 API 正常 |
 | 目视 | 全页截图 `docs/build/demo-verify.png` 覆盖 1–22 节 |
+
+## 验证记录（2026-11-24，站点 demo 迁移）
+
+| 命令 | 结果 |
+|---|---|
+| `pnpm --filter @antdv-next-wc/site typecheck` | 通过 |
+| `pnpm --filter antdv-next-wc typecheck` | 通过 |
+| `pnpm --filter antdv-next-wc test -- --maxWorkers=1` | 7 个测试文件、132 个用例通过 |
+| `SITE_BASE=/antdv-next-wc/site/ pnpm --filter @antdv-next-wc/site build` | 产物写入 `docs/build/site` |
+| `node scripts/verify-site.mjs http://127.0.0.1:5178/antdv-next-wc/site/` | menu 14/14、cascader 21/21 全部运行且断言通过，`warnings=0`；日志 `docs/build/verify-cascader-prod.log` |
 
 ## 下一步（按优先级）
 

@@ -7,6 +7,7 @@ import antdCss from 'antdv-next/dist/antd.css?raw';
 import resetCss from 'antdv-next/dist/reset.css?raw';
 import {getAntdwcConfig} from './config';
 import type {ChildrenModel} from './content';
+import {domToVNode} from './domToVNode';
 
 /** The prefix every forwarded antd event carries on the DOM. */
 export const EVENT_PREFIX = 'antdwc-';
@@ -49,6 +50,12 @@ export interface AntdwcElementOptions {
    */
   wrapDefaultSlot?: boolean;
   /**
+   * Render default light-DOM children as VNodes instead of a native slot outlet.
+   * Components that inspect `slots.default()[0]` (Cascader's custom trigger)
+   * need the real element geometry, which a `<slot>` placeholder does not have.
+   */
+  defaultSlotAsVNode?: boolean;
+  /**
    * Whether a component's `getContainer` prop means "portal target". It does for
    * Modal / Drawer, but Anchor's `getContainer` is the scroll container it
    * tracks. Leave that one to the caller instead of rewriting it to the shadow
@@ -73,6 +80,12 @@ export interface AntdwcElementOptions {
    * example Splitter's `panels`), not upstream Vue props.
    */
   localProps?: Record<string, PropType<unknown> | null>;
+  /**
+   * Upstream prop names that collide with a built-in read-only DOM accessor
+   * (for example `Element.prefix`). They are not declared on the host; a
+   * `deriveProps` alias feeds the wrapped component instead.
+   */
+  excludeProps?: string[];
   /**
    * Adapter that builds the wrapped component's default children from the host
    * object model. The adapter can read real objects, keep node identity, and
@@ -419,6 +432,7 @@ export function defineAntdwcElement<C extends Component>(
     {...(options.extraProps ?? {}), ...localProps},
     new Set(options.hostProp ? [options.hostProp] : []),
   );
+  for (const name of options.excludeProps ?? []) delete declared[name];
   const props = relaxPropTypes(declared);
   const supportsPopupContainer = 'getPopupContainer' in declared;
   const supportsContainer = 'getContainer' in declared && options.autoContainer !== false
@@ -478,6 +492,15 @@ export function defineAntdwcElement<C extends Component>(
         for (const name of slotNames) {
           if (name === 'default' && childModel) {
             slotArgs[name] = () => childModel.render();
+            continue;
+          }
+          if (name === 'default' && options.defaultSlotAsVNode) {
+            const nodes = Array.from(host.childNodes as ArrayLike<ChildNode>).filter(node =>
+              node.nodeType === Node.TEXT_NODE
+                ? Boolean(node.textContent?.trim())
+                : node.nodeType === Node.ELEMENT_NODE && !(node as Element).getAttribute('slot'),
+            );
+            if (nodes.length) slotArgs[name] = () => nodes.map(node => domToVNode(node)) as VNode[];
             continue;
           }
           if (!available.get(name)) continue;

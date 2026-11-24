@@ -1,6 +1,6 @@
 import AutoComplete from 'antdv-next/dist/auto-complete/index';
 import Input, {InputSearch, TextArea} from 'antdv-next/dist/input/index';
-import Cascader from 'antdv-next/dist/cascader/index';
+import Cascader, {CascaderPanel} from 'antdv-next/dist/cascader/index';
 import ColorPicker from 'antdv-next/dist/color-picker/index';
 import Mentions from 'antdv-next/dist/mentions/index';
 import {h, markRaw, shallowRef, type VNode, type VueElementConstructor} from 'vue';
@@ -207,10 +207,29 @@ export const AntdwcAutoComplete: VueElementConstructor<AutoCompleteElementProps>
   },
 ) as unknown as VueElementConstructor<AutoCompleteElementProps>;
 
+/**
+ * `prefix` already exists as a read-only accessor on `Element`, so the host
+ * cannot carry the upstream VNode prop under that name. `prefixContent` is the
+ * element-side alias and is derived into the wrapped `prefix` prop.
+ */
+type CascaderElementProps = Omit<AntdwcComponentProps<typeof Cascader>, 'prefix'> & {
+  prefixContent?: VNode | string | number;
+};
+
 /** All four render their panel through a portal, handled by the shadow popup container. */
-export const AntdwcCascader: AntdwcElement<typeof Cascader> = element('antdwc-cascader', Cascader, {
-  slots: ['suffix', 'suffixIcon', 'notFoundContent', 'popupRender', 'displayRender'],
-});
+export const AntdwcCascader: VueElementConstructor<CascaderElementProps> = element('antdwc-cascader', Cascader, {
+  slots: ['default', 'suffix', 'suffixIcon', 'notFoundContent', 'popupRender', 'displayRender', 'optionRender', 'expandIcon', 'loadingIcon'],
+  localProps: {prefixContent: null},
+  excludeProps: ['prefix'],
+  defaultSlotAsVNode: true,
+  deriveProps: host => ({prefix: (host as unknown as CascaderElementProps).prefixContent}),
+}) as unknown as VueElementConstructor<CascaderElementProps>;
+
+/** Inline panel variant; same option / value fields as `antdwc-cascader`. */
+export const AntdwcCascaderPanel: AntdwcElement<typeof CascaderPanel> = element(
+  'antdwc-cascader-panel',
+  CascaderPanel,
+);
 
 export const AntdwcMentions: VueElementConstructor<
   AntdwcComponentProps<typeof Mentions> & {prefixChars?: string | string[]}
