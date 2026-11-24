@@ -5028,6 +5028,194 @@ try {
   await page.mouse.click(10, 10)
   await page.screenshot({path: 'docs/build/site-color-picker.png', fullPage: false})
 
+  await page.goto(`${base}#/components/message`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const messages = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('message', JSON.stringify(messages))
+  if (messages.demos !== 11) throw new Error(`expected 11 message demos, got ${messages.demos}`)
+  if (messages.migration !== 0) throw new Error(`message still has ${messages.migration} unmigrated block(s)`)
+  if (messages.errors.length) throw new Error(`message demos do not parse:\n${messages.errors.join('\n')}`)
+  const messageRunErrors = []
+  for (let index = 0; index < messages.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) messageRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('message run', JSON.stringify({errors: messageRunErrors}))
+  if (messageRunErrors.length) throw new Error(`message playground failed:\n${messageRunErrors.join('\n')}`)
+  await page.reload({waitUntil: 'networkidle'})
+  await page.waitForTimeout(400)
+  await page.locator('.demo-panel').nth(0).locator('.demo-panel-preview antdwc-button').click()
+  await page.waitForTimeout(250)
+  const messageBasic = await page.evaluate(() => ({
+    count: document.querySelectorAll('.ant-message-notice').length,
+    text: document.querySelector('.ant-message-notice')?.textContent,
+  }))
+  console.log('message basic', JSON.stringify(messageBasic))
+  if (messageBasic.count !== 1 || messageBasic.text !== 'Hello, Antdv Next!') throw new Error(`message basic is wrong: ${JSON.stringify(messageBasic)}`)
+  await page.evaluate(() => window.antdwcMessage.destroy())
+  await page.locator('.demo-panel').nth(6).locator('.demo-panel-preview antdwc-button').click()
+  await page.waitForTimeout(250)
+  const messageCustom = await page.evaluate(() => {
+    const notice = document.querySelector('.ant-message-notice')
+    return {className: notice?.className, marginTop: notice ? getComputedStyle(notice).marginTop : ''}
+  })
+  console.log('message custom', JSON.stringify(messageCustom))
+  if (!messageCustom.className?.includes('custom-message') || messageCustom.marginTop !== '200px') {
+    throw new Error(`message custom style is wrong: ${JSON.stringify(messageCustom)}`)
+  }
+  await page.evaluate(() => window.antdwcMessage.destroy())
+  await page.locator('.demo-panel').nth(7).locator('.demo-panel-preview antdwc-button').nth(1).click()
+  await page.waitForTimeout(250)
+  const messageErrorStyle = await page.evaluate(() => {
+    const notice = document.querySelector('.ant-message-notice')
+    return {background: notice ? getComputedStyle(notice).backgroundColor : '', border: notice ? getComputedStyle(notice).border : ''}
+  })
+  if (messageErrorStyle.background !== 'rgb(255, 242, 240)' || !messageErrorStyle.border.includes('rgb(255, 204, 199)')) {
+    throw new Error(`message error semantic style is wrong: ${JSON.stringify(messageErrorStyle)}`)
+  }
+  await page.evaluate(() => window.antdwcMessage.destroy())
+  await page.locator('.demo-panel').nth(3).locator('.demo-panel-preview antdwc-button').click()
+  await page.waitForTimeout(250)
+  const messageStack = await page.evaluate(() => ({
+    count: document.querySelectorAll('.ant-message-notice').length,
+    stack: document.querySelector('.ant-message')?.className.includes('ant-message-stack'),
+    collapsed: document.querySelectorAll('.ant-message-notice-stack-in-threshold').length,
+  }))
+  console.log('message stack', JSON.stringify(messageStack))
+  if (messageStack.count !== 6 || !messageStack.stack || messageStack.collapsed !== 3) {
+    throw new Error(`message stack is wrong: ${JSON.stringify(messageStack)}`)
+  }
+  await page.evaluate(() => window.antdwcMessage.destroy())
+  await page.locator('.demo-panel').nth(8).locator('.demo-panel-preview antdwc-button').click()
+  await page.waitForTimeout(2300)
+  const messageUpdate = await page.evaluate(() => ({
+    count: document.querySelectorAll('.ant-message-notice').length,
+    text: document.querySelector('.ant-message-notice')?.textContent,
+  }))
+  console.log('message update', JSON.stringify(messageUpdate))
+  if (messageUpdate.count !== 1 || messageUpdate.text !== 'Loaded!') throw new Error(`message update is wrong: ${JSON.stringify(messageUpdate)}`)
+  await page.evaluate(() => window.antdwcMessage.destroy())
+  await page.locator('.demo-panel').nth(10).locator('.demo-panel-preview antdwc-button').click()
+  await page.waitForTimeout(250)
+  const messageSemantic = await page.evaluate(() => Array.from(document.querySelectorAll('.ant-message-notice')).map(notice => ({
+    text: notice.textContent,
+    background: getComputedStyle(notice).backgroundColor,
+  })))
+  console.log('message semantic', JSON.stringify(messageSemantic))
+  if (messageSemantic.length !== 2 || messageSemantic[0].background !== 'rgb(246, 255, 237)' || messageSemantic[1].background !== 'rgb(255, 242, 240)') {
+    throw new Error(`message semantic styles are wrong: ${JSON.stringify(messageSemantic)}`)
+  }
+  await page.evaluate(() => window.antdwcMessage.destroy())
+  await page.screenshot({path: 'docs/build/site-message.png', fullPage: false})
+
+  await page.goto(`${base}#/components/notification`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const notifications = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('notification', JSON.stringify(notifications))
+  if (notifications.demos !== 14) throw new Error(`expected 14 notification demos, got ${notifications.demos}`)
+  if (notifications.migration !== 0) throw new Error(`notification still has ${notifications.migration} unmigrated block(s)`)
+  if (notifications.errors.length) throw new Error(`notification demos do not parse:\n${notifications.errors.join('\n')}`)
+  const notificationRunErrors = []
+  for (let index = 0; index < notifications.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) notificationRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('notification run', JSON.stringify({errors: notificationRunErrors}))
+  if (notificationRunErrors.length) throw new Error(`notification playground failed:\n${notificationRunErrors.join('\n')}`)
+  await page.reload({waitUntil: 'networkidle'})
+  await page.waitForTimeout(400)
+  await page.locator('.demo-panel').nth(10).locator('.demo-panel-preview antdwc-button').click()
+  await page.waitForTimeout(250)
+  const notificationBasic = await page.evaluate(() => ({
+    count: document.querySelectorAll('.ant-notification-notice').length,
+    text: document.querySelector('.ant-notification-notice')?.textContent,
+  }))
+  console.log('notification basic', JSON.stringify(notificationBasic))
+  if (notificationBasic.count !== 1 || !notificationBasic.text?.includes('Notification Title')) {
+    throw new Error(`notification basic is wrong: ${JSON.stringify(notificationBasic)}`)
+  }
+  await page.evaluate(() => window.antdwcNotification.destroy())
+  await page.locator('.demo-panel').nth(3).locator('.demo-panel-preview antdwc-button').click()
+  await page.waitForTimeout(250)
+  const notificationActions = await page.evaluate(() => Array.from(document.querySelectorAll('.ant-notification-notice button')).map(button => button.textContent))
+  console.log('notification actions', JSON.stringify(notificationActions))
+  if (!notificationActions.includes('Destroy All') || !notificationActions.includes('Close')) {
+    throw new Error(`notification actions are wrong: ${JSON.stringify(notificationActions)}`)
+  }
+  await page.getByText('Destroy All', {exact: true}).click()
+  await page.waitForTimeout(250)
+  if (await page.locator('.ant-notification-notice').count()) throw new Error('notification Destroy All did not close the notice')
+  await page.locator('.demo-panel').nth(5).locator('.demo-panel-preview antdwc-button', {hasText: 'top'}).first().click()
+  await page.waitForTimeout(250)
+  const notificationPlacement = await page.evaluate(() => document.querySelector('.ant-notification')?.className ?? '')
+  if (!notificationPlacement.includes('ant-notification-top')) throw new Error(`notification placement is wrong: ${notificationPlacement}`)
+  await page.evaluate(() => window.antdwcNotification.destroy())
+  await page.locator('.demo-panel').nth(6).locator('.demo-panel-preview antdwc-button').click()
+  await page.waitForTimeout(250)
+  const notificationCustom = await page.evaluate(() => {
+    const notice = document.querySelector('.ant-notification-notice')
+    return {className: notice?.className, width: notice ? getComputedStyle(notice).width : ''}
+  })
+  console.log('notification custom', JSON.stringify(notificationCustom))
+  if (!notificationCustom.className?.includes('custom-notification') || notificationCustom.width !== '600px') {
+    throw new Error(`notification custom style is wrong: ${JSON.stringify(notificationCustom)}`)
+  }
+  await page.evaluate(() => window.antdwcNotification.destroy())
+  await page.locator('.demo-panel').nth(12).locator('.demo-panel-preview antdwc-button').nth(1).click()
+  await page.waitForTimeout(250)
+  const notificationStyle = await page.evaluate(() => {
+    const notice = document.querySelector('.ant-notification-notice')
+    return {background: notice ? getComputedStyle(notice).backgroundColor : '', title: notice ? getComputedStyle(notice.querySelector('.ant-notification-notice-title')).color : ''}
+  })
+  if (notificationStyle.background !== 'rgb(255, 242, 240)' || notificationStyle.title !== 'rgb(207, 19, 34)') {
+    throw new Error(`notification style-class is wrong: ${JSON.stringify(notificationStyle)}`)
+  }
+  await page.evaluate(() => window.antdwcNotification.destroy())
+  await page.locator('.demo-panel').nth(7).locator('.demo-panel-preview antdwc-button').click()
+  await page.waitForTimeout(1400)
+  const notificationUpdate = await page.evaluate(() => document.querySelector('.ant-notification-notice')?.textContent)
+  if (!notificationUpdate?.includes('New Title')) throw new Error(`notification update is wrong: ${notificationUpdate}`)
+  await page.evaluate(() => window.antdwcNotification.destroy())
+  await page.locator('.demo-panel').nth(11).locator('.demo-panel-preview antdwc-button').click()
+  await page.waitForTimeout(250)
+  const notificationProgress = await page.evaluate(() => {
+    const progress = document.querySelector('.ant-notification-notice-progress')
+    return progress ? getComputedStyle(progress).backgroundImage : ''
+  })
+  console.log('notification progress', notificationProgress)
+  if (!notificationProgress.includes('linear-gradient')) throw new Error(`notification progress color is wrong: ${notificationProgress}`)
+  await page.evaluate(() => window.antdwcNotification.destroy())
+  await page.locator('.demo-panel').nth(13).locator('.demo-panel-preview antdwc-button').click()
+  await page.waitForTimeout(250)
+  const notificationSemantic = await page.evaluate(() => ({
+    count: document.querySelectorAll('.ant-notification-notice').length,
+    text: document.querySelector('.ant-notification-notice')?.textContent,
+    buttons: Array.from(document.querySelectorAll('.ant-notification-notice button')).map(button => button.textContent),
+    background: getComputedStyle(document.querySelector('.ant-notification-notice')).backgroundColor,
+  }))
+  console.log('notification semantic', JSON.stringify(notificationSemantic))
+  if (notificationSemantic.count !== 2 || !notificationSemantic.buttons.includes('My Button') || notificationSemantic.background !== 'rgb(246, 255, 237)') {
+    throw new Error(`notification semantic is wrong: ${JSON.stringify(notificationSemantic)}`)
+  }
+  await page.evaluate(() => window.antdwcNotification.destroy())
+  await page.screenshot({path: 'docs/build/site-notification.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

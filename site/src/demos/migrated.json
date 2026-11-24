@@ -667,5 +667,34 @@
     "panel-render",
     "style-class",
     "_semantic"
+  ],
+  "message": [
+    "hooks",
+    "other",
+    "duration",
+    "stack",
+    "loading",
+    "thenable",
+    "custom-style",
+    "style-class",
+    "update",
+    "info",
+    "_semantic"
+  ],
+  "notification": [
+    "hooks",
+    "duration",
+    "with-icon",
+    "with-btn",
+    "custom-icon",
+    "placement",
+    "custom-style",
+    "update",
+    "stack",
+    "show-with-progress",
+    "basic",
+    "progress-color",
+    "style-class",
+    "_semantic"
   ]
 }

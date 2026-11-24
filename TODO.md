@@ -43,7 +43,9 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [x] Dropdown 全量：17/17（menu items、右键/点击触发、受控 open、语义样式）
 - [x] Drawer 全量：14/14（placement、resizable、mask、slots、render-in-current、Form 校验）
 - [x] ColorPicker 全量：16/16（format/valueFormat、presets、allow-clear、trigger、semantic styles）
-- [ ] 其余 378 个官方 demo 分批迁移为纯 WC 实现
+- [x] Message 全量：11/11（hooks 用静态服务近似、stack/update/thenable、styles/classes）
+- [x] Notification 全量：14/14（hooks 用静态服务近似、actions VNode、progress、semantic styles）
+- [ ] 其余 353 个官方 demo 分批迁移为纯 WC 实现
 - [ ] 非组件文档页（`/docs/vue/...`）接入站点
 - [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做
 
@@ -61,13 +63,13 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - 上游 `docs/src/pages`：1301 个文件已复制到 `site/reference/upstream/pages`
 - 组件目录：72 个（7 个分组）
 - `<demo>` 条目：947 个
-- 已迁移：569 个（Affix 3 / Alert 14 / Anchor 10 / Avatar 7 / AutoComplete 15 / Badge 15 / BorderBeam 10 / Breadcrumb 9 / Button 15 / Calendar 9 / Carousel 6 / Card 14 / Checkbox 9 / Collapse 14 / ColorPicker 16 / Descriptions 10 / Divider 9 / Drawer 14 / Dropdown 17 / Empty 7 / Flex 5 / FloatButton 15 / Grid 13 / Input 24 / InputNumber 17 / Layout 10 / Masonry 7 / Mentions 15 / Pagination 14 / Popconfirm 10 / Popover 9 / Progress 17 / QRCode 12 / Radio 12 / Rate 9 / Result 10 / Segmented 13 / Skeleton 8 / Slider 15 / Splitter 12 / Spin 11 / Steps 13 / Statistic 6 / Switch 8 / Tag 10 / Timeline 14 / Tooltip 12 / Tour 9 / Typography 11 / Watermark 5）
-- 未迁移：378 个，页面里折叠列出并链接到上游 `.vue` 源码
+- 已迁移：594 个（Affix 3 / Alert 14 / Anchor 10 / Avatar 7 / AutoComplete 15 / Badge 15 / BorderBeam 10 / Breadcrumb 9 / Button 15 / Calendar 9 / Carousel 6 / Card 14 / Checkbox 9 / Collapse 14 / ColorPicker 16 / Descriptions 10 / Divider 9 / Drawer 14 / Dropdown 17 / Empty 7 / Flex 5 / FloatButton 15 / Grid 13 / Input 24 / InputNumber 17 / Layout 10 / Masonry 7 / Mentions 15 / Message 11 / Notification 14 / Pagination 14 / Popconfirm 10 / Popover 9 / Progress 17 / QRCode 12 / Radio 12 / Rate 9 / Result 10 / Segmented 13 / Skeleton 8 / Slider 15 / Splitter 12 / Spin 11 / Steps 13 / Statistic 6 / Switch 8 / Tag 10 / Timeline 14 / Tooltip 12 / Tour 9 / Typography 11 / Watermark 5）
+- 未迁移：353 个，页面里折叠列出并链接到上游 `.vue` 源码
 
 ### 注意事项
 
 - 统计单位是上游**组件目录**；子组件缺口单列，不重复计数。
-- `message` / `notification` 已完成，交付形态是 `antdwcMessage` / `antdwcNotification`，不是标签。
+- `message` / `notification` 已完成，交付形态是 `antdwcMessage` / `antdwcNotification`，不是标签；11 + 14 个官方 demo 已迁移，hooks 用静态服务近似。
 - 排除项理由必须具体（`config-provider` / `app` / `space`）。
 - 本地验证优先：`pnpm test` + `pnpm typecheck` + `node scripts/verify-demo.mjs`；生产再跑 preview。
 - 7 个多子项容器均已迁移为对象字段 + `Content` 内容通道；`cloneDefaultChildren` / `cloneNode` 已从工厂删除。

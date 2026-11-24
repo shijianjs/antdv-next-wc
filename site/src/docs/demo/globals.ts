@@ -1,9 +1,12 @@
+import {antdwcMessage, antdwcNotification} from 'antdv-next-wc'
 import dayjs from 'dayjs'
 import {h} from 'vue'
 import {HolidayUtil, Lunar} from 'lunar-typescript'
 
 declare global {
   interface Window {
+    antdwcMessage: typeof antdwcMessage
+    antdwcNotification: typeof antdwcNotification
     dayjs: typeof dayjs
     h: typeof h
     Lunar: typeof Lunar
@@ -15,7 +18,9 @@ declare global {
  * Demo editors run through `new Function`, so libraries a snippet needs must
  * be reachable as globals. Calendar render props are the first case: Dayjs
  * values, VNodes for interactive headers, and lunar data for the lunar demo.
+ * Message / Notification services are global too because their snippets call
+ * the same `antdwcMessage` / `antdwcNotification` objects as the renderers.
  */
 export function installDemoGlobals(): void {
-  Object.assign(window, {dayjs, h, Lunar, HolidayUtil})
+  Object.assign(window, {antdwcMessage, antdwcNotification, dayjs, h, Lunar, HolidayUtil})
 }

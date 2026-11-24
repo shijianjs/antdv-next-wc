@@ -1,0 +1,46 @@
+.notification-demo-state {
+  color: rgba(0, 0, 0, 0.45);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.notification-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 12px;
+}
+
+.notification-demo-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notification-demo-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #d9d9d9;
+  border-radius: 2px;
+}
+
+.notification-demo-action {
+  padding: 0 8px;
+  color: #1677ff;
+  font-size: 12px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.notification-demo-action-primary {
+  color: #fff;
+  background: #1677ff;
+  border-radius: 4px;
+}
+
+.custom-notification {
+  border: 1px solid #95de64;
+}
