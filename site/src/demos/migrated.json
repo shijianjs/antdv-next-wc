@@ -936,5 +936,20 @@
     "compact-button-vertical",
     "style-class",
     "_semantic"
+  ],
+  "transfer": [
+    "basic",
+    "oneWay",
+    "search",
+    "advanced",
+    "custom-item",
+    "actions",
+    "large-data",
+    "table-transfer",
+    "tree-transfer",
+    "status",
+    "style-class",
+    "custom-select-all-labels",
+    "_semantic"
   ]
 }

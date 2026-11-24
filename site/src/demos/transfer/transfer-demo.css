@@ -1,0 +1,14 @@
+.transfer-demo-stack {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+.transfer-demo-state {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  margin: 0;
+}
+.transfer-semantic-footer-content {
+  padding: 8px;
+}

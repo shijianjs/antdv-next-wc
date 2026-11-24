@@ -7610,6 +7610,208 @@ try {
   await page.screenshot({path: 'docs/build/site-space.png', fullPage: false})
   }
 
+  await page.goto(`${base}#/components/transfer`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(1400)
+  const transferPage = await page.evaluate(() => ({
+    demos: Array.from(document.querySelectorAll('.demo-panel')).filter(panel => panel.querySelector('.demo-panel-title')).length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('transfer', JSON.stringify(transferPage))
+  if (transferPage.demos !== 13) throw new Error(`expected 13 transfer demos, got ${transferPage.demos}`)
+  if (transferPage.migration !== 0) throw new Error(`transfer still has ${transferPage.migration} unmigrated block(s)`)
+  if (transferPage.errors.length) throw new Error(`transfer demos do not parse:\n${transferPage.errors.join('\n')}`)
+
+  {
+  const transferPanels = page.locator('.demo-panel').filter({has: page.locator('.demo-panel-title')})
+  const transferPreview = index => transferPanels.nth(index).locator('.demo-panel-preview')
+  const transferHost = index => transferPreview(index).locator('antdwc-transfer').first()
+
+  const transferRunErrors = []
+  for (let index = 0; index < transferPage.demos; index += 1) {
+    const panel = transferPanels.nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(160)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) transferRunErrors.push(`#${index + 1}: ${error.trim().slice(0, 400)}`)
+    await panel.getByText('重置', {exact: true}).click()
+    await page.waitForTimeout(120)
+  }
+  console.log('transfer run', JSON.stringify({errors: transferRunErrors}))
+  if (transferRunErrors.length) throw new Error(`transfer code snippets do not run:\n${transferRunErrors.join('\n')}`)
+
+  const basic = await transferHost(0).evaluate(host => {
+    const root = host.shadowRoot
+    return {
+      sections: [...root.querySelectorAll('.ant-transfer-section')].map(section => ({
+        items: section.querySelectorAll('.ant-transfer-list-content-item').length,
+        header: section.querySelector('.ant-transfer-list-header')?.textContent?.trim(),
+      })),
+      actions: [...root.querySelectorAll('.ant-transfer-actions button')].map(button => button.textContent?.trim()),
+    }
+  })
+  console.log('transfer basic', JSON.stringify(basic))
+  if (basic.sections.length !== 2 || basic.sections[0].items !== 11 || basic.sections[1].items !== 9) {
+    throw new Error(`transfer basic lists are wrong: ${JSON.stringify(basic)}`)
+  }
+
+  const sourceItems = transferHost(0).locator('.ant-transfer-section').first().locator('.ant-transfer-list-content-item')
+  await sourceItems.first().click()
+  await page.waitForTimeout(200)
+  const selected = await transferHost(0).evaluate(host => [
+    ...host.shadowRoot.querySelectorAll('.ant-transfer-list-header'),
+  ].map(header => header.textContent?.trim()))
+  console.log('transfer select', JSON.stringify(selected))
+  if (!selected[0]?.includes('1/11')) throw new Error(`transfer selection is wrong: ${JSON.stringify(selected)}`)
+  await transferHost(0).locator('.ant-transfer-actions button').first().click()
+  await page.waitForTimeout(450)
+  const moved = await transferHost(0).evaluate(host => ({
+    targetKeys: host.targetKeys?.length,
+    targetItems: host.shadowRoot.querySelectorAll('.ant-transfer-section')[1]?.querySelectorAll('.ant-transfer-list-content-item').length,
+  }))
+  const movedState = await transferPreview(0).locator('.transfer-demo-state').textContent()
+  console.log('transfer move', JSON.stringify({moved, movedState}))
+  if (moved.targetKeys !== 10 || moved.targetItems !== 10 || !movedState?.includes('change: right')) {
+    throw new Error(`transfer move is wrong: ${JSON.stringify({moved, movedState})}`)
+  }
+
+  const oneWay = await transferHost(1).evaluate(host => ({
+    actions: [...host.shadowRoot.querySelectorAll('.ant-transfer-actions button')].length,
+    headers: [...host.shadowRoot.querySelectorAll('.ant-transfer-list-header')].map(header => header.textContent?.trim()),
+  }))
+  console.log('transfer oneWay', JSON.stringify(oneWay))
+  if (oneWay.actions !== 1 || !oneWay.headers[0]?.includes('14 items')) throw new Error(`transfer oneWay is wrong: ${JSON.stringify(oneWay)}`)
+  await transferPreview(1).locator('antdwc-switch .ant-switch').click()
+  await page.waitForTimeout(300)
+  const oneWayDisabled = await transferHost(1).evaluate(host => host.disabled)
+  if (!oneWayDisabled) throw new Error('transfer oneWay switch did not disable the transfer')
+
+  const searchInputs = transferHost(2).locator('input[placeholder="Search here"]')
+  const searchCount = await searchInputs.count()
+  await searchInputs.first().fill('not-found-value')
+  await page.waitForTimeout(300)
+  const searchHeaders = await transferHost(2).evaluate(host => [
+    ...host.shadowRoot.querySelectorAll('.ant-transfer-list-header'),
+  ].map(header => header.textContent?.trim()))
+  console.log('transfer search', JSON.stringify({searchCount, searchHeaders}))
+  if (searchCount !== 2 || !searchHeaders[0]?.includes('0 item') || !searchHeaders[1]?.includes('10 items')) {
+    throw new Error(`transfer search filter is wrong: ${JSON.stringify({searchCount, searchHeaders})}`)
+  }
+
+  const advanced = await transferHost(3).evaluate(host => {
+    const section = host.shadowRoot.querySelector('.ant-transfer-section')
+    return {
+      width: getComputedStyle(section).width,
+      height: getComputedStyle(section).height,
+      actions: [...host.shadowRoot.querySelectorAll('.ant-transfer-actions button')].map(button => button.textContent?.trim()),
+    }
+  })
+  console.log('transfer advanced', JSON.stringify(advanced))
+  if (advanced.width !== '250px' || advanced.height !== '300px' || advanced.actions.join('|') !== 'to right|to left') {
+    throw new Error(`transfer advanced styles/actions are wrong: ${JSON.stringify(advanced)}`)
+  }
+
+  const customItem = await transferHost(4).evaluate(host => ({
+    first: host.shadowRoot.querySelector('.ant-transfer-list-content-item')?.textContent?.trim(),
+    width: getComputedStyle(host.shadowRoot.querySelector('.ant-transfer-section')).width,
+  }))
+  console.log('transfer custom-item', JSON.stringify(customItem))
+  if (!customItem.first?.includes('content1 - description of content1') || customItem.width !== '300px') {
+    throw new Error(`transfer custom render is wrong: ${JSON.stringify(customItem)}`)
+  }
+
+  const actions = await transferHost(5).evaluate(host => ({
+    labels: [...host.shadowRoot.querySelectorAll('.ant-transfer-actions button')].map(button => button.textContent?.trim()),
+    disabled: [...host.shadowRoot.querySelectorAll('.ant-transfer-actions button')].map(button => button.disabled),
+  }))
+  console.log('transfer actions', JSON.stringify(actions))
+  if (actions.labels.join('|') !== 'Move To Right|Move To Left' || !actions.disabled.every(Boolean)) {
+    throw new Error(`transfer custom actions are wrong: ${JSON.stringify(actions)}`)
+  }
+
+  const large = await transferHost(6).evaluate(host => ({
+    headers: [...host.shadowRoot.querySelectorAll('.ant-transfer-list-header')].map(header => header.textContent?.trim()),
+    paginations: host.shadowRoot.querySelectorAll('.ant-pagination').length,
+    actions: [...host.shadowRoot.querySelectorAll('.ant-transfer-actions button')].length,
+  }))
+  console.log('transfer large-data', JSON.stringify(large))
+  if (!large.headers.every(text => text?.includes('1000 items')) || large.paginations !== 2 || large.actions !== 2) {
+    throw new Error(`transfer pagination is wrong: ${JSON.stringify(large)}`)
+  }
+  await transferPreview(6).locator('antdwc-switch .ant-switch').click()
+  await page.waitForTimeout(300)
+  const largeOneWay = await transferHost(6).evaluate(host => host.oneWay)
+  if (!largeOneWay) throw new Error('transfer large-data oneWay switch did not update the host')
+
+  const table = await transferHost(7).evaluate(host => ({
+    first: host.shadowRoot.querySelector('.ant-transfer-list-content-item')?.textContent?.trim(),
+    sections: [...host.shadowRoot.querySelectorAll('.ant-transfer-section')].map(section => Math.round(section.getBoundingClientRect().width)),
+  }))
+  console.log('transfer table', JSON.stringify(table))
+  if (!table.first?.includes('[cat] content1') || table.sections.some(width => width < 300)) {
+    throw new Error(`transfer table demo is wrong: ${JSON.stringify(table)}`)
+  }
+
+  const tree = await transferHost(8).evaluate(host => ({
+    first: host.shadowRoot.querySelector('.ant-transfer-list-content-item')?.textContent?.trim(),
+    items: host.shadowRoot.querySelectorAll('.ant-transfer-list-content-item').length,
+  }))
+  console.log('transfer tree', JSON.stringify(tree))
+  if (!tree.first?.includes('0-0') || tree.items !== 7) throw new Error(`transfer tree demo is wrong: ${JSON.stringify(tree)}`)
+
+  const status = await transferPreview(9).locator('antdwc-transfer').evaluateAll(hosts => hosts.map(host => ({
+    status: host.status,
+    border: getComputedStyle(host.shadowRoot.querySelector('.ant-transfer-section')).borderColor,
+    search: host.shadowRoot.querySelectorAll('input[placeholder="Search here"]').length,
+  })))
+  console.log('transfer status', JSON.stringify(status))
+  if (status[0]?.border !== 'rgb(255, 77, 79)' || status[1]?.border !== 'rgb(250, 173, 20)' || status[1]?.search !== 2) {
+    throw new Error(`transfer status is wrong: ${JSON.stringify(status)}`)
+  }
+
+  const styleClass = await transferPreview(10).locator('antdwc-transfer').evaluateAll(hosts => hosts.map(host => {
+    const root = host.shadowRoot
+    return {
+      sectionClass: root.querySelector('.ant-transfer-section')?.className,
+      backgrounds: [...root.querySelectorAll('.ant-transfer-section')].map(section => getComputedStyle(section).backgroundColor),
+      headerColor: getComputedStyle(root.querySelector('.ant-transfer-list-header')).color,
+      headerWeight: getComputedStyle(root.querySelector('.ant-transfer-list-header')).fontWeight,
+    }
+  }))
+  console.log('transfer style-class', JSON.stringify(styleClass))
+  if (!styleClass[0]?.sectionClass?.includes('transfer-demo-section') ||
+    styleClass[1]?.backgrounds[0] !== 'rgba(246, 255, 237, 0.6)' ||
+    styleClass[1]?.headerColor !== 'rgb(141, 188, 199)' || styleClass[0]?.headerWeight !== '700') {
+    throw new Error(`transfer style-class is wrong: ${JSON.stringify(styleClass)}`)
+  }
+
+  const selectAll = await transferHost(11).evaluate(host => ({
+    headers: [...host.shadowRoot.querySelectorAll('.ant-transfer-list-header')].map(header => header.textContent?.trim()),
+  }))
+  console.log('transfer select-all', JSON.stringify(selectAll))
+  if (!selectAll.headers[0]?.includes('Select All') || !selectAll.headers[1]?.includes('0/3')) {
+    throw new Error(`transfer select-all labels are wrong: ${JSON.stringify(selectAll)}`)
+  }
+
+  const semantic = await transferHost(12).evaluate(host => {
+    const root = host.shadowRoot
+    const section = root.querySelector('.ant-transfer-section')
+    return {
+      classes: [...root.querySelectorAll('[class*="transfer-semantic-"]')].map(node => node.className).join(' '),
+      width: getComputedStyle(section).width,
+      height: getComputedStyle(section).height,
+      footer: host.querySelector('.transfer-semantic-footer-content')?.textContent,
+    }
+  })
+  console.log('transfer semantic', JSON.stringify(semantic))
+  if (!semantic.classes.includes('transfer-semantic-item')  ||
+    semantic.width !== '200px' || semantic.height !== '250px' || semantic.footer !== 'Custom Footer') {
+    throw new Error(`transfer semantic is wrong: ${JSON.stringify(semantic)}`)
+  }
+  await page.screenshot({path: 'docs/build/site-transfer.png', fullPage: false})
+  }
+
   await page.goto(`${base}#/components/listy`, {waitUntil: 'networkidle'})
   await page.waitForTimeout(1000)
   const listyPage = await page.evaluate(() => ({

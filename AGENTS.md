@@ -355,7 +355,7 @@ flowchart LR
    重新渲染。`labelRender` 里嵌 `antdwc-avatar` 这类自定义元素也能正常挂载；事件监听仍不会被复制。
    尺寸类名是 `ant-segmented-lg` / `ant-segmented-sm`，`block` 是 `ant-segmented-block`，语义类名
    `item` / `label` / `icon` 直接拼在对应节点上。
-7.34 **Tour 的弹层要放到 fixed 零尺寸层，且每个 demo 先显式 `open = false`。** `@v-c/tour` 在
+7.35 **Tour 的弹层要放到 fixed 零尺寸层，且每个 demo 先显式 `open = false`。** `@v-c/tour` 在
    `open` 未定义时按 `defaultOpen` 处理，默认是打开；WC 的 `open` 属性缺席就是 `undefined`，所以
    不先写 `tour.open = false` 的话，所有 demo 会同时铺满遮罩并把页面滚动锁住。`tour.ts` 的
    `deriveProps` 给每个宿主建一个 `position: fixed; top: 0; left: 0; width: 0; height: 0` 的
@@ -367,6 +367,16 @@ flowchart LR
    `.ant-tour-mask`。遮罩颜色在 SVG 的 `rect[mask]` 的 `fill` 上，`mask=false` 时没有 `<svg>`。
    Tour 卡片 `max-width: fit-content`，无封面步骤会收缩到内容宽度，封面图片需要显式
    `width: 520px` 才能撑到官方 520 宽。
+7.36 **Transfer 的 scoped render / list / footer 不能当普通 slot 用。** 上游 `render` 是函数 prop，WC 下只能返回字符串；
+  `#default` / `#footer` 收到的 `filteredItems` / `onItemSelect` / `direction` 等 scoped 参数穿不过自定义元素边界，
+  Table / Tree 自定义列表降级为拍平后的默认列表（标题里拼 tag / 缩进）。内置 DOM 类名是 `.ant-transfer-section`
+  （不是 `.ant-transfer-list`）、操作按钮在 `.ant-transfer-actions`；受控写回 `targetKeys`，switch 驱动 `disabled` / `oneWay`
+  时点击要落在 shadow 内 `.ant-switch`，点宿主中心只会命中空白。`classes` 落在 shadow 内，视觉必须走 `styles`。
+7.37 **Space 用 `display: contents` 桥接 slot，不再属于“不可包装”。** Space 的 gap / align / wrap 依赖每个 child 是
+  直接 flex item，而一个 `<slot>` 出口会把全部 light-DOM children 收成一个 item。`space.ts` 通过 `extraStyle`
+  注入 `slot, .ant-space-item { display: contents !important }`，让投影子节点提升为真正的 flex item；
+  `antdwc-space-compact` 同样处理 `.ant-space-compact-item`。`separator` 命名 slot 仍不生效，分隔符用 light-DOM 节点等价表达。
+
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。
@@ -473,7 +483,6 @@ packages/antdv-next-wc/src/
   元素属性；不要改为在子组件里调 `useHost()` 或从 `getCurrentInstance()` 反推。
 - **jsdom 缺 `matchMedia` / `ResizeObserver` / Constructable Stylesheet**：`test/setup.ts` 已补前两者；
   样式 sheet 在 jsdom 下静默跳过，测试只断言 shadow 内的 class/DOM，不依赖实际样式。
-- **`Space` 不可包装**：间距依赖逐 child 包装 item，slot 投影无法还原；用 `antdwc-flex` 代替。
 - **demo 的 `create()` 用属性赋值传 primitive**：连接前给元素赋 property 会撞上原生只读属性（`prefix`、
   Affix 的 `offsetTop` / `offsetBottom`）；正常字段直接 `element.xxx = value`，只有与原生成员冲突的字段才
   退回 `setAttribute`（`antdwc-skeleton` 的 `title`、`antdwc-input` 的 `prefix`、Affix 的 `offset-top`）；

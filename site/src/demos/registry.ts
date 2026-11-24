@@ -49,6 +49,7 @@ import { notificationDemos } from './notification'
 import { tabsDemos } from './tabs'
 import { timePickerDemos } from './time-picker'
 import { treeDemos } from './tree'
+import { transferDemos } from './transfer'
 import { treeSelectDemos } from './tree-select'
 import { skeletonDemos } from './skeleton'
 import { sliderDemos } from './slider'
@@ -118,6 +119,7 @@ const demos = [
   ...tabsDemos,
   ...timePickerDemos,
   ...treeDemos,
+  ...transferDemos,
   ...treeSelectDemos,
   ...skeletonDemos,
   ...sliderDemos,
