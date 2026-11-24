@@ -14,6 +14,7 @@ import { checkboxDemos } from './checkbox'
 import { collapseDemos } from './collapse'
 import { descriptionsDemos } from './descriptions'
 import { dividerDemos } from './divider'
+import { dropdownDemos } from './dropdown'
 import { emptyDemos } from './empty'
 import { floatButtonDemos } from './float-button'
 import { flexDemos } from './flex'
@@ -32,6 +33,7 @@ import { resultDemos } from './result'
 import { segmentedDemos } from './segmented'
 import { statisticDemos } from './statistic'
 import { masonryDemos } from './masonry'
+import { mentionsDemos } from './mentions'
 import { skeletonDemos } from './skeleton'
 import { sliderDemos } from './slider'
 import { spinDemos } from './spin'
@@ -64,6 +66,7 @@ const demos = [
   ...collapseDemos,
   ...descriptionsDemos,
   ...dividerDemos,
+  ...dropdownDemos,
   ...emptyDemos,
   ...flexDemos,
   ...floatButtonDemos,
@@ -82,6 +85,7 @@ const demos = [
   ...segmentedDemos,
   ...statisticDemos,
   ...masonryDemos,
+  ...mentionsDemos,
   ...skeletonDemos,
   ...sliderDemos,
   ...spinDemos,

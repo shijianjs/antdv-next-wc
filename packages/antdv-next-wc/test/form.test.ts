@@ -58,6 +58,28 @@ describe('antdwc-form controller', () => {
     expect(item.getErrors()).toEqual([]);
   });
 
+  it('publishes its controller through antdwc-controller-ready', async () => {
+    const form = document.createElement('antdwc-form') as any;
+    form.setAttribute('layout', 'vertical');
+    let published: any;
+    form.addEventListener('antdwc-controller-ready', (event: CustomEvent) => {
+      published = event.detail;
+    });
+
+    document.body.append(form);
+    await settle();
+    expect(published).toBe(form.controller);
+
+    const item = document.createElement('antdwc-form-item') as any;
+    item.name = 'username';
+    item.controller = published;
+    item.append(document.createElement('antdwc-input'));
+    form.append(item);
+    await settle();
+
+    expect(form.controller.fieldCount).toBe(1);
+  });
+
   it('works standalone, with no controller at all', async () => {
     const item = document.createElement('antdwc-form-item') as any;
     item.label = '昵称';

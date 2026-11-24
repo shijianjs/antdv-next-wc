@@ -4753,6 +4753,128 @@ try {
   if (numberSizes.join(',') !== '40,32,24') throw new Error(`input-number sizes are wrong: ${numberSizes.join(',')}`)
   await page.screenshot({path: 'docs/build/site-slider-input-number.png', fullPage: false})
 
+  await page.goto(`${base}#/components/mentions`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const mentions = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    hosts: document.querySelectorAll('.demo-panel antdwc-mentions').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('mentions', JSON.stringify(mentions))
+  if (mentions.demos !== 15) throw new Error(`expected 15 mentions demos, got ${mentions.demos}`)
+  if (mentions.migration !== 0) throw new Error(`mentions still has ${mentions.migration} unmigrated block(s)`)
+  if (mentions.errors.length) throw new Error(`mentions demos do not parse:\n${mentions.errors.join('\n')}`)
+  const mentionRunErrors = []
+  for (let index = 0; index < mentions.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) mentionRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('mentions run', JSON.stringify({errors: mentionRunErrors}))
+  if (mentionRunErrors.length) throw new Error(`mentions playground failed:\n${mentionRunErrors.join('\n')}`)
+  const mentionBasic = page.locator('.demo-panel').nth(0).locator('antdwc-mentions').first()
+  const mentionTextarea = mentionBasic.locator('textarea')
+  await mentionTextarea.fill('')
+  await mentionTextarea.click()
+  await mentionTextarea.pressSequentially('@a', {delay: 40})
+  await page.waitForTimeout(300)
+  const mentionOptions = await mentionBasic.locator('.ant-mentions-dropdown-menu-item').count()
+  if (mentionOptions < 1) throw new Error('mentions popup did not open after typing @a')
+  await mentionBasic.locator('.ant-mentions-dropdown-menu-item').first().click()
+  await page.waitForTimeout(200)
+  const mentionValue = await mentionBasic.evaluate(host => host.value)
+  console.log('mentions select', JSON.stringify({options: mentionOptions, value: mentionValue}))
+  if (mentionValue !== '@afc163 ') throw new Error(`mentions select produced ${JSON.stringify(mentionValue)}`)
+  const mentionSizes = await page.locator('.demo-panel').nth(1).locator('antdwc-mentions').evaluateAll(hosts =>
+    hosts.map(host => Math.round(host.getBoundingClientRect().height)))
+  console.log('mentions sizes', JSON.stringify(mentionSizes))
+  if (mentionSizes.join(',') !== '40,32,24') throw new Error(`mentions sizes are wrong: ${mentionSizes.join(',')}`)
+  const mentionPrefix = page.locator('.demo-panel').nth(5).locator('antdwc-mentions').first()
+  const prefixTextarea = mentionPrefix.locator('textarea')
+  await prefixTextarea.click()
+  await prefixTextarea.pressSequentially('#', {delay: 40})
+  await page.waitForTimeout(300)
+  const prefixOptions = await mentionPrefix.locator('.ant-mentions-dropdown-menu-item').allTextContents()
+  console.log('mentions prefix', JSON.stringify(prefixOptions))
+  if (prefixOptions.join(',') !== '1.0,2.0,3.0') throw new Error(`mentions prefix options are wrong: ${prefixOptions.join(',')}`)
+  const mentionForm = page.locator('.demo-panel').nth(4).locator('antdwc-form')
+  await mentionForm.locator('antdwc-button').first().click()
+  await page.waitForTimeout(500)
+  const mentionFormState = await page.locator('.demo-panel').nth(4).locator('.mentions-demo-state').textContent()
+  console.log('mentions form', JSON.stringify({state: mentionFormState}))
+  if (!mentionFormState?.includes('finish-failed')) throw new Error(`mentions form validation did not fail: ${mentionFormState}`)
+  await mentionForm.locator('antdwc-button').nth(1).click()
+  await page.waitForTimeout(300)
+  const mentionFormValues = await mentionForm.evaluate(host => host.getFieldsValue())
+  if (mentionFormValues.coders !== '' || mentionFormValues.bio !== '') throw new Error(`mentions form reset left ${JSON.stringify(mentionFormValues)}`)
+  const mentionStatus = await page.locator('.demo-panel').nth(11).locator('antdwc-mentions').first()
+    .evaluate(host => host.shadowRoot.querySelector('.ant-mentions')?.className)
+  if (!mentionStatus?.includes('ant-mentions-status-error')) throw new Error(`mentions status class missing: ${mentionStatus}`)
+  await page.screenshot({path: 'docs/build/site-mentions.png', fullPage: false})
+
+  await page.goto(`${base}#/components/dropdown`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const dropdown = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    hosts: document.querySelectorAll('.demo-panel antdwc-dropdown').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('dropdown', JSON.stringify(dropdown))
+  if (dropdown.demos !== 17) throw new Error(`expected 17 dropdown demos, got ${dropdown.demos}`)
+  if (dropdown.migration !== 0) throw new Error(`dropdown still has ${dropdown.migration} unmigrated block(s)`)
+  if (dropdown.errors.length) throw new Error(`dropdown demos do not parse:\n${dropdown.errors.join('\n')}`)
+  const dropdownRunErrors = []
+  for (let index = 0; index < dropdown.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) dropdownRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('dropdown run', JSON.stringify({errors: dropdownRunErrors}))
+  if (dropdownRunErrors.length) throw new Error(`dropdown playground failed:\n${dropdownRunErrors.join('\n')}`)
+  const dropdownBasic = page.locator('.demo-panel').nth(0).locator('antdwc-dropdown').first()
+  await dropdownBasic.locator('antdwc-button').hover()
+  await page.waitForTimeout(300)
+  const dropdownItems = await dropdownBasic.locator('.ant-dropdown-menu-item').count()
+  await dropdownBasic.locator('.ant-dropdown-menu-item').first().click()
+  await page.waitForTimeout(200)
+  const dropdownState = await page.locator('.demo-panel').nth(0).locator('.dropdown-demo-state').textContent()
+  console.log('dropdown click', JSON.stringify({items: dropdownItems, state: dropdownState}))
+  if (!(dropdownItems >= 4)) throw new Error(`dropdown menu did not open with items: ${dropdownItems}`)
+  if (dropdownState !== 'menuClick: 1') throw new Error(`dropdown menuClick state is wrong: ${dropdownState}`)
+  const dropdownArrow = page.locator('.demo-panel').nth(3).locator('antdwc-dropdown').first()
+  await dropdownArrow.locator('antdwc-button').hover()
+  await page.waitForTimeout(300)
+  const arrowCount = await dropdownArrow.locator('.ant-dropdown-arrow').count()
+  if (arrowCount !== 1) throw new Error(`dropdown arrow missing: ${arrowCount}`)
+  const dropdownContext = page.locator('.demo-panel').nth(12).locator('antdwc-dropdown').first()
+  await dropdownContext.locator('.dropdown-demo-context').click({button: 'right'})
+  await page.waitForTimeout(300)
+  const contextItems = await dropdownContext.locator('.ant-dropdown-menu-item').count()
+  if (contextItems !== 3) throw new Error(`dropdown context menu items are wrong: ${contextItems}`)
+  const dropdownOverlay = page.locator('.demo-panel').nth(11).locator('antdwc-dropdown').first()
+  await dropdownOverlay.locator('antdwc-button').hover()
+  await page.waitForTimeout(300)
+  await dropdownOverlay.locator('.ant-dropdown-menu-item').nth(2).click()
+  await page.waitForTimeout(300)
+  const overlayOpen = await dropdownOverlay.evaluate(host => host.open)
+  if (overlayOpen !== false) throw new Error(`dropdown overlay-open stayed open: ${overlayOpen}`)
+  const dropdownSemantic = await page.locator('.demo-panel').nth(16).locator('antdwc-dropdown').first()
+    .evaluate(host => ({
+      open: host.open,
+      items: host.shadowRoot.querySelector('[data-antdwc-popup]')?.querySelectorAll('.ant-dropdown-menu-item').length,
+    }))
+  console.log('dropdown semantic', JSON.stringify(dropdownSemantic))
+  if (!dropdownSemantic.open || dropdownSemantic.items !== 3) throw new Error(`dropdown semantic panel is wrong: ${JSON.stringify(dropdownSemantic)}`)
+  await page.screenshot({path: 'docs/build/site-dropdown.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

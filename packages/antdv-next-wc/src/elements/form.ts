@@ -211,6 +211,9 @@ const FormBridge = defineComponent({
       configurable: true,
       value: () => controller.getFieldsValue(),
     });
+    host.dispatchEvent(
+      new CustomEvent<AntdwcFormController>('antdwc-controller-ready', {detail: controller}),
+    );
 
     return () =>
       h(

@@ -597,5 +597,41 @@
     "style-class",
     "feedback-suffix-debug",
     "_semantic"
+  ],
+  "dropdown": [
+    "basic",
+    "arrow",
+    "arrow-center",
+    "context-menu",
+    "custom-dropdown",
+    "dropdown-button",
+    "event",
+    "extra",
+    "item",
+    "loading",
+    "overlay-open",
+    "placement",
+    "selectable",
+    "style-class",
+    "sub-menu",
+    "trigger",
+    "_semantic"
+  ],
+  "mentions": [
+    "basic",
+    "size",
+    "variant",
+    "async",
+    "form",
+    "prefix",
+    "readonly",
+    "placement",
+    "popup-render",
+    "allow-clear",
+    "auto-size",
+    "status",
+    "style-class",
+    "autosize-textarea-debug",
+    "_semantic"
   ]
 }

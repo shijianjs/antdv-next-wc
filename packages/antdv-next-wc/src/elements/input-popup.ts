@@ -212,8 +212,20 @@ export const AntdwcCascader: AntdwcElement<typeof Cascader> = element('antdwc-ca
   slots: ['suffix', 'suffixIcon', 'notFoundContent', 'popupRender', 'displayRender'],
 });
 
-export const AntdwcMentions: AntdwcElement<typeof Mentions> = element('antdwc-mentions', Mentions, {
+export const AntdwcMentions: VueElementConstructor<
+  AntdwcComponentProps<typeof Mentions> & {prefixChars?: string | string[]}
+> = element('antdwc-mentions', Mentions, {
   slots: ['suffix', 'labelRender', 'popupRender'],
-});
+  localProps: {prefixChars: [String, Array]},
+  deriveProps: host => {
+    const chars = (host as unknown as {prefixChars?: string | string[]}).prefixChars
+    const attr = host.getAttribute('prefix')
+    return {
+      prefix: chars ?? (attr ? attr.split(',').map(char => char.trim()) : undefined),
+    }
+  },
+}) as unknown as VueElementConstructor<
+  AntdwcComponentProps<typeof Mentions> & {prefixChars?: string | string[]}
+>;
 
 export const AntdwcColorPicker: AntdwcElement<typeof ColorPicker> = element('antdwc-color-picker', ColorPicker);

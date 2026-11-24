@@ -393,14 +393,17 @@ flowchart LR
    provide 正常生效。
 9.2 **表单不靠上下文继承。** `antdwc-form` 只持有 `controller`（可选空壳），`antdwc-form-item` 自包含并
    通过 `item.controller = form.controller` 显式注册。不要用 `provides`、`closest('antdwc-form')`，也
-   不要把「字段必须在 form 的 light DOM 里」当契约。字段值从 `antdwc-update-value` /
-   `antdwc-update-checked` 冒泡，错误由 item 自己写 `validateStatus` / `help`；第一版只做
-   `registerField` / `validate` / `getFieldsValue` / `resetFields`，不实现动态依赖 / `scrollToError`。
+   不要把「字段必须在 form 的 light DOM 里」当契约。controller 在 form setup 后通过
+   `antdwc-controller-ready` 事件（`detail` 即 controller）发布，demo 在事件里给条目赋值；字段值从
+   `antdwc-update-value` / `antdwc-update-checked` 冒泡，错误由 item 自己写 `validateStatus` / `help`；
+   第一版只做 `registerField` / `validate` / `getFieldsValue` / `resetFields`，不实现动态依赖 / `scrollToError`。
 10. **原生成员冲突。** 与 `HTMLElement` / `Element` / `Node` 原型同名的 prop（`id` / `title` / `scrollWidth`、
     方法 `scroll`）一律从 props 表剔除，避免把原生成员换成属性访问器；`ariaLabel` 这类 ARIA 反射 prop 同样剔除
     （它们本来就是原生属性），`children` 也剔除、子内容走原生 slot。例外是只读的 `prefix` 与 Affix 的
     `offsetTop` / `offsetBottom`：Input/Select/Statistic 需要 `prefix`，Affix 需要两个偏移量，保留声明并在
     dev 下产生已知 conflict 警告；连接前用 `offset-top` 属性传入，连接后属性访问器才存在，写入用 `Object.assign`。
+    `antdwc-mentions` 的 `prefix` 同样是只读冲突，改用 local prop `prefixChars`（字符串或数组）经
+    `deriveProps` 映射到内部 `prefix`，不要再写 `element.prefix = ...`。
 11. **数字属性要自己转。** 属性永远是字符串，Vue 只对 `type: Number` 精确匹配做转换；
     `gutter` / `column` / slider `value` 通过 `coerceNumbers` 在 setup 转。
 12. **全局配置不新增状态。** `configureAntdwc()` 记录配置，并在每个 shadow 内用 `ConfigProvider`

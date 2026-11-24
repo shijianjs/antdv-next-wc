@@ -32,10 +32,10 @@
 | 组件目录（站点导航） | 72 |
 | 分组 | 7 |
 | 官方 `<demo>` 条目 | 947 |
-| 已迁移为纯 WC demo | 507 |
-| 未迁移 | 440 |
+| 已迁移为纯 WC demo | 539 |
+| 未迁移 | 408 |
 
-已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`auto-complete` 15/15、`badge` 15/15、`border-beam` 10/10、`breadcrumb` 9/9、`button` 15/15、`calendar` 9/9、`carousel` 6/6、`card` 14/14、`checkbox` 9/9、`collapse` 14/14、`descriptions` 10/10、`divider` 9/9、`empty` 7/7、`flex` 5/5、`float-button` 15/15、`grid` 13/13、`input` 24/24、`input-number` 17/17、`layout` 10/10、`masonry` 7/7、`pagination` 14/14、`popconfirm` 10/10、`popover` 9/9、`progress` 17/17、`qrcode` 12/12、`radio` 12/12、`rate` 9/9、`result` 10/10、`segmented` 13/13、`skeleton` 8/8、`slider` 15/15、`splitter` 12/12、`spin` 11/11、`steps` 13/13、`statistic` 6/6、`switch` 8/8、`tag` 10/10、`timeline` 14/14、`tooltip` 12/12、`tour` 9/9、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
+已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`auto-complete` 15/15、`badge` 15/15、`border-beam` 10/10、`breadcrumb` 9/9、`button` 15/15、`calendar` 9/9、`carousel` 6/6、`card` 14/14、`checkbox` 9/9、`collapse` 14/14、`descriptions` 10/10、`divider` 9/9、`dropdown` 17/17、`empty` 7/7、`flex` 5/5、`float-button` 15/15、`grid` 13/13、`input` 24/24、`input-number` 17/17、`layout` 10/10、`masonry` 7/7、`mentions` 15/15、`pagination` 14/14、`popconfirm` 10/10、`popover` 9/9、`progress` 17/17、`qrcode` 12/12、`radio` 12/12、`rate` 9/9、`result` 10/10、`segmented` 13/13、`skeleton` 8/8、`slider` 15/15、`splitter` 12/12、`spin` 11/11、`steps` 13/13、`statistic` 6/6、`switch` 8/8、`tag` 10/10、`timeline` 14/14、`tooltip` 12/12、`tour` 9/9、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
 ## 已完成（67）
@@ -249,7 +249,7 @@ flowchart LR
 | 命令 | 结果 |
 |---|---|
 | `pnpm typecheck` | lib + demo 均通过 |
-| `pnpm test` | 7 个测试文件、131 个用例通过（jsdom；断言查 shadow root，含多子项容器的对象模型 / Content 载体 / 嵌套 / 动态子项） |
+| `pnpm test` | 7 个测试文件、132 个用例通过（jsdom；断言查 shadow root，含多子项容器的对象模型 / Content 载体 / 嵌套 / 动态子项） |
 | `pnpm build` | Vite lib ESM + `preserveModules`，`dist/antdwc.css`，声明齐全 |
 | `pnpm demo:build` | demo 产物写入 `docs/build/demo` |
 | `node scripts/verify-demo.mjs`（dev） | 80 种宿主标签、80 个 shadow root、shared style 生效（Primary 按钮 `rgb(22,119,255)`）；弹层 / Modal / Drawer / 日期面板 / 输入浮层 / Upload / Tour / Carousel / Splitter / Form 均在 shadow 内命中 |

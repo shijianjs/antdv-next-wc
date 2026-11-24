@@ -39,7 +39,9 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [x] Tour 全量：9/9（render prop 适配、fixed 弹层容器、遮罩/位置/语义样式）
 - [x] Slider 全量：15/15（marks、垂直、多手柄、range 可拖轨道）
 - [x] InputNumber 全量：17/17（stringMode、formatter/parser、spinner、prefix 用 attribute）
-- [ ] 其余 440 个官方 demo 分批迁移为纯 WC 实现
+- [x] Mentions 全量：15/15（prefixChars 多触发字符、异步候选、Form 校验、语义样式）
+- [x] Dropdown 全量：17/17（menu items、右键/点击触发、受控 open、语义样式）
+- [ ] 其余 408 个官方 demo 分批迁移为纯 WC 实现
 - [ ] 非组件文档页（`/docs/vue/...`）接入站点
 - [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做
 
@@ -57,8 +59,8 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - 上游 `docs/src/pages`：1301 个文件已复制到 `site/reference/upstream/pages`
 - 组件目录：72 个（7 个分组）
 - `<demo>` 条目：947 个
-- 已迁移：507 个（Affix 3 / Alert 14 / Anchor 10 / Avatar 7 / AutoComplete 15 / Badge 15 / BorderBeam 10 / Breadcrumb 9 / Button 15 / Calendar 9 / Carousel 6 / Card 14 / Checkbox 9 / Collapse 14 / Descriptions 10 / Divider 9 / Empty 7 / Flex 5 / FloatButton 15 / Grid 13 / Input 24 / InputNumber 17 / Layout 10 / Masonry 7 / Pagination 14 / Popconfirm 10 / Popover 9 / Progress 17 / QRCode 12 / Radio 12 / Rate 9 / Result 10 / Segmented 13 / Skeleton 8 / Slider 15 / Splitter 12 / Spin 11 / Steps 13 / Statistic 6 / Switch 8 / Tag 10 / Timeline 14 / Tooltip 12 / Tour 9 / Typography 11 / Watermark 5）
-- 未迁移：440 个，页面里折叠列出并链接到上游 `.vue` 源码
+- 已迁移：539 个（Affix 3 / Alert 14 / Anchor 10 / Avatar 7 / AutoComplete 15 / Badge 15 / BorderBeam 10 / Breadcrumb 9 / Button 15 / Calendar 9 / Carousel 6 / Card 14 / Checkbox 9 / Collapse 14 / Descriptions 10 / Divider 9 / Dropdown 17 / Empty 7 / Flex 5 / FloatButton 15 / Grid 13 / Input 24 / InputNumber 17 / Layout 10 / Masonry 7 / Mentions 15 / Pagination 14 / Popconfirm 10 / Popover 9 / Progress 17 / QRCode 12 / Radio 12 / Rate 9 / Result 10 / Segmented 13 / Skeleton 8 / Slider 15 / Splitter 12 / Spin 11 / Steps 13 / Statistic 6 / Switch 8 / Tag 10 / Timeline 14 / Tooltip 12 / Tour 9 / Typography 11 / Watermark 5）
+- 未迁移：408 个，页面里折叠列出并链接到上游 `.vue` 源码
 
 ### 注意事项
 

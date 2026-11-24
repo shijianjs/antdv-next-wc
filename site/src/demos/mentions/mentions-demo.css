@@ -1,0 +1,38 @@
+.mentions-demo-wide {
+  width: 100%;
+}
+
+.mentions-demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mentions-demo-state {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.mentions-demo-form {
+  max-width: 520px;
+}
+
+.mentions-demo-popup {
+  max-width: 520px;
+}
+
+.mentions-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: #595959;
+}
+
+.mentions-demo-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 8px;
+  border-radius: 2px;
+}
