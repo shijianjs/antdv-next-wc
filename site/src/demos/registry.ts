@@ -7,6 +7,7 @@ import { borderBeamDemos } from './border-beam'
 import { carouselDemos } from './carousel'
 import { breadcrumbDemos } from './breadcrumb'
 import { buttonDemos } from './button'
+import { cardDemos } from './card'
 import { checkboxDemos } from './checkbox'
 import { descriptionsDemos } from './descriptions'
 import { dividerDemos } from './divider'
@@ -48,6 +49,7 @@ const demos = [
   ...borderBeamDemos,
   ...breadcrumbDemos,
   ...buttonDemos,
+  ...cardDemos,
   ...carouselDemos,
   ...checkboxDemos,
   ...descriptionsDemos,

@@ -1,0 +1,39 @@
+.card-demo-stage {
+  width: 100%;
+  padding: 20px;
+  border-radius: 8px;
+  background: rgb(240, 242, 245);
+}
+
+.card-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.card-demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.card-demo-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.card-demo-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.card-demo-grid {
+  width: 25%;
+  display: inline-block;
+  text-align: center;
+}

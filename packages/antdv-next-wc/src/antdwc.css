@@ -18,6 +18,7 @@ antdwc-radio-button,
 antdwc-segmented,
 antdwc-rate,
 antdwc-input-search,
+antdwc-card-grid,
 antdwc-pagination {
   display: inline-block;
 }
@@ -29,6 +30,7 @@ antdwc-badge-ribbon {
 antdwc-flex,
 antdwc-row,
 antdwc-card,
+antdwc-card-meta,
 antdwc-alert,
 antdwc-empty,
 antdwc-spin,

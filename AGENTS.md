@@ -284,6 +284,17 @@ flowchart LR
    `change` 的 detail 是 `[page, pageSize]`（不是三参数），`showSizeChange` 的 detail 是 `[current, size]`，
    事件名大小写原样保留，写 `antdwc-showSizeChange` 而不是 kebab。`itemRender` 在站点里必须写成
    `(page: number, type: string, originalElement: any): any`，上游 `VueNode` 从 `vue` 包拿不到。
+7.29 **Card 的 `CardMeta` / `CardGrid` 单独成标签后，上游祖先选择器会失效。** `CardMeta` 的静态 CSS
+   写成 `.ant-card .ant-card-meta`，单独包成 `antdwc-card-meta` 后自己的 shadow 里没有 `.ant-card`，
+   meta 行会竖排、title 没有字号；wrapper 用 `deriveProps` 把 `styles.root/avatar/section` 合并成 flex
+   骨架，并把 title/description 的默认排版补在 `styles` 里。`CardGrid` 的宿主要放进 `antdwc.css`
+   的 inline-block 组，宽度走页面 class（`.card-demo-grid {width:25%}`），不要把 `width:25%` 塞进
+   Grid 内部的 `styles.root`，否则百分比相对收缩后的宿主，越算越窄。Card 的 `actions` **命名 slot
+   只产出一个 `<li>`**——多个子节点会被一个 span 收拢，必须改用 `element.actions = ['…']` 基元数组；
+   `extra` / `tabBarExtraContent` 各自是单节点 slot，后者要显式列进 `slots` 才可见。cover 图片放在
+   `slot('cover')` 里仍是 light DOM，页面的 `.card-demo-cover {width:100%}` 能限制原始大图；tabs 卡片
+   要受控撑满时，卡片宿主所在 flex 容器用 `align-items: stretch`，再给 `styles.root.width='100%'`，
+   只设后者时宿主被 shrink-to-fit，标题和 extra 会挤在一起。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

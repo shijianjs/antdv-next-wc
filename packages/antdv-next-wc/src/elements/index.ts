@@ -6,7 +6,7 @@ export {AntdwcAvatar, AntdwcAvatarGroup} from './avatar';
 export {AntdwcBadge, AntdwcBadgeRibbon} from './badge';
 export {AntdwcBreadcrumb} from './breadcrumb';
 export {AntdwcButton} from './button';
-export {AntdwcCard} from './card';
+export {AntdwcCard, AntdwcCardGrid, AntdwcCardMeta} from './card';
 export {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
 export {AntdwcCollapse} from './collapse';
 export {AntdwcDescriptions} from './descriptions';
@@ -93,7 +93,7 @@ import {AntdwcAvatar, AntdwcAvatarGroup} from './avatar';
 import {AntdwcBadge, AntdwcBadgeRibbon} from './badge';
 import {AntdwcBreadcrumb} from './breadcrumb';
 import {AntdwcButton} from './button';
-import {AntdwcCard} from './card';
+import {AntdwcCard, AntdwcCardGrid, AntdwcCardMeta} from './card';
 import {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
 import {AntdwcCollapse} from './collapse';
 import {AntdwcDescriptions} from './descriptions';
@@ -180,6 +180,8 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-button': AntdwcButton,
   'antdwc-calendar': AntdwcCalendar,
   'antdwc-card': AntdwcCard,
+  'antdwc-card-grid': AntdwcCardGrid,
+  'antdwc-card-meta': AntdwcCardMeta,
   'antdwc-carousel': AntdwcCarousel,
   'antdwc-cascader': AntdwcCascader,
   'antdwc-checkbox': AntdwcCheckbox,
@@ -288,6 +290,8 @@ declare global {
     'antdwc-button': InstanceType<typeof AntdwcButton>;
     'antdwc-calendar': InstanceType<typeof AntdwcCalendar>;
     'antdwc-card': InstanceType<typeof AntdwcCard>;
+    'antdwc-card-grid': InstanceType<typeof AntdwcCardGrid>;
+    'antdwc-card-meta': InstanceType<typeof AntdwcCardMeta>;
     'antdwc-carousel': InstanceType<typeof AntdwcCarousel>;
     'antdwc-cascader': InstanceType<typeof AntdwcCascader>;
     'antdwc-checkbox': InstanceType<typeof AntdwcCheckbox>;
@@ -388,6 +392,8 @@ declare module 'vue' {
     'antdwc-button': typeof AntdwcButton;
     'antdwc-calendar': typeof AntdwcCalendar;
     'antdwc-card': typeof AntdwcCard;
+    'antdwc-card-grid': typeof AntdwcCardGrid;
+    'antdwc-card-meta': typeof AntdwcCardMeta;
     'antdwc-carousel': typeof AntdwcCarousel;
     'antdwc-cascader': typeof AntdwcCascader;
     'antdwc-checkbox': typeof AntdwcCheckbox;

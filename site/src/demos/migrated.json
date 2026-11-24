@@ -475,5 +475,21 @@
     "wrap-custom-component",
     "style-class",
     "_semantic"
+  ],
+  "card": [
+    "basic",
+    "border-less",
+    "simple",
+    "flexible-content",
+    "in-column",
+    "loading",
+    "grid-card",
+    "inner",
+    "tabs",
+    "meta",
+    "style-class",
+    "no-body-debug",
+    "button-alignment-debug",
+    "_semantic"
   ]
 }

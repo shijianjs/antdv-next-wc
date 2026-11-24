@@ -3128,6 +3128,151 @@ try {
   await paginationPanels.nth(9).screenshot({path: 'docs/build/pagination-all.png'})
   await paginationPanels.nth(13).screenshot({path: 'docs/build/pagination-semantic.png'})
 
+  await page.goto(`${base}#/components/card`, {waitUntil: 'networkidle'})
+  await page.waitForSelector('antdwc-card.demo-panel')
+  await page.waitForTimeout(500)
+  const cardPanels = page.locator('antdwc-card.demo-panel')
+  const cardCount = await cardPanels.count()
+  const cardState = await page.evaluate(() => ({
+    cards: document.querySelectorAll('.demo-panel antdwc-card').length,
+    metas: document.querySelectorAll('.demo-panel antdwc-card-meta').length,
+    grids: document.querySelectorAll('.demo-panel antdwc-card-grid').length,
+    styles: document.querySelectorAll('#root [style]').length,
+  }))
+  console.log('card', JSON.stringify({panels: cardCount, ...cardState}))
+  if (cardCount !== 14 || cardState.cards !== 24 || cardState.metas !== 7
+    || cardState.grids !== 7 || cardState.styles !== 0) {
+    throw new Error(`card page state is wrong: ${JSON.stringify({panels: cardCount, ...cardState})}`)
+  }
+
+  const cardLoading = cardPanels.nth(5).locator('antdwc-card').first()
+  await cardPanels.nth(5).getByRole('switch').click()
+  await page.waitForTimeout(400)
+  const cardLoadingState = await cardLoading.evaluate(host => ({
+    loading: host.loading,
+    skeleton: Boolean(host.shadowRoot?.querySelector('.ant-skeleton')),
+    title: host.querySelector('antdwc-card-meta')?.shadowRoot
+      ?.querySelector('.ant-card-meta-title')?.textContent,
+  }))
+  console.log('card loading', JSON.stringify(cardLoadingState))
+  if (cardLoadingState.loading !== false || cardLoadingState.skeleton || cardLoadingState.title !== 'Card title') {
+    throw new Error(`card loading did not reveal content: ${JSON.stringify(cardLoadingState)}`)
+  }
+
+  const cardTabs = cardPanels.nth(8)
+  await cardTabs.getByText('tab2', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const cardTabState = await cardTabs.evaluate(panel => ({
+    key: panel.querySelector('antdwc-card')?.activeTabKey,
+    content: panel.innerText.includes('content2'),
+  }))
+  console.log('card tabs', JSON.stringify(cardTabState))
+  if (cardTabState.key !== 'tab2' || !cardTabState.content) {
+    throw new Error(`card tabChange did not sync content: ${JSON.stringify(cardTabState)}`)
+  }
+
+  const cardNoBody = await cardPanels.nth(11).evaluate(panel => {
+    const host = panel.querySelector('antdwc-card')
+    return {
+      body: Boolean(host?.shadowRoot?.querySelector('.ant-card-body')),
+      actions: host?.shadowRoot?.querySelectorAll('.ant-card-actions li').length ?? 0,
+    }
+  })
+  console.log('card no-body', JSON.stringify(cardNoBody))
+  if (cardNoBody.body || cardNoBody.actions !== 2) {
+    throw new Error(`card no-body demo is wrong: ${JSON.stringify(cardNoBody)}`)
+  }
+
+  const cardGrid = await cardPanels.nth(6).evaluate(panel =>
+    Array.from(panel.querySelectorAll('antdwc-card-grid')).map(grid => ({
+      width: Math.round(grid.getBoundingClientRect().width),
+      row: Math.round(grid.getBoundingClientRect().y),
+    })))
+  console.log('card grid', JSON.stringify(cardGrid))
+  if (cardGrid.length !== 7 || new Set(cardGrid.map(item => item.row)).size !== 2
+    || cardGrid.some(item => item.width < 180)) {
+    throw new Error(`card grid cells are not four per row: ${JSON.stringify(cardGrid)}`)
+  }
+
+  const cardMetaState = await cardPanels.nth(9).evaluate(panel => {
+    const meta = panel.querySelector('antdwc-card-meta')
+    const root = meta?.shadowRoot?.querySelector('.ant-card-meta')
+    return {
+      display: root ? getComputedStyle(root).display : '',
+      title: root?.querySelector('.ant-card-meta-title')?.textContent,
+    }
+  })
+  console.log('card meta', JSON.stringify(cardMetaState))
+  if (cardMetaState.display !== 'flex' || cardMetaState.title !== 'Card title') {
+    throw new Error(`card meta standalone layout is wrong: ${JSON.stringify(cardMetaState)}`)
+  }
+
+  const cardStyleState = await cardPanels.nth(10).evaluate(panel => {
+    const hosts = Array.from(panel.querySelectorAll('antdwc-card'))
+    const root = (host) => host.shadowRoot?.querySelector('.ant-card')
+    return {
+      rounded: root(hosts[0]) ? getComputedStyle(root(hosts[0])).borderRadius : '',
+      purple: root(hosts[1]) ? getComputedStyle(root(hosts[1])).borderColor : '',
+      metaTitle: hosts[1]?.querySelector('antdwc-card-meta')?.shadowRoot
+        ?.querySelector('.ant-card-meta-title')
+        ? getComputedStyle(hosts[1].querySelector('antdwc-card-meta').shadowRoot.querySelector('.ant-card-meta-title')).color
+        : '',
+    }
+  })
+  console.log('card styles', JSON.stringify(cardStyleState))
+  if (cardStyleState.rounded !== '8px' || !cardStyleState.purple.includes('105, 111, 199')
+    || !cardStyleState.metaTitle.includes('167, 170, 225')) {
+    throw new Error(`card object/function styles are wrong: ${JSON.stringify(cardStyleState)}`)
+  }
+
+  const cardSemantic = await cardPanels.nth(13).evaluate(panel => {
+    const root = panel.querySelector('antdwc-card')?.shadowRoot
+    const style = (selector) => {
+      const node = root?.querySelector(selector)
+      return node ? getComputedStyle(node).backgroundColor : ''
+    }
+    const card = root?.querySelector('.ant-card')
+    return {
+      border: card ? getComputedStyle(card).border : '',
+      header: style('.ant-card-head'),
+      body: style('.ant-card-body'),
+      actions: style('.ant-card-actions'),
+    }
+  })
+  console.log('card semantic', JSON.stringify(cardSemantic))
+  if (!cardSemantic.border.includes('dashed') || !cardSemantic.header.includes('230, 244, 255')
+    || !cardSemantic.body.includes('246, 255, 237') || !cardSemantic.actions.includes('249, 240, 255')) {
+    throw new Error(`card semantic styles are wrong: ${JSON.stringify(cardSemantic)}`)
+  }
+
+  const cardErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (cardErrors.length) throw new Error(`card demos do not parse:\n${cardErrors.join('\n')}`)
+  const cardRunErrors = []
+  for (let index = 0; index < cardCount; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) cardRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('card run', JSON.stringify({errors: cardRunErrors}))
+  if (cardRunErrors.length) throw new Error(`card playground failed:\n${cardRunErrors.join('\n')}`)
+  await cardPanels.first().screenshot({path: 'docs/build/card-basic.png'})
+  await cardPanels.nth(5).screenshot({path: 'docs/build/card-loading.png'})
+  await cardPanels.nth(8).screenshot({path: 'docs/build/card-tabs.png'})
+  await cardPanels.nth(11).screenshot({path: 'docs/build/card-no-body.png'})
+  await cardPanels.nth(13).screenshot({path: 'docs/build/card-semantic.png'})
+
   await page.goto(`${base}#/components/splitter`, {waitUntil: 'networkidle'})
   await page.waitForSelector('antdwc-card.demo-panel')
   await page.waitForTimeout(400)
