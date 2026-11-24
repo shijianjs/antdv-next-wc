@@ -1,4 +1,5 @@
 import {antdwcMessage, antdwcModal, antdwcNotification} from 'antdv-next-wc'
+import datePickerEn from 'antdv-next/dist/date-picker/locale/en_US'
 import dayjs from 'dayjs'
 import {h} from 'vue'
 import {HolidayUtil, Lunar} from 'lunar-typescript'
@@ -8,6 +9,7 @@ declare global {
     antdwcMessage: typeof antdwcMessage
     antdwcModal: typeof antdwcModal
     antdwcNotification: typeof antdwcNotification
+    antdwcDatePickerEn: typeof datePickerEn
     dayjs: typeof dayjs
     h: typeof h
     Lunar: typeof Lunar
@@ -22,8 +24,19 @@ declare global {
  * Message / Notification services are global too because their snippets call
  * the same `antdwcMessage` / `antdwcNotification` objects as the renderers.
  * Modal's static methods are exposed for the same reason: `antdwcModal` opens
- * confirmation dialogs without needing a Vue app.
+ * confirmation dialogs without needing a Vue app. The English DatePicker
+ * locale is exposed because `locale` needs the full month/weekday tables; the
+ * Buddhist-era demo overrides only its `lang` fields.
  */
 export function installDemoGlobals(): void {
-  Object.assign(window, {antdwcMessage, antdwcModal, antdwcNotification, dayjs, h, Lunar, HolidayUtil})
+  Object.assign(window, {
+    antdwcMessage,
+    antdwcModal,
+    antdwcNotification,
+    antdwcDatePickerEn: datePickerEn,
+    dayjs,
+    h,
+    Lunar,
+    HolidayUtil,
+  })
 }

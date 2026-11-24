@@ -13,6 +13,7 @@ import { cardDemos } from './card'
 import { cascaderDemos } from './cascader'
 import { checkboxDemos } from './checkbox'
 import { collapseDemos } from './collapse'
+import { datePickerDemos } from './date-picker'
 import { descriptionsDemos } from './descriptions'
 import { dividerDemos } from './divider'
 import { drawerDemos } from './drawer'
@@ -75,6 +76,7 @@ const demos = [
   ...cascaderDemos,
   ...checkboxDemos,
   ...collapseDemos,
+  ...datePickerDemos,
   ...descriptionsDemos,
   ...dividerDemos,
   ...drawerDemos,

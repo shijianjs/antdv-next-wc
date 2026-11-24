@@ -6646,6 +6646,131 @@ try {
   }
   await page.screenshot({path: 'docs/build/site-cascader.png', fullPage: false})
 
+  await page.goto(`${base}#/components/date-picker`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(900)
+  const datePanels = page.locator('.demo-panel').filter({has: page.locator('.demo-panel-title')})
+  const datePage = await page.evaluate(() => ({
+    demos: Array.from(document.querySelectorAll('.demo-panel')).filter(panel => panel.querySelector('.demo-panel-title')).length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('date-picker', JSON.stringify(datePage))
+  if (datePage.demos !== 27) throw new Error(`expected 27 date-picker demos, got ${datePage.demos}`)
+  if (datePage.migration !== 0) throw new Error(`date-picker still has ${datePage.migration} unmigrated block(s)`)
+  if (datePage.errors.length) throw new Error(`date-picker demos do not parse:\n${datePage.errors.join('\n')}`)
+  const dateRunErrors = []
+  for (let index = 0; index < datePage.demos; index += 1) {
+    const panel = datePanels.nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(120)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) dateRunErrors.push(`#${index + 1}: ${error.trim().slice(0, 500)}`)
+  }
+  console.log('date-picker run', JSON.stringify({errors: dateRunErrors}))
+  if (dateRunErrors.length) throw new Error(`date-picker playground failed:\n${dateRunErrors.join('\n')}`)
+
+  const dateDemoPanel = index => datePanels.nth(index).locator('.demo-panel-preview')
+  const dateHosts = (index, tag = 'antdwc-date-picker') => dateDemoPanel(index).locator(tag)
+  const dateInputValue = host => host.evaluate(element => element.shadowRoot.querySelector('input')?.value)
+  const openDate = async index => {
+    await dateDemoPanel(index).evaluate(element => element.scrollIntoView({block: 'center'}))
+    await page.waitForTimeout(250)
+    await dateDemoPanel(index).locator('input').first().click()
+    await page.waitForTimeout(500)
+  }
+
+  const basicValues = await dateHosts(0).evaluateAll(hosts =>
+    hosts.map(host => host.shadowRoot.querySelector('input')?.value))
+  console.log('date-picker basic', JSON.stringify(basicValues))
+  if (JSON.stringify(basicValues) !== JSON.stringify(['2026-11-25', '2026-48th', '2026-11', '2026-Q4', '2026'])) {
+    throw new Error(`date-picker basic values are wrong: ${JSON.stringify(basicValues)}`)
+  }
+
+  await openDate(17)
+  const cellCount = await dateDemoPanel(17).locator('.date-picker-demo-cell').count()
+  const cellBorder = await dateDemoPanel(17).locator('.date-picker-demo-cell').first()
+    .evaluate(node => getComputedStyle(node).borderColor)
+  console.log('date-picker cell-render', JSON.stringify({cellCount, cellBorder}))
+  if (cellCount < 20 || cellBorder !== 'rgb(82, 196, 26)') {
+    throw new Error(`date-picker cellRender is wrong: ${JSON.stringify({cellCount, cellBorder})}`)
+  }
+  await page.keyboard.press('Escape')
+
+  await openDate(18)
+  const customPanel = (await dateDemoPanel(18).locator('.ant-picker-dropdown').innerText()).replace(/\s+/g, ' ')
+  const customButtons = await dateDemoPanel(18).locator('.ant-picker-dropdown button').count()
+  console.log('date-picker components', JSON.stringify({customPanel, customButtons}))
+  if (!customPanel.includes('The BEST Picker Panel') || customButtons !== 3) {
+    throw new Error(`date-picker components panel is wrong: ${JSON.stringify({customPanel, customButtons})}`)
+  }
+  await page.keyboard.press('Escape')
+
+  await dateDemoPanel(19).evaluate(element => element.scrollIntoView({block: 'center'}))
+  await dateDemoPanel(19).locator('button').first().click()
+  await page.waitForTimeout(300)
+  await page.getByText('Customize', {exact: true}).last().click()
+  await page.waitForTimeout(500)
+  const externalPanel = await dateDemoPanel(19).locator('.ant-picker-header-view').first().innerText().catch(() => '')
+  console.log('date-picker external', JSON.stringify({externalPanel}))
+  if (!externalPanel.trim()) throw new Error('date-picker external panel did not open')
+  await page.keyboard.press('Escape')
+
+  const buddhistValues = await dateHosts(20).evaluateAll(hosts =>
+    hosts.map(host => host.shadowRoot.querySelector('input')?.value))
+  console.log('date-picker buddhist', JSON.stringify(buddhistValues))
+  if (JSON.stringify(buddhistValues) !== JSON.stringify([
+    '2567-01-01',
+    '2567-01-01 00:00:00',
+    '2567-01-01',
+    '2567-01-01 00:00:00',
+  ])) {
+    throw new Error(`date-picker buddhist values are wrong: ${JSON.stringify(buddhistValues)}`)
+  }
+
+  const dateStatus = await dateDemoPanel(21).locator('antdwc-date-picker,antdwc-range-picker').evaluateAll(hosts =>
+    hosts.map(host => host.shadowRoot.querySelector('.ant-picker')?.className))
+  const dateVariants = await dateDemoPanel(22).locator('antdwc-date-picker,antdwc-range-picker').evaluateAll(hosts =>
+    hosts.map(host => host.shadowRoot.querySelector('.ant-picker')?.className))
+  console.log('date-picker status/variant', JSON.stringify({dateStatus, dateVariants}))
+  if (!dateStatus[0].includes('ant-picker-status-error') || !dateStatus[1].includes('ant-picker-status-warning') ||
+    dateStatus[2].includes('ant-picker-range') === false || dateStatus[3].includes('ant-picker-range') === false) {
+    throw new Error(`date-picker status is wrong: ${JSON.stringify(dateStatus)}`)
+  }
+  for (const variant of ['outlined', 'filled', 'borderless', 'underlined']) {
+    if (!dateVariants.some(className => className.includes(`ant-picker-${variant}`))) {
+      throw new Error(`date-picker variant ${variant} is missing: ${JSON.stringify(dateVariants)}`)
+    }
+  }
+
+  const datePrefixes = await dateDemoPanel(25).locator('antdwc-date-picker,antdwc-range-picker').evaluateAll(hosts =>
+    hosts.flatMap(host => [...host.shadowRoot.querySelectorAll('.ant-picker-prefix slot')]
+      .map(slot => slot.assignedNodes().map(node => node.textContent).join('').trim()).filter(Boolean)))
+  console.log('date-picker suffix', JSON.stringify(datePrefixes))
+  if (!datePrefixes.includes('☺') || !datePrefixes.includes('Event Period')) {
+    throw new Error(`date-picker prefix slots are wrong: ${JSON.stringify(datePrefixes)}`)
+  }
+
+  const dateSemantic = await dateHosts(26).first().evaluate(host => {
+    const root = host.shadowRoot
+    const pick = selector => root.querySelector(selector)
+    const style = selector => getComputedStyle(pick(selector))
+    return {
+      rootClass: pick('.date-picker-semantic-root')?.className ?? '',
+      rootBorder: style('.date-picker-semantic-root').borderColor,
+      prefix: style('.date-picker-semantic-prefix').color,
+      suffix: style('.date-picker-semantic-suffix').color,
+    }
+  })
+  console.log('date-picker semantic', JSON.stringify(dateSemantic))
+  if (!dateSemantic.rootClass.includes('date-picker-semantic-root') ||
+    dateSemantic.rootBorder !== 'rgb(214, 228, 255)' ||
+    dateSemantic.prefix !== 'rgb(22, 119, 255)' ||
+    dateSemantic.suffix !== 'rgb(19, 194, 194)') {
+    throw new Error(`date-picker semantic classes are wrong: ${JSON.stringify(dateSemantic)}`)
+  }
+  await page.screenshot({path: 'docs/build/site-date-picker.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

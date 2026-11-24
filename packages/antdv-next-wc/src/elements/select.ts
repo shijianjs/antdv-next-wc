@@ -10,4 +10,5 @@ import {element, type AntdwcElement} from './_define';
  */
 export const AntdwcSelect: AntdwcElement<typeof Select> = element('antdwc-select', Select, {
   slots: ['prefix', 'suffix'],
+  excludeProps: ['prefix'],
 });

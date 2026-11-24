@@ -1,0 +1,52 @@
+/* Demo-page layout only; picker internals live inside their shadow roots. */
+.date-picker-demo-state {
+  margin: 0;
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+}
+
+.date-picker-demo-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.date-picker-demo-full {
+  display: block;
+  width: 100%;
+}
+
+.date-picker-demo-field {
+  width: 240px;
+}
+
+.date-picker-demo-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 260px;
+  padding: 16px;
+}
+
+.date-picker-demo-panel-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.date-picker-demo-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.date-picker-demo-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #1677ff;
+  border-radius: 50%;
+}
