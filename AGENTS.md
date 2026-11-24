@@ -228,6 +228,20 @@ flowchart LR
    `toDataURL` 直接抛安全错误，下载 demo 就失效。canvas / svg 原生节点都在 shadow 里，导出要走
    `qrcode.shadowRoot.querySelector('canvas' | 'svg')`。语义只有 `root` / `cover`，`styles` 的函数形式
    （含 `cover.color`）在 QRCode 上可用。
+7.23 **Splitter 的面板属性与嵌套子元素都要走 `cloneProps`，克隆不会复制 property。** 面板级
+   `size` / `defaultSize` / `min` / `max` / `resizable` / `collapsible` / `destroyOnHidden` 只能是
+   light-DOM 子元素的 JS property（attribute 传不了对象/数字），`cloneProps` 必须点名。
+   嵌套的 `antdwc-splitter` 和面板里的 `antdwc-typography-title` 同样会被递归克隆，它们的
+   `styles` / `orientation` / `level` / `type` 也要加进 `cloneProps`；只写 `setAttribute` 也没用，
+   自定义元素没有 attribute 反射，属性只在连接前/创建时生效。`Splitter` 的 `SplitterEmits` 为空：
+   `onResize`、`onDraggerDoubleClick` 都是 **function props**（`splitter.onResize = fn`），不是
+   `antdwc-resize` 事件。`styles.root.height` 写带 px 的字符串（`'200px'`），数字会被语义样式合并丢掉。
+   size-mix 这类「切换桶后重算 defaultSize/min/max」的页面要按上游 `:key` 语义重建 Splitter，
+   原地改 panel props 再重放 `styles` 不会重新计算布局；重建还能顺手清掉旧面板状态。
+7.24 **新批次接入 registry 要 import + spread 两步都做。** 只写 `import {switchDemos} from './switch'`
+   不把 `...switchDemos` 放进 `demos` 数组，`missingDemos()` 仍会把整页 demo 判成未迁移；页面顶部
+   只显示「查看 N 个未迁移演示」，`antdwc-card` / `.demo-panel` 数都是 0，很容易误判成页面没加载。
+   验收时先看 `migrated.json` 有 slug、再看 `registry.ts` 的 `demos` 数组，最后才怀疑组件本身。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

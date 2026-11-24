@@ -26,6 +26,7 @@ import { statisticDemos } from './statistic'
 import { masonryDemos } from './masonry'
 import { skeletonDemos } from './skeleton'
 import { spinDemos } from './spin'
+import { splitterDemos } from './splitter'
 import { switchDemos } from './switch'
 import { tagDemos } from './tag'
 import { timelineDemos } from './timeline'
@@ -63,6 +64,7 @@ const demos = [
   ...masonryDemos,
   ...skeletonDemos,
   ...spinDemos,
+  ...splitterDemos,
   ...switchDemos,
   ...tagDemos,
   ...timelineDemos,

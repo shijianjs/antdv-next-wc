@@ -238,7 +238,8 @@ try {
   await page.screenshot({path: 'docs/build/site-timeline.png', fullPage: false})
 
   await page.goto(`${base}#/components/switch`, {waitUntil: 'networkidle'})
-  await page.waitForTimeout(600)
+  await page.waitForSelector('.demo-panel')
+  await page.waitForTimeout(200)
   const switches = await page.evaluate(() => ({
     demos: document.querySelectorAll('.demo-panel').length,
     styles: document.querySelectorAll('#root [style]').length,
@@ -1050,7 +1051,7 @@ try {
 
   const changeAnchor = page.locator('antdwc-card.demo-panel').nth(6)
   await changeAnchor.locator('antdwc-anchor').getByText('Static demo', {exact: true}).click()
-  await page.waitForTimeout(700)
+  await page.waitForTimeout(1200)
   const changeAnchorStatus = await changeAnchor.locator('.anchor-status').textContent()
   const changeAnchorHash = await page.evaluate(() => location.hash)
   console.log('anchor change', JSON.stringify({status: changeAnchorStatus, hash: changeAnchorHash}))
@@ -2546,6 +2547,152 @@ try {
   await qrPanels.first().screenshot({path: 'docs/build/qr-code-basic.png'})
   await qrPanels.nth(2).screenshot({path: 'docs/build/qr-code-status.png'})
   await qrPanels.nth(10).screenshot({path: 'docs/build/qr-code-style.png'})
+
+  await page.goto(`${base}#/components/splitter`, {waitUntil: 'networkidle'})
+  await page.waitForSelector('antdwc-card.demo-panel')
+  await page.waitForTimeout(400)
+  const splitterPanels = page.locator('antdwc-card.demo-panel')
+  const splitterCount = await splitterPanels.count()
+  const splitterCounts = {
+    splitters: await page.locator('antdwc-splitter').count(),
+    styles: await page.evaluate(() => document.querySelectorAll('#root [style]').length),
+  }
+  console.log('splitter', JSON.stringify({panels: splitterCount, ...splitterCounts}))
+  if (splitterCount !== 12) throw new Error(`expected 12 splitter demos, got ${splitterCount}`)
+  if (splitterCounts.splitters < 16) throw new Error(`unexpected splitter host count: ${JSON.stringify(splitterCounts)}`)
+  if (splitterCounts.styles !== 0) throw new Error('splitter demos leave light-DOM inline styles')
+
+  const splitterControl = splitterPanels.nth(2)
+  const controlBefore = await splitterControl.evaluate(panel =>
+    panel.querySelector('antdwc-splitter')?.shadowRoot?.querySelector('.ant-splitter-bar-dragger')?.getAttribute('aria-disabled'),
+  )
+  await splitterControl.locator('antdwc-switch').click()
+  await page.waitForTimeout(250)
+  const controlToggle = await splitterControl.evaluate(panel =>
+    panel.querySelector('antdwc-splitter')?.shadowRoot?.querySelector('.ant-splitter-bar-dragger')?.getAttribute('aria-disabled'),
+  )
+  console.log('splitter control', JSON.stringify({before: controlBefore, after: controlToggle}))
+  if (controlBefore !== 'false' || controlToggle !== 'true') {
+    throw new Error(`splitter resizable toggle failed: ${JSON.stringify({before: controlBefore, after: controlToggle})}`)
+  }
+  await splitterControl.evaluate(panel => panel.querySelector('antdwc-splitter')?.onResize?.([60, 40]))
+  await splitterControl.locator('antdwc-button').filter({hasText: 'Reset'}).locator('button').click()
+  await page.waitForTimeout(150)
+  const controlStatus = await splitterControl.locator('.splitter-status').textContent()
+  console.log('splitter control reset', JSON.stringify(controlStatus))
+  if (controlStatus?.trim() !== 'Sizes: 50% / 50%') throw new Error(`splitter reset did not restore status: ${controlStatus}`)
+
+  const splitterGroup = splitterPanels.nth(6)
+  const groupState = await splitterGroup.evaluate(panel => {
+    const outer = panel.querySelector('antdwc-splitter')
+    const inner = outer?.shadowRoot?.querySelector('antdwc-splitter')
+    const title = outer?.shadowRoot?.querySelector('antdwc-typography-title')
+    const rendered = title?.shadowRoot?.querySelector('.ant-typography')
+    return {
+      outerHeight: Math.round(outer?.getBoundingClientRect().height ?? 0),
+      innerHeight: Math.round(inner?.getBoundingClientRect().height ?? 0),
+      vertical: inner?.shadowRoot?.querySelector('.ant-splitter')?.classList.contains('ant-splitter-vertical'),
+      titleFont: rendered ? getComputedStyle(rendered).fontSize : '',
+      titleColor: rendered ? getComputedStyle(rendered).color : '',
+    }
+  })
+  console.log('splitter group', JSON.stringify(groupState))
+  if (groupState.outerHeight !== 300 || groupState.innerHeight !== 300 || !groupState.vertical) {
+    throw new Error(`nested splitter layout failed: ${JSON.stringify(groupState)}`)
+  }
+  if (groupState.titleFont !== '16px' || !groupState.titleColor.includes('0, 0, 0, 0.45')) {
+    throw new Error(`splitter panel titles lost typography props: ${JSON.stringify(groupState)}`)
+  }
+
+  const splitterMix = splitterPanels.nth(7)
+  const mixBefore = await splitterMix.evaluate(panel => {
+    const splitter = panel.querySelector('antdwc-splitter')
+    return {
+      value: panel.querySelector('antdwc-radio-group')?.value,
+      widths: [...(splitter?.shadowRoot?.querySelectorAll('.ant-splitter-panel') ?? [])].map(item => Math.round(item.getBoundingClientRect().width)),
+    }
+  })
+  await splitterMix.getByText('Size Bucket 2', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const mixAfter = await splitterMix.evaluate(panel => {
+    const splitter = panel.querySelector('antdwc-splitter')
+    return {
+      value: panel.querySelector('antdwc-radio-group')?.value,
+      widths: [...(splitter?.shadowRoot?.querySelectorAll('.ant-splitter-panel') ?? [])].map(item => Math.round(item.getBoundingClientRect().width)),
+    }
+  })
+  console.log('splitter size-mix', JSON.stringify({before: mixBefore, after: mixAfter}))
+  if (mixBefore.value !== 1 || mixAfter.value !== 2 || mixAfter.widths?.[2] <= mixBefore.widths?.[2]) {
+    throw new Error(`splitter size buckets did not remount: ${JSON.stringify({before: mixBefore, after: mixAfter})}`)
+  }
+
+  const splitterReset = splitterPanels.nth(9)
+  await splitterReset.evaluate(panel => panel.querySelector('antdwc-splitter')?.onResize?.([60, 20, 20]))
+  await page.waitForTimeout(100)
+  const resetBefore = await splitterReset.locator('.splitter-status').textContent()
+  await splitterReset.locator('antdwc-splitter').locator('.ant-splitter-bar-dragger').first().dblclick()
+  await page.waitForTimeout(250)
+  const resetAfter = await splitterReset.locator('.splitter-status').textContent()
+  console.log('splitter reset', JSON.stringify({before: resetBefore, after: resetAfter}))
+  if (!resetBefore?.startsWith('Resized') || resetAfter?.trim() !== 'Sizes: 30% / 40% / 30%') {
+    throw new Error(`splitter double-click reset failed: ${JSON.stringify({before: resetBefore, after: resetAfter})}`)
+  }
+
+  const splitterStyles = await splitterPanels.nth(10).evaluate(panel =>
+    [...panel.querySelectorAll('antdwc-splitter')].map(splitter => {
+      const root = splitter.shadowRoot?.querySelector('.ant-splitter')
+      const dragger = splitter.shadowRoot?.querySelector('.ant-splitter-bar-dragger')
+      return {
+        background: root ? getComputedStyle(root).backgroundColor : '',
+        border: root ? `${getComputedStyle(root).borderStyle} ${getComputedStyle(root).borderWidth}` : '',
+        dragger: dragger ? getComputedStyle(dragger).backgroundColor : '',
+      }
+    }),
+  )
+  console.log('splitter styles', JSON.stringify(splitterStyles))
+  if (!splitterStyles[0].background.includes('255, 251, 230') || !splitterStyles[0].dragger.includes('194, 223, 252')
+    || splitterStyles[1].border !== 'dashed 2px') {
+    throw new Error(`splitter styles are wrong: ${JSON.stringify(splitterStyles)}`)
+  }
+
+  const splitterSemantic = await splitterPanels.nth(11).evaluate(panel => {
+    const root = panel.querySelector('antdwc-splitter')?.shadowRoot?.querySelector('.splitter-semantic-root')
+    return {
+      border: root ? getComputedStyle(root).border : '',
+      background: root ? getComputedStyle(root).backgroundColor : '',
+    }
+  })
+  console.log('splitter semantic', JSON.stringify(splitterSemantic))
+  if (!splitterSemantic.border.includes('1px solid rgb(145, 202, 255)')
+    || !splitterSemantic.background.includes('230, 244, 255')) {
+    throw new Error(`splitter semantic styles are wrong: ${JSON.stringify(splitterSemantic)}`)
+  }
+
+  const splitterErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (splitterErrors.length) throw new Error(`splitter demos do not parse:\n${splitterErrors.join('\n')}`)
+  const splitterRunErrors = []
+  for (let index = 0; index < splitterCount; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) splitterRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('splitter run', JSON.stringify({errors: splitterRunErrors}))
+  if (splitterRunErrors.length) throw new Error(`splitter playground failed:\n${splitterRunErrors.join('\n')}`)
+  await splitterPanels.first().screenshot({path: 'docs/build/splitter-basic.png'})
+  await splitterPanels.nth(6).screenshot({path: 'docs/build/splitter-group.png'})
+  await splitterPanels.nth(10).screenshot({path: 'docs/build/splitter-style.png'})
 
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)

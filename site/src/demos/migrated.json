@@ -120,6 +120,20 @@
     "list-debug",
     "_semantic"
   ],
+  "splitter": [
+    "size",
+    "vertical",
+    "control",
+    "collapsible",
+    "collapsibleIcon",
+    "multiple",
+    "group",
+    "size-mix",
+    "lazy",
+    "reset",
+    "style-class",
+    "_semantic"
+  ],
   "switch": [
     "basic",
     "disabled",
