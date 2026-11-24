@@ -1,0 +1,109 @@
+.tooltip-demo-basic {
+  display: inline-block;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.tooltip-demo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.tooltip-demo-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 72px;
+}
+
+.tooltip-placement-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 16px;
+  width: 100%;
+}
+
+.tooltip-placement-grid .tooltip-demo-cell {
+  min-height: 56px;
+}
+
+.tooltip-colorful-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.tooltip-disabled-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.tooltip-custom-trigger {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(22, 119, 255, 0.06);
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.tooltip-style-stage {
+  display: flex;
+  gap: 16px;
+  padding-top: 70px;
+}
+
+
+.tooltip-semantic-stage {
+  display: flex;
+  justify-content: center;
+  padding-top: 80px;
+}
+
+.tooltip-shift-stage {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 240px;
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid rgba(5, 5, 5, 0.06);
+  border-radius: 8px;
+}
+
+.tooltip-shift-content {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100%;
+  padding-right: 8px;
+}
+
+.tooltip-align-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-height: 200px;
+  padding-top: 16px;
+}
+
+.tooltip-align-block {
+  height: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(22, 119, 255, 0.06);
+  color: rgba(0, 0, 0, 0.65);
+  transition: height 0.2s ease;
+}
+
+.tooltip-align-block-visible {
+  height: 80px;
+  padding: 12px;
+}

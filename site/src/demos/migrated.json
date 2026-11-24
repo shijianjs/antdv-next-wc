@@ -428,5 +428,19 @@
     "customIcon",
     "style-class",
     "_semantic"
+  ],
+  "tooltip": [
+    "basic",
+    "smooth-transition",
+    "placement",
+    "arrow",
+    "shift",
+    "force-align",
+    "colorful",
+    "disabled",
+    "disabled-children",
+    "wrap-custom-component",
+    "style-class",
+    "_semantic"
   ]
 }

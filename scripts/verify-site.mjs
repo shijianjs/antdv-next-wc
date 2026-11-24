@@ -2687,6 +2687,153 @@ try {
   await stepsPanels.nth(11).screenshot({path: 'docs/build/steps-style.png'})
   await stepsPanels.nth(12).screenshot({path: 'docs/build/steps-semantic.png'})
 
+  await page.goto(`${base}#/components/tooltip`, {waitUntil: 'networkidle'})
+  await page.waitForSelector('antdwc-card.demo-panel')
+  await page.waitForTimeout(1000)
+  const tooltipPanels = page.locator('antdwc-card.demo-panel')
+  const tooltipCount = await tooltipPanels.count()
+  const tooltipState = {
+    panels: tooltipCount,
+    hosts: await page.locator('antdwc-tooltip').count(),
+    openHosts: await page.evaluate(() =>
+      Array.from(document.querySelectorAll('antdwc-tooltip')).filter(tooltip => tooltip.open).length),
+    styles: await page.evaluate(() => document.querySelectorAll('#root [style]').length),
+  }
+  console.log('tooltip', JSON.stringify(tooltipState))
+  if (tooltipState.panels !== 12 || tooltipState.hosts !== 58 || tooltipState.openHosts !== 5 || tooltipState.styles !== 0) {
+    throw new Error(`tooltip page state is wrong: ${JSON.stringify(tooltipState)}`)
+  }
+
+  await tooltipPanels.nth(2).getByRole('button', {name: 'TL'}).hover()
+  await page.waitForTimeout(700)
+  const tooltipPlacement = await page.evaluate(() => {
+    const classes = []
+    const walk = root => {
+      for (const node of root.querySelectorAll('*')) {
+        if (node.classList.contains('ant-tooltip') && getComputedStyle(node).display !== 'none') classes.push(node.className)
+        if (node.shadowRoot) walk(node.shadowRoot)
+      }
+    }
+    walk(document)
+    return classes
+  })
+  console.log('tooltip placement', JSON.stringify(tooltipPlacement))
+  if (!tooltipPlacement.some(name => name.includes('ant-tooltip-placement-topLeft'))) {
+    throw new Error(`tooltip placement did not follow TL hover: ${JSON.stringify(tooltipPlacement)}`)
+  }
+  await page.mouse.move(0, 0)
+  await page.waitForTimeout(300)
+
+  await tooltipPanels.nth(3).getByText('Hide', {exact: true}).click()
+  await page.waitForTimeout(150)
+  const arrowHide = await tooltipPanels.nth(3).evaluate(panel =>
+    Array.from(panel.querySelectorAll('antdwc-tooltip')).map(tooltip => tooltip.arrow),
+  )
+  await tooltipPanels.nth(3).getByText('Center', {exact: true}).click()
+  await page.waitForTimeout(150)
+  const arrowCenter = await tooltipPanels.nth(3).evaluate(panel =>
+    Array.from(panel.querySelectorAll('antdwc-tooltip')).map(tooltip => tooltip.arrow),
+  )
+  console.log('tooltip arrow', JSON.stringify({arrowHide, arrowCenter}))
+  if (arrowHide.some(value => value !== false) || arrowCenter.some(value => value?.pointAtCenter !== true)) {
+    throw new Error(`tooltip arrow segmented is wrong: ${JSON.stringify({arrowHide, arrowCenter})}`)
+  }
+
+  const disabledPanel = tooltipPanels.nth(7)
+  const disabledTooltip = disabledPanel.locator('antdwc-tooltip')
+  await disabledPanel.getByRole('button', {name: 'Enable'}).hover()
+  await page.waitForTimeout(700)
+  const disabledBefore = await disabledTooltip.evaluate(tooltip => ({title: tooltip.title, open: tooltip.open}))
+  await disabledPanel.getByRole('button', {name: 'Enable'}).click()
+  await page.waitForTimeout(150)
+  await page.mouse.move(0, 0)
+  await page.waitForTimeout(300)
+  await disabledPanel.getByRole('button', {name: 'Disable'}).hover()
+  await page.waitForTimeout(700)
+  const disabledAfter = await disabledTooltip.evaluate(tooltip => ({title: tooltip.title, open: tooltip.open}))
+  console.log('tooltip disabled', JSON.stringify({disabledBefore, disabledAfter}))
+  if (disabledBefore.title !== '' || disabledAfter.title !== 'prompt text') {
+    throw new Error(`tooltip disabled demo is wrong: ${JSON.stringify({disabledBefore, disabledAfter})}`)
+  }
+  await page.mouse.move(0, 0)
+  await page.waitForTimeout(300)
+
+  const tooltipStyles = await page.evaluate(() => {
+    const containers = []
+    const walk = root => {
+      for (const node of root.querySelectorAll('*')) {
+        if (node.classList.contains('demo-tooltip-container')) {
+          const style = getComputedStyle(node)
+          containers.push({border: style.border, radius: style.borderRadius, background: style.backgroundColor})
+        }
+        if (node.shadowRoot) walk(node.shadowRoot)
+      }
+    }
+    walk(document)
+    return containers
+  })
+  console.log('tooltip styles', JSON.stringify(tooltipStyles))
+  if (tooltipStyles.length !== 2
+    || !tooltipStyles[0].border.includes('dashed')
+    || tooltipStyles[0].radius !== '12px'
+    || !tooltipStyles[1].background.includes('53, 71, 125')) {
+    throw new Error(`tooltip object/function styles are wrong: ${JSON.stringify(tooltipStyles)}`)
+  }
+
+  const tooltipSemantic = await page.evaluate(() => {
+    let container = null
+    let arrow = null
+    const walk = root => {
+      for (const node of root.querySelectorAll('*')) {
+        if (node.classList.contains('tooltip-semantic-container')) container = node
+        if (node.classList.contains('tooltip-semantic-arrow')) arrow = node
+        if (node.shadowRoot) walk(node.shadowRoot)
+      }
+    }
+    walk(document)
+    return container
+      ? {
+        background: getComputedStyle(container).backgroundColor,
+        border: getComputedStyle(container).border,
+        color: getComputedStyle(container).color,
+        arrow: arrow ? getComputedStyle(arrow).backgroundColor : '',
+      }
+      : null
+  })
+  console.log('tooltip semantic', JSON.stringify(tooltipSemantic))
+  if (!tooltipSemantic?.background.includes('246, 255, 237')
+    || !tooltipSemantic.border.includes('1px solid rgb(183, 235, 143)')
+    || !tooltipSemantic.arrow.includes('183, 235, 143')) {
+    throw new Error(`tooltip semantic styles are wrong: ${JSON.stringify(tooltipSemantic)}`)
+  }
+
+  const tooltipErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (tooltipErrors.length) throw new Error(`tooltip demos do not parse:\n${tooltipErrors.join('\n')}`)
+  const tooltipRunErrors = []
+  for (let index = 0; index < tooltipCount; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) tooltipRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('tooltip run', JSON.stringify({errors: tooltipRunErrors}))
+  if (tooltipRunErrors.length) throw new Error(`tooltip playground failed:\n${tooltipRunErrors.join('\n')}`)
+  await tooltipPanels.first().screenshot({path: 'docs/build/tooltip-basic.png'})
+  await tooltipPanels.nth(4).screenshot({path: 'docs/build/tooltip-shift.png'})
+  await tooltipPanels.nth(10).screenshot({path: 'docs/build/tooltip-style.png'})
+  await tooltipPanels.nth(11).screenshot({path: 'docs/build/tooltip-semantic.png'})
+
   await page.goto(`${base}#/components/splitter`, {waitUntil: 'networkidle'})
   await page.waitForSelector('antdwc-card.demo-panel')
   await page.waitForTimeout(400)

@@ -251,6 +251,16 @@ flowchart LR
    `styles.root.width = '100%'`；`classes.root` 只落在 shadow 内，页面 CSS 进不去，视觉一律用
    `styles`。标题竖排用 `titlePlacement: 'vertical'`（旧 `labelPlacement` 已弃用），百分比
    填充用 `percent`，导航型最后一项用 `disabled: true` 阻止切换。
+7.26 **Tooltip 是 `title` 命名插槽 + `wrapDefaultSlot`，气泡落在宿主 shadow 里。** 触发元素放默认插槽，
+   文案放 `<slot name="title">`；文本 prop `title` 也可直接赋值，空字符串等价于关闭提示（`null` 在
+   WC props 类型里被收窄成 string，写不进去）。用户悬停打开的 Tooltip 不会把 `open` property 写成
+   `true`，`openHosts` / `tooltip.open` 只能用来认「demo 主动常开」的那些，悬停态用 shadow 内
+   `.ant-tooltip` 的 className 判断。`forceAlign` 没有从 WC 暴露，等异步内容后重新定位要
+   `open=false → rAF → open=true`。上游 `ConfigProvider` 的全局 `unique` 在站点里没有对应能力，
+   smooth-transition 只能对每个 Tooltip 单独设 `unique=true` 并在描述里写清。`classes` / `styles`
+   的 `root` / `container` / `arrow` 三段都落在 shadow，Playwright 断言必须递归遍历 shadowRoot，
+   `document.querySelector('.ant-tooltip')` 找不到气泡。`arrow` 接收 `true` / `false` /
+   `{pointAtCenter: true}`，Segmented 切换时直接改 prop，不能写 attribute。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

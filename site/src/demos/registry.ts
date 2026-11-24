@@ -31,6 +31,7 @@ import { stepsDemos } from './steps'
 import { switchDemos } from './switch'
 import { tagDemos } from './tag'
 import { timelineDemos } from './timeline'
+import { tooltipDemos } from './tooltip'
 import { typographyDemos } from './typography'
 import { watermarkDemos } from './watermark'
 import type { CatalogDemo, CatalogEntry } from '../docs/catalog'
@@ -70,6 +71,7 @@ const demos = [
   ...switchDemos,
   ...tagDemos,
   ...timelineDemos,
+  ...tooltipDemos,
   ...typographyDemos,
   ...watermarkDemos,
 ]
