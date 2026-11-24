@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "skills": {
+    "coding-preferences": {
+      "source": "../dev-agent-skills",
+      "sourceType": "local",
+      "computedHash": "64d140910fa079c00bd4f6b3213e0e2a2edfe8f9b32d4e673c43b43e0089d940",
+      "installMode": "copy"
+    },
+    "long-task-tracking": {
+      "source": "../dev-agent-skills",
+      "sourceType": "local",
+      "computedHash": "42e36ce45f84b1f5288377153b745145f04bdf07d412d59f41c81cdddd75d7ac",
+      "installMode": "copy"
+    },
+    "ui-code-style": {
+      "source": "../dev-agent-skills",
+      "sourceType": "local",
+      "computedHash": "889473856750ff30f93bceabffce165a66634fdb92c8dc2c58005699931bd758",
+      "installMode": "copy"
+    }
+  }
+}
