@@ -696,5 +696,40 @@
     "progress-color",
     "style-class",
     "_semantic"
+  ],
+  "time-picker": [
+    "basic",
+    "value",
+    "value-format",
+    "size",
+    "need-confirm",
+    "disabled",
+    "hide-column",
+    "interval-options",
+    "addon",
+    "12hours",
+    "change-on-scroll",
+    "range-picker",
+    "variant",
+    "status",
+    "suffix",
+    "style-class",
+    "_semantic"
+  ],
+  "tree-select": [
+    "basic",
+    "multiple",
+    "treeData",
+    "checkable",
+    "async",
+    "treeLine",
+    "placement",
+    "variant",
+    "status",
+    "maxCount",
+    "maxCountNoEffect",
+    "suffix",
+    "style-class",
+    "_semantic"
   ]
 }

@@ -1,0 +1,46 @@
+.time-picker-demo-state {
+  color: rgba(0, 0, 0, 0.45);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.time-picker-demo-root {
+  width: 150px;
+  border-radius: 8px;
+}
+
+.time-picker-semantic-root {
+  border: 2px solid #1677ff;
+  border-radius: 8px;
+}
+
+.time-picker-semantic-prefix {
+  color: #1677ff;
+}
+
+.time-picker-semantic-input {
+  font-style: italic;
+}
+
+.time-picker-semantic-suffix {
+  color: #1677ff;
+}
+
+.time-picker-semantic-popup {
+  outline: 2px dashed #1677ff;
+  outline-offset: 2px;
+}
+
+.time-picker-demo-semantic {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  width: min(100%, 460px);
+  min-height: 360px;
+  padding: 16px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+}

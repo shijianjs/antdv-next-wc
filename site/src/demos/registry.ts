@@ -38,6 +38,8 @@ import { masonryDemos } from './masonry'
 import { mentionsDemos } from './mentions'
 import { messageDemos } from './message'
 import { notificationDemos } from './notification'
+import { timePickerDemos } from './time-picker'
+import { treeSelectDemos } from './tree-select'
 import { skeletonDemos } from './skeleton'
 import { sliderDemos } from './slider'
 import { spinDemos } from './spin'
@@ -94,6 +96,8 @@ const demos = [
   ...mentionsDemos,
   ...messageDemos,
   ...notificationDemos,
+  ...timePickerDemos,
+  ...treeSelectDemos,
   ...skeletonDemos,
   ...sliderDemos,
   ...spinDemos,

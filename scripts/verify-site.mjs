@@ -5216,6 +5216,262 @@ try {
   await page.evaluate(() => window.antdwcNotification.destroy())
   await page.screenshot({path: 'docs/build/site-notification.png', fullPage: false})
 
+  await page.goto(`${base}#/components/tree-select`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const treeSelects = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('tree-select', JSON.stringify(treeSelects))
+  if (treeSelects.demos !== 14) throw new Error(`expected 14 tree-select demos, got ${treeSelects.demos}`)
+  if (treeSelects.migration !== 0) throw new Error(`tree-select still has ${treeSelects.migration} unmigrated block(s)`)
+  if (treeSelects.errors.length) throw new Error(`tree-select demos do not parse:\n${treeSelects.errors.join('\n')}`)
+  const treeSelectRunErrors = []
+  for (let index = 0; index < treeSelects.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) treeSelectRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('tree-select run', JSON.stringify({errors: treeSelectRunErrors}))
+  if (treeSelectRunErrors.length) throw new Error(`tree-select playground failed:\n${treeSelectRunErrors.join('\n')}`)
+  await page.reload({waitUntil: 'networkidle'})
+  await page.waitForTimeout(400)
+  const treeAsync = page.locator('.demo-panel').nth(4).locator('antdwc-tree-select')
+  await treeAsync.locator('.ant-select-content').click()
+  await page.waitForTimeout(200)
+  await treeAsync.evaluate((host) => {
+    host.shadowRoot.querySelector('.ant-select-tree-switcher')?.dispatchEvent(new MouseEvent('click', {bubbles: true}))
+  })
+  await page.waitForTimeout(100)
+  const treeAsyncLoading = await treeAsync.evaluate(host => host.shadowRoot.querySelectorAll('.ant-select-tree-switcher-loading-icon').length)
+  await page.waitForTimeout(600)
+  const treeAsyncState = await treeAsync.evaluate(host => ({
+    nodes: host.treeData?.length,
+    rendered: host.shadowRoot.querySelectorAll('.ant-select-tree-treenode[role="treeitem"]').length,
+    state: document.querySelectorAll('.demo-panel')[4].querySelector('.tree-select-demo-state')?.textContent,
+  }))
+  console.log('tree-select async', JSON.stringify({loading: treeAsyncLoading, ...treeAsyncState}))
+  if (treeAsyncLoading < 1 || treeAsyncState.nodes !== 5 || treeAsyncState.rendered !== 5 || treeAsyncState.state !== 'nodes: 5') {
+    throw new Error(`tree-select async loadData is wrong: ${JSON.stringify({loading: treeAsyncLoading, ...treeAsyncState})}`)
+  }
+  const treeSuffix = await page.evaluate(() => {
+    const hosts = document.querySelectorAll('.demo-panel')[11].querySelectorAll('antdwc-tree-select')
+    return {
+      suffixSlot: hosts[0].querySelector('[slot="suffix"]')?.textContent,
+      prefix: hosts[1].shadowRoot.querySelector('.ant-select-prefix')?.textContent,
+    }
+  })
+  console.log('tree-select suffix', JSON.stringify(treeSuffix))
+  if (treeSuffix.suffixSlot !== '☺' || treeSuffix.prefix !== 'Prefix') {
+    throw new Error(`tree-select suffix/prefix is wrong: ${JSON.stringify(treeSuffix)}`)
+  }
+  const treeStyle = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[12].querySelector('antdwc-tree-select')
+    const sr = host.shadowRoot
+    return {
+      root: sr.querySelector('.ant-select')?.className,
+      width: Math.round(sr.querySelector('.ant-select').getBoundingClientRect().width),
+      inputSize: getComputedStyle(sr.querySelector('.ant-select-content')).fontSize,
+      suffix: getComputedStyle(sr.querySelector('.ant-select-suffix')).color,
+    }
+  })
+  console.log('tree-select style-class', JSON.stringify(treeStyle))
+  if (!treeStyle.root?.includes('tree-select-demo-root') || treeStyle.width !== 300 || treeStyle.suffix !== 'rgb(24, 144, 255)') {
+    throw new Error(`tree-select style-class is wrong: ${JSON.stringify(treeStyle)}`)
+  }
+  const treeSemantic = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[13].querySelector('antdwc-tree-select')
+    const sr = host.shadowRoot
+    return {
+      root: sr.querySelector('.ant-select')?.className,
+      prefix: sr.querySelector('.ant-select-prefix')?.textContent,
+      input: sr.querySelector('.ant-select-input')?.className,
+      suffix: sr.querySelector('.ant-select-suffix')?.className,
+      popup: sr.querySelector('.ant-select-dropdown')?.className,
+      open: host.open,
+    }
+  })
+  console.log('tree-select semantic', JSON.stringify(treeSemantic))
+  if (
+    !treeSemantic.open ||
+    !treeSemantic.root?.includes('tree-select-demo-root') ||
+    treeSemantic.prefix !== 'prefix' ||
+    !treeSemantic.input?.includes('tree-select-demo-input') ||
+    !treeSemantic.popup?.includes('tree-select-demo-popup')
+  ) {
+    throw new Error(`tree-select semantic classes are wrong: ${JSON.stringify(treeSemantic)}`)
+  }
+  const treeCounts = await page.evaluate(() => ({
+    checkable: document.querySelectorAll('.demo-panel')[3].querySelector('.tree-select-demo-state')?.textContent,
+    maxCount: document.querySelectorAll('.demo-panel')[9].querySelector('.tree-select-demo-state')?.textContent,
+    maxCountIgnored: document.querySelectorAll('.demo-panel')[10].querySelector('.tree-select-demo-state')?.textContent,
+  }))
+  console.log('tree-select counts', JSON.stringify(treeCounts))
+  if (treeCounts.checkable !== "value: ['0-0-0']" || treeCounts.maxCount !== 'selected: 1 / 3' || treeCounts.maxCountIgnored !== 'selected: 0 / 2 (maxCount ignored)') {
+    throw new Error(`tree-select counts are wrong: ${JSON.stringify(treeCounts)}`)
+  }
+  await page.locator('.demo-panel').nth(13).scrollIntoViewIfNeeded()
+  await page.screenshot({path: 'docs/build/site-tree-select.png', fullPage: false})
+
+  await page.goto(`${base}#/components/time-picker`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const timePickers = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('time-picker', JSON.stringify(timePickers))
+  if (timePickers.demos !== 17) throw new Error(`expected 17 time-picker demos, got ${timePickers.demos}`)
+  if (timePickers.migration !== 0) throw new Error(`time-picker still has ${timePickers.migration} unmigrated block(s)`)
+  if (timePickers.errors.length) throw new Error(`time-picker demos do not parse:\n${timePickers.errors.join('\n')}`)
+  const timePickerRunErrors = []
+  for (let index = 0; index < timePickers.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) timePickerRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('time-picker run', JSON.stringify({errors: timePickerRunErrors}))
+  if (timePickerRunErrors.length) throw new Error(`time-picker playground failed:\n${timePickerRunErrors.join('\n')}`)
+  await page.reload({waitUntil: 'networkidle'})
+  await page.waitForSelector('.demo-panel antdwc-time-picker', {state: 'attached'})
+  await page.waitForTimeout(800)
+  const timeValues = await page.evaluate(() => ({
+    basic: document.querySelectorAll('.demo-panel')[0].querySelector('antdwc-time-picker').shadowRoot.querySelector('input')?.value,
+    formatted: Array.from(document.querySelectorAll('.demo-panel')[2].querySelectorAll('antdwc-time-picker, antdwc-time-range-picker')).map(host => Array.from(host.shadowRoot.querySelectorAll('input')).map(input => input.value)),
+    sizes: Array.from(document.querySelectorAll('.demo-panel')[3].querySelectorAll('antdwc-time-picker')).map(host => Math.round(host.shadowRoot.querySelector('.ant-picker').getBoundingClientRect().height)),
+    twelve: document.querySelectorAll('.demo-panel')[9].querySelector('antdwc-time-picker').shadowRoot.querySelector('input')?.value,
+  }))
+  console.log('time-picker values', JSON.stringify(timeValues))
+  if (timeValues.basic !== '12:08:23' || timeValues.twelve !== '12:08:23 PM') {
+    throw new Error(`time-picker values are wrong: ${JSON.stringify(timeValues)}`)
+  }
+  if (JSON.stringify(timeValues.formatted) !== JSON.stringify([['12:08:23'], ['09:30:00', '18:00:00']])) {
+    throw new Error(`time-picker value-format is wrong: ${JSON.stringify(timeValues.formatted)}`)
+  }
+  if (JSON.stringify(timeValues.sizes) !== JSON.stringify([40, 32, 24])) {
+    throw new Error(`time-picker sizes are wrong: ${JSON.stringify(timeValues.sizes)}`)
+  }
+  await page.evaluate(() => {
+    for (const index of [4, 6, 7, 9]) {
+      const host = document.querySelectorAll('.demo-panel')[index].querySelector('antdwc-time-picker')
+      host.open = true
+    }
+  })
+  await page.waitForTimeout(300)
+  const timePanels = await page.evaluate(() => {
+    const panel = (index) => document.querySelectorAll('.demo-panel')[index]
+    const picker = (index) => panel(index).querySelector('antdwc-time-picker').shadowRoot
+    return {
+      confirmOk: picker(4).querySelectorAll('.ant-picker-ok').length,
+      hideColumns: picker(6).querySelectorAll('.ant-picker-time-panel-column').length,
+      minuteCells: picker(7).querySelectorAll('.ant-picker-time-panel-column[data-type="minute"] .ant-picker-time-panel-cell').length,
+      secondCells: picker(7).querySelectorAll('.ant-picker-time-panel-column[data-type="second"] .ant-picker-time-panel-cell').length,
+      twelveColumns: picker(9).querySelectorAll('.ant-picker-time-panel-column').length,
+      twelveMeridiem: picker(9).querySelectorAll('.ant-picker-time-panel-column[data-type="meridiem"]').length,
+    }
+  })
+  console.log('time-picker panels', JSON.stringify(timePanels))
+  if (
+    timePanels.confirmOk !== 1 ||
+    timePanels.hideColumns !== 2 ||
+    timePanels.minuteCells !== 4 ||
+    timePanels.secondCells !== 6 ||
+    timePanels.twelveColumns !== 4 ||
+    timePanels.twelveMeridiem !== 1
+  ) {
+    throw new Error(`time-picker panels are wrong: ${JSON.stringify(timePanels)}`)
+  }
+  await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[8].querySelector('antdwc-time-picker')
+    host.open = true
+  })
+  await page.waitForTimeout(200)
+  const addonState = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[8].querySelector('antdwc-time-picker')
+    const slot = host.shadowRoot.querySelector('.ant-picker-footer-extra slot')
+    const assigned = slot?.assignedElements({flatten: true}) ?? []
+    const wasOpen = host.open
+    assigned[0]?.querySelector('antdwc-button')?.click()
+    return {extra: Boolean(slot), assigned: assigned.length, label: assigned[0]?.textContent, wasOpen}
+  })
+  await page.waitForTimeout(250)
+  const addonClosed = await page.evaluate(() => document.querySelectorAll('.demo-panel')[8].querySelector('antdwc-time-picker').open)
+  console.log('time-picker addon', JSON.stringify({...addonState, open: addonClosed}))
+  if (!addonState.extra || addonState.label !== 'OK' || !addonState.wasOpen || addonClosed) {
+    throw new Error(`time-picker addon footer is wrong: ${JSON.stringify({...addonState, open: addonClosed})}`)
+  }
+  const timeLook = await page.evaluate(() => {
+    const variantPanel = document.querySelectorAll('.demo-panel')[12]
+    const variants = Array.from(variantPanel.querySelectorAll('antdwc-time-picker')).map(host => {
+      const picker = host.shadowRoot.querySelector('.ant-picker')
+      return {border: getComputedStyle(picker).borderColor, bottom: getComputedStyle(picker).borderBottomColor}
+    })
+    const status = Array.from(document.querySelectorAll('.demo-panel')[13].querySelectorAll('antdwc-time-picker, antdwc-time-range-picker'))
+      .map(host => getComputedStyle(host.shadowRoot.querySelector('.ant-picker')).borderColor)
+    const suffix = Array.from(document.querySelectorAll('.demo-panel')[14].querySelectorAll('antdwc-time-picker, antdwc-time-range-picker'))
+      .map(host => ({
+        prefix: host.shadowRoot.querySelector('.ant-picker-prefix')?.querySelector('slot')?.assignedElements({flatten: true})[0]?.textContent ?? '',
+        suffix: host.shadowRoot.querySelector('.ant-picker-suffix')?.querySelector('slot')?.assignedElements({flatten: true})[0]?.textContent ?? '',
+      }))
+    const style = Array.from(document.querySelectorAll('.demo-panel')[15].querySelectorAll('antdwc-time-picker'))
+      .map(host => getComputedStyle(host.shadowRoot.querySelector('.ant-picker')).borderColor)
+    return {variants, status, suffix, style}
+  })
+  console.log('time-picker look', JSON.stringify(timeLook))
+  if (timeLook.variants.length !== 4 || timeLook.variants[2].border !== 'rgba(0, 0, 0, 0)' || timeLook.variants[3].bottom !== 'rgb(217, 217, 217)') {
+    throw new Error(`time-picker variants are wrong: ${JSON.stringify(timeLook.variants)}`)
+  }
+  if (JSON.stringify(timeLook.status) !== JSON.stringify(['rgb(255, 77, 79)', 'rgb(250, 173, 20)', 'rgb(255, 77, 79)', 'rgb(250, 173, 20)'])) {
+    throw new Error(`time-picker status is wrong: ${JSON.stringify(timeLook.status)}`)
+  }
+  if (JSON.stringify(timeLook.suffix) !== JSON.stringify([{prefix: '', suffix: '☺'}, {prefix: '☺', suffix: ''}, {prefix: '☺', suffix: ''}])) {
+    throw new Error(`time-picker suffix slots are wrong: ${JSON.stringify(timeLook.suffix)}`)
+  }
+  if (JSON.stringify(timeLook.style) !== JSON.stringify(['rgb(22, 119, 255)', 'rgb(82, 196, 26)'])) {
+    throw new Error(`time-picker style-class is wrong: ${JSON.stringify(timeLook.style)}`)
+  }
+  const timeSemantic = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[16].querySelector('antdwc-time-picker')
+    const sr = host.shadowRoot
+    const popup = sr.querySelector('.ant-picker-dropdown')
+    return {
+      root: sr.querySelector('.ant-picker')?.className,
+      input: sr.querySelector('input')?.className,
+      prefix: sr.querySelector('.ant-picker-prefix')?.className,
+      suffix: sr.querySelector('.ant-picker-suffix')?.className,
+      popup: popup?.className,
+      outline: popup ? getComputedStyle(popup).outlineStyle : '',
+      italic: getComputedStyle(sr.querySelector('input')).fontStyle,
+      border: getComputedStyle(sr.querySelector('.ant-picker')).borderColor,
+    }
+  })
+  console.log('time-picker semantic', JSON.stringify(timeSemantic))
+  if (
+    !timeSemantic.root?.includes('time-picker-semantic-root') ||
+    !timeSemantic.input?.includes('time-picker-semantic-input') ||
+    !timeSemantic.prefix?.includes('time-picker-semantic-prefix') ||
+    !timeSemantic.popup?.includes('time-picker-semantic-popup') ||
+    timeSemantic.outline !== 'dashed' ||
+    timeSemantic.italic !== 'italic' ||
+    timeSemantic.border !== 'rgb(22, 119, 255)'
+  ) {
+    throw new Error(`time-picker semantic classes are wrong: ${JSON.stringify(timeSemantic)}`)
+  }
+  await page.locator('.demo-panel').nth(16).locator('antdwc-segmented').getByText('range', {exact: true}).click()
+  await page.waitForTimeout(250)
+  const timeModes = await page.evaluate(() => Array.from(document.querySelectorAll('.demo-panel')[16].querySelectorAll('antdwc-time-picker, antdwc-time-range-picker')).map(host => host.open))
+  console.log('time-picker modes', JSON.stringify(timeModes))
+  if (JSON.stringify(timeModes) !== JSON.stringify([false, true])) throw new Error(`time-picker semantic switch is wrong: ${JSON.stringify(timeModes)}`)
+  await page.locator('.demo-panel').nth(16).scrollIntoViewIfNeeded()
+  await page.screenshot({path: 'docs/build/site-time-picker.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
