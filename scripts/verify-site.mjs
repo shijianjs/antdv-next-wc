@@ -3505,6 +3505,228 @@ try {
   await autoPanels.nth(8).screenshot({path: 'docs/build/auto-complete-allow-clear.png'})
   await autoPanels.nth(14).screenshot({path: 'docs/build/auto-complete-semantic.png'})
 
+  await page.goto(`${base}#/components/calendar`, {waitUntil: 'networkidle'})
+  await page.waitForSelector('antdwc-card.demo-panel')
+  await page.waitForTimeout(700)
+  const calendarPanels = page.locator('antdwc-card.demo-panel')
+  const calendarCount = await calendarPanels.count()
+  const calendarState = await page.evaluate(() => ({
+    calendars: document.querySelectorAll('.demo-panel antdwc-calendar').length,
+    styles: document.querySelectorAll('#root [style]').length,
+  }))
+  console.log('calendar', JSON.stringify({panels: calendarCount, ...calendarState}))
+  if (calendarCount !== 9 || calendarState.calendars !== 11 || calendarState.styles !== 0) {
+    throw new Error(`calendar page state is wrong: ${JSON.stringify({panels: calendarCount, ...calendarState})}`)
+  }
+
+  const basicCalendar = calendarPanels.nth(0).locator('antdwc-calendar')
+  await basicCalendar.locator('.ant-picker-cell').nth(10).click()
+  await page.waitForTimeout(200)
+  const basicCalendarState = await basicCalendar.evaluate(host => ({
+    full: host.shadowRoot?.querySelector('.ant-picker-calendar')?.className.includes('ant-picker-calendar-full'),
+    value: host.value?.format('YYYY-MM-DD'),
+    selected: host.shadowRoot?.querySelector('.ant-picker-cell-selected')?.getAttribute('title'),
+  }))
+  console.log('calendar basic', JSON.stringify(basicCalendarState))
+  if (!basicCalendarState.full || !basicCalendarState.value || basicCalendarState.value !== basicCalendarState.selected) {
+    throw new Error(`calendar basic controlled value is wrong: ${JSON.stringify(basicCalendarState)}`)
+  }
+
+  const noticeCalendarState = await calendarPanels.nth(1).evaluate(panel => {
+    const root = panel.querySelector('antdwc-calendar')?.shadowRoot
+    const cells = Array.from(root?.querySelectorAll('.ant-picker-cell-in-view') ?? [])
+    const eventCount = day => {
+      const cell = cells.find(node => Number(node.querySelector('.ant-picker-calendar-date-value')?.textContent?.trim()) === day)
+      return cell?.querySelectorAll('.ant-picker-calendar-date-content li').length ?? 0
+    }
+    return {eight: eventCount(8), ten: eventCount(10), fifteen: eventCount(15)}
+  })
+  console.log('calendar notice', JSON.stringify(noticeCalendarState))
+  if (noticeCalendarState.eight !== 2 || noticeCalendarState.ten !== 3 || noticeCalendarState.fifteen !== 6) {
+    throw new Error(`calendar notice cell render is wrong: ${JSON.stringify(noticeCalendarState)}`)
+  }
+
+  const cardCalendarState = await calendarPanels.nth(2).evaluate(panel => {
+    const root = panel.querySelector('antdwc-calendar')?.shadowRoot?.querySelector('.ant-picker-calendar')
+    return root ? {
+      mini: root.className.includes('ant-picker-calendar-mini'),
+      width: getComputedStyle(root).width,
+      radius: getComputedStyle(root).borderRadius,
+    } : null
+  })
+  console.log('calendar card', JSON.stringify(cardCalendarState))
+  if (!cardCalendarState?.mini || cardCalendarState.width !== '300px' || cardCalendarState.radius !== '8px') {
+    throw new Error(`calendar card mode is wrong: ${JSON.stringify(cardCalendarState)}`)
+  }
+
+  const selectCalendar = calendarPanels.nth(3).locator('antdwc-calendar')
+  await selectCalendar.locator('[title="2017-01-11"]').click()
+  await page.waitForTimeout(200)
+  const selectCalendarState = await calendarPanels.nth(3).evaluate(panel => {
+    const calendar = panel.querySelector('antdwc-calendar')
+    const alert = panel.querySelector('antdwc-alert')
+    return {
+      selected: calendar?.shadowRoot?.querySelector('.ant-picker-cell-selected')?.getAttribute('title'),
+      value: calendar?.value?.format('YYYY-MM-DD'),
+      alert: alert?.querySelector('span[slot="title"]')?.textContent,
+    }
+  })
+  console.log('calendar select', JSON.stringify(selectCalendarState))
+  if (selectCalendarState.selected !== '2017-01-11' || selectCalendarState.value !== '2017-01-11'
+    || selectCalendarState.alert !== 'You selected date: 2017-01-11') {
+    throw new Error(`calendar select event is wrong: ${JSON.stringify(selectCalendarState)}`)
+  }
+
+  const lunarCalendar = calendarPanels.nth(4).locator('antdwc-calendar')
+  const lunarBaseState = await lunarCalendar.evaluate(host => {
+    const root = host.shadowRoot
+    const calendar = root?.querySelector('.ant-picker-calendar')
+    return {
+      width: calendar ? getComputedStyle(calendar).width : '',
+      radius: calendar ? getComputedStyle(calendar).borderRadius : '',
+      selects: root?.querySelectorAll('select').length,
+      radios: root?.querySelectorAll('input[type="radio"]').length,
+      cells: root?.querySelectorAll('.ant-picker-cell').length,
+      lunar: root?.querySelector('.ant-picker-cell')?.textContent?.trim(),
+    }
+  })
+  console.log('calendar lunar', JSON.stringify(lunarBaseState))
+  if (lunarBaseState.width !== '450px' || lunarBaseState.radius !== '4px'
+    || lunarBaseState.selects !== 2 || lunarBaseState.radios !== 2
+    || lunarBaseState.cells !== 42 || !lunarBaseState.lunar) {
+    throw new Error(`calendar lunar demo is wrong: ${JSON.stringify(lunarBaseState)}`)
+  }
+  await lunarCalendar.locator('input[type="radio"]').nth(1).click()
+  await page.waitForTimeout(250)
+  const lunarYearState = await lunarCalendar.evaluate(host => ({
+    cells: host.shadowRoot?.querySelectorAll('.ant-picker-cell').length,
+    checked: Array.from(host.shadowRoot?.querySelectorAll('input[type="radio"]') ?? []).filter(input => input.checked).length,
+  }))
+  console.log('calendar lunar year', JSON.stringify(lunarYearState))
+  if (lunarYearState.cells !== 12 || lunarYearState.checked !== 1) {
+    throw new Error(`calendar lunar year mode is wrong: ${JSON.stringify(lunarYearState)}`)
+  }
+
+  const weekCalendarState = await calendarPanels.nth(5).evaluate(panel =>
+    Array.from(panel.querySelectorAll('antdwc-calendar')).map(host => {
+      const root = host.shadowRoot
+      return {
+        full: root?.querySelector('.ant-picker-calendar')?.className.includes('ant-picker-calendar-full'),
+        weekPanel: Boolean(root?.querySelector('.ant-picker-date-panel-show-week')),
+        weekCells: root?.querySelectorAll('.ant-picker-cell-week').length,
+        weekText: root?.querySelector('.ant-picker-cell-week .ant-picker-cell-inner')?.textContent?.trim(),
+      }
+    }))
+  console.log('calendar week', JSON.stringify(weekCalendarState))
+  if (weekCalendarState.length !== 2 || weekCalendarState.some(item => !item.weekPanel || item.weekCells !== 6 || !/^\d+$/.test(item.weekText ?? ''))) {
+    throw new Error(`calendar week columns are wrong: ${JSON.stringify(weekCalendarState)}`)
+  }
+
+  const customHeaderCalendar = calendarPanels.nth(6).locator('antdwc-calendar')
+  const customHeaderState = await customHeaderCalendar.evaluate(host => ({
+    heading: host.shadowRoot?.querySelector('h4')?.textContent,
+    selects: host.shadowRoot?.querySelectorAll('select').length,
+    radios: host.shadowRoot?.querySelectorAll('input[type="radio"]').length,
+    checked: Array.from(host.shadowRoot?.querySelectorAll('input[type="radio"]') ?? []).filter(input => input.checked).length,
+  }))
+  console.log('calendar customize-header', JSON.stringify(customHeaderState))
+  if (customHeaderState.heading !== 'Custom header' || customHeaderState.selects !== 2
+    || customHeaderState.radios !== 2 || customHeaderState.checked !== 1) {
+    throw new Error(`calendar custom header is wrong: ${JSON.stringify(customHeaderState)}`)
+  }
+  const customYear = customHeaderCalendar.locator('select').first()
+  const currentYear = await customYear.inputValue()
+  const years = await customYear.locator('option').allTextContents()
+  const nextYear = years.find(year => year !== currentYear)
+  if (!nextYear) throw new Error('calendar custom header has no alternate year')
+  await customYear.selectOption(nextYear)
+  await page.waitForTimeout(250)
+  const customYearState = await customHeaderCalendar.evaluate(host => ({
+    first: host.shadowRoot?.querySelector('.ant-picker-cell-in-view')?.getAttribute('title'),
+    heading: host.shadowRoot?.querySelector('h4')?.textContent,
+  }))
+  console.log('calendar customize-header year', JSON.stringify({nextYear, ...customYearState}))
+  if (!customYearState.first?.startsWith(nextYear) || customYearState.heading !== 'Custom header') {
+    throw new Error(`calendar custom header year switch is wrong: ${JSON.stringify({nextYear, ...customYearState})}`)
+  }
+
+  const styleCalendarState = await calendarPanels.nth(7).evaluate(panel =>
+    Array.from(panel.querySelectorAll('antdwc-calendar')).map(host => {
+      const root = host.shadowRoot?.querySelector('.ant-picker-calendar')
+      return root ? {
+        classed: root.className.includes('custom-calendar-root'),
+        width: getComputedStyle(root).width,
+        radius: getComputedStyle(root).borderRadius,
+        border: getComputedStyle(root).border,
+        background: getComputedStyle(root).backgroundColor,
+      } : null
+    }))
+  console.log('calendar style-class', JSON.stringify(styleCalendarState))
+  if (styleCalendarState.length !== 2 || styleCalendarState.some(item => !item?.classed)
+    || styleCalendarState[0]?.width !== '600px' || styleCalendarState[0]?.radius !== '8px'
+    || !styleCalendarState[0]?.background.includes('230, 244, 255')
+    || !styleCalendarState[1]?.border.includes('2px') || !styleCalendarState[1]?.border.includes('189, 227, 195')
+    || !styleCalendarState[1]?.background.includes('189, 227, 195')) {
+    throw new Error(`calendar style-class is wrong: ${JSON.stringify(styleCalendarState)}`)
+  }
+
+  const semanticCalendarState = await calendarPanels.nth(8).evaluate(panel => {
+    const root = panel.querySelector('antdwc-calendar')?.shadowRoot
+    const style = (selector, prop) => {
+      const node = root?.querySelector(selector)
+      return node ? getComputedStyle(node)[prop] : ''
+    }
+    return {
+      classes: ['calendar-semantic-root', 'calendar-semantic-header', 'calendar-semantic-body',
+        'calendar-semantic-content', 'calendar-semantic-item', 'calendar-semantic-item-content'].map(name =>
+        Boolean(root?.querySelector(`.${name}`))),
+      root: style('.ant-picker-calendar', 'backgroundColor'),
+      header: style('.ant-picker-calendar-header', 'backgroundColor'),
+      body: style('.ant-picker-body', 'backgroundColor'),
+      content: style('.ant-picker-content', 'backgroundColor'),
+      item: style('.ant-picker-cell', 'border'),
+      itemContent: style('.ant-picker-calendar-date-content', 'color'),
+    }
+  })
+  console.log('calendar semantic', JSON.stringify(semanticCalendarState))
+  if (semanticCalendarState.classes.some(value => !value)
+    || !semanticCalendarState.root.includes('230, 244, 255')
+    || !semanticCalendarState.header.includes('246, 255, 237')
+    || !semanticCalendarState.body.includes('249, 240, 255')
+    || !semanticCalendarState.content.includes('255, 247, 230')
+    || !semanticCalendarState.item.includes('dashed')
+    || !semanticCalendarState.itemContent.includes('167, 170, 225')) {
+    throw new Error(`calendar semantic styles are wrong: ${JSON.stringify(semanticCalendarState)}`)
+  }
+
+  const calendarErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }))
+  if (calendarErrors.length) throw new Error(`calendar demos do not parse:\n${calendarErrors.join('\n')}`)
+  const calendarRunErrors = []
+  for (let index = 0; index < calendarCount; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(150)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) calendarRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('calendar run', JSON.stringify({errors: calendarRunErrors}))
+  if (calendarRunErrors.length) throw new Error(`calendar playground failed:\n${calendarRunErrors.join('\n')}`)
+  await calendarPanels.nth(0).screenshot({path: 'docs/build/calendar-basic.png'})
+  await calendarPanels.nth(1).screenshot({path: 'docs/build/calendar-notice.png'})
+  await calendarPanels.nth(4).screenshot({path: 'docs/build/calendar-lunar.png'})
+  await calendarPanels.nth(5).screenshot({path: 'docs/build/calendar-week.png'})
+  await calendarPanels.nth(7).screenshot({path: 'docs/build/calendar-style-class.png'})
+  await calendarPanels.nth(8).screenshot({path: 'docs/build/calendar-semantic.png'})
+
   await page.goto(`${base}#/components/collapse`, {waitUntil: 'networkidle'})
   await page.waitForSelector('antdwc-card.demo-panel')
   await page.waitForTimeout(500)

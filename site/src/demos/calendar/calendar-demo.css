@@ -1,0 +1,16 @@
+.calendar-demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.calendar-demo-select {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 720px;
+}
+
+.calendar-demo-card {
+  width: 300px;
+}

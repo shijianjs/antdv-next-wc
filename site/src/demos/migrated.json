@@ -524,5 +524,16 @@
     "filled-custom-debug",
     "disabled-in-form-debug",
     "_semantic"
+  ],
+  "calendar": [
+    "basic",
+    "notice-calendar",
+    "card",
+    "select",
+    "lunar",
+    "week",
+    "customize-header",
+    "style-class",
+    "_semantic"
   ]
 }

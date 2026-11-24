@@ -7,8 +7,11 @@ import { antdwcTheme, configureAntdwc, registerAntdwc } from 'antdv-next-wc'
 registerAntdwc()
 
 import './app.css'
+import { installDemoGlobals } from './docs/demo/globals'
 import { DocsApp } from './docs/docs-app'
 import { applyPageTheme, readStoredDark } from './docs/shell/theme'
+
+installDemoGlobals()
 
 // Element construction reads the global config once, so theme must be applied
 // before the shell creates any antdwc-* tag.

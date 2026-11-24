@@ -8,6 +8,7 @@ import { borderBeamDemos } from './border-beam'
 import { carouselDemos } from './carousel'
 import { breadcrumbDemos } from './breadcrumb'
 import { buttonDemos } from './button'
+import { calendarDemos } from './calendar'
 import { cardDemos } from './card'
 import { checkboxDemos } from './checkbox'
 import { collapseDemos } from './collapse'
@@ -52,6 +53,7 @@ const demos = [
   ...borderBeamDemos,
   ...breadcrumbDemos,
   ...buttonDemos,
+  ...calendarDemos,
   ...cardDemos,
   ...carouselDemos,
   ...checkboxDemos,

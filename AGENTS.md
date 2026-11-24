@@ -320,6 +320,21 @@ flowchart LR
    用 `.ant-select-clear`。FormBridge 没有 `variant/disabled`，demo 在子组件上显式设置；禁用态断言
    `ant-select-disabled` 与背景 `rgba(0,0,0,0.04)`，不要期望文字色 0.25（当前 antd CSS 的
    `--ant-select-color` 解析成 0.88）。
+7.32 **Calendar 的 render prop 直接收 DOM，工厂转成 VNode；交互头部用 `h`。** Calendar 的
+   `cellRender` / `fullCellRender` / `headerRender` 类型是 VueNode，直接把 `HTMLElement` 返回给
+   Vue 会渲染成 `[object HTMLDivElement]`。`display.ts` 用 `deriveProps` + `domToVNode` 把
+   Element / Text / DocumentFragment 转成 VNode，所以单元格可以用纯 `create()` 搭 DOM；元素类型
+   单独声明 `AntdwcCalendarProps`，把 render prop 的返回类型放宽为
+   `VNodeChild | HTMLElement | null`。
+   `fullCellRender` 会替换整个 `.ant-picker-cell-inner`，不要再用
+   `.ant-picker-calendar-date-content` 查自定义内容，直接读 `.ant-picker-cell` 的文本。
+   `headerRender` 返回 DOM 时事件监听会丢，需要交互的头部要返回 `h(...)` 的 VNode；
+   `site/src/docs/demo/globals.ts` 把 `dayjs` / `h` / `Lunar` / `HolidayUtil` 挂到 window，供
+   `new Function` 的代码片段直接使用。受控 Calendar 必须监听 `antdwc-update-value` 并写回
+   `calendar.value`（以及 `antdwc-select` 的选中状态），否则点击日期会被旧 value 拉回去。
+   `showWeek` 的周数列是 `.ant-picker-cell-week`；自定义头部会替换掉
+   `.ant-picker-calendar-header`；语义类名 `itemContent` 最后落成
+   `.calendar-semantic-item-content`（kebab-case），断言不要拼成 `itemContent`。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。
