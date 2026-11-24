@@ -303,6 +303,23 @@ flowchart LR
    child 在克隆时只还原成裸标签，因此内层仍会正常 upgrade，但它的 programmatic props 不会跟着
    复制，演示里让内层以 DOM 属性/默认展开状态自足。语义样式键是 `root/header/icon/title/body`，
    header 文字节点是 `.ant-collapse-title`（不是 `.ant-collapse-header-title`）。
+7.31 **AutoComplete 的自定义输入必须克隆成真实 Vue 输入组件，命名 slot 不能当输入。** 上游
+   `getInputElement` 要的是真实 Input / TextArea 来接管 value、input 与搜索；嵌套 `antdwc-*` 的事件
+   被 shadow 边界挡住，所以 `antdwc-auto-complete` 开 `cloneDefaultChildren`，用
+   `cloneChildComponents` 把 `antdwc-input` / `antdwc-input-search` / `antdwc-textarea` 映射到
+   `Input` / `InputSearch` / `TextArea`，并 `cloneProps` 复制
+   `value/defaultValue/placeholder/disabled/variant/size/styles/enterButton`。源宿主仍留在 light DOM
+   并会画自己的 shadow，`antdwc.css` 用
+   `antdwc-auto-complete > antdwc-input|textarea|input-search {display:none}` 隐藏它。
+   `prefix` 等命名 slot 与自定义输入共享 light DOM，克隆默认子节点时要开
+   `cloneDefaultChildrenSkipSlots`（只过滤带 `slot` 属性的直接子元素）；不要把过滤写成无条件，
+   FloatButtonGroup 的第 1 组按钮会从 4 掉到 3。验证输入用 `input[role="combobox"]` /
+   `textarea[role="combobox"]`，不要 `host.locator('input')`（会同时匹配源宿主和真实输入）。
+   `filterOption` 只作用于渲染层：`host.options` 仍是完整数组，可见候选数看
+   `.ant-select-item-option-content`。`styles` 的列表背景落到 `.ant-select-dropdown-list`，清空图标
+   用 `.ant-select-clear`。FormBridge 没有 `variant/disabled`，demo 在子组件上显式设置；禁用态断言
+   `ant-select-disabled` 与背景 `rgba(0,0,0,0.04)`，不要期望文字色 0.25（当前 antd CSS 的
+   `--ant-select-color` 解析成 0.88）。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

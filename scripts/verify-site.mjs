@@ -3273,6 +3273,238 @@ try {
   await cardPanels.nth(11).screenshot({path: 'docs/build/card-no-body.png'})
   await cardPanels.nth(13).screenshot({path: 'docs/build/card-semantic.png'})
 
+  await page.goto(`${base}#/components/auto-complete`, {waitUntil: 'networkidle'})
+  await page.waitForSelector('antdwc-card.demo-panel')
+  await page.waitForTimeout(500)
+  const autoPanels = page.locator('antdwc-card.demo-panel')
+  const autoCount = await autoPanels.count()
+  const autoState = await page.evaluate(() => ({
+    autos: document.querySelectorAll('.demo-panel antdwc-auto-complete').length,
+    styles: document.querySelectorAll('#root [style]').length,
+  }))
+  console.log('auto-complete', JSON.stringify({panels: autoCount, ...autoState}))
+  if (autoCount !== 15 || autoState.autos !== 24 || autoState.styles !== 0) {
+    throw new Error(`auto-complete page state is wrong: ${JSON.stringify({panels: autoCount, ...autoState})}`)
+  }
+
+  const autoBasic = autoPanels.first().locator('antdwc-auto-complete').first()
+  await autoBasic.locator('input[role="combobox"]').fill('a')
+  await page.waitForTimeout(250)
+  const autoBasicState = await autoBasic.evaluate(host => ({
+    options: host.options?.length,
+    labels: Array.from(host.shadowRoot?.querySelectorAll('.ant-select-item-option-content') ?? []).map(node => node.textContent),
+  }))
+  console.log('auto-complete basic', JSON.stringify(autoBasicState))
+  if (autoBasicState.options !== 3 || autoBasicState.labels.join(',') !== 'a,aa,aaa') {
+    throw new Error(`auto-complete basic search is wrong: ${JSON.stringify(autoBasicState)}`)
+  }
+
+  const autoOptions = autoPanels.nth(1).locator('antdwc-auto-complete')
+  await autoOptions.locator('input[role="combobox"]').fill('abc')
+  await page.waitForTimeout(250)
+  const autoOptionState = await autoOptions.evaluate(host => ({
+    options: host.options?.length,
+    first: host.options?.[0],
+  }))
+  console.log('auto-complete options', JSON.stringify(autoOptionState))
+  if (autoOptionState.options !== 3 || autoOptionState.first?.label !== 'abc@gmail.com') {
+    throw new Error(`auto-complete custom option labels are wrong: ${JSON.stringify(autoOptionState)}`)
+  }
+
+  const autoCustom = autoPanels.nth(2).locator('antdwc-auto-complete')
+  await autoCustom.locator('textarea[role="combobox"]').fill('a')
+  await page.waitForTimeout(250)
+  const autoCustomState = await autoCustom.evaluate(host => ({
+    options: host.options?.length,
+    value: host.shadowRoot?.querySelector('textarea[role="combobox"]')?.value,
+    sources: host.querySelectorAll('antdwc-textarea').length,
+  }))
+  console.log('auto-complete custom', JSON.stringify(autoCustomState))
+  if (autoCustomState.options !== 3 || autoCustomState.value !== 'a' || autoCustomState.sources !== 1) {
+    throw new Error(`auto-complete custom textarea is not cloned as a real input: ${JSON.stringify(autoCustomState)}`)
+  }
+
+  const autoCase = autoPanels.nth(3).locator('antdwc-auto-complete')
+  await autoCase.locator('input[role="combobox"]').fill('b')
+  await page.waitForTimeout(250)
+  const autoCaseState = await autoCase.evaluate(host => ({
+    options: host.options?.length,
+    labels: Array.from(host.shadowRoot?.querySelectorAll('.ant-select-item-option-content') ?? []).map(node => node.textContent),
+  }))
+  console.log('auto-complete non-case', JSON.stringify(autoCaseState))
+  if (autoCaseState.labels.length !== 1 || autoCaseState.labels[0] !== 'Burns Bay Road') {
+    throw new Error(`auto-complete non-case filter is wrong: ${JSON.stringify(autoCaseState)}`)
+  }
+
+  const autoCertain = autoPanels.nth(4).locator('antdwc-auto-complete')
+  await autoCertain.locator('input[role="combobox"]').click()
+  await page.waitForTimeout(250)
+  const autoCertainState = await autoCertain.evaluate(host => ({
+    groups: host.shadowRoot?.querySelectorAll('.ant-select-item-group').length,
+    items: host.shadowRoot?.querySelectorAll('.ant-select-item-option').length,
+  }))
+  console.log('auto-complete certain', JSON.stringify(autoCertainState))
+  if (autoCertainState.groups !== 3 || autoCertainState.items !== 5) {
+    throw new Error(`auto-complete grouped options are wrong: ${JSON.stringify(autoCertainState)}`)
+  }
+
+  const autoStatus = await autoPanels.nth(6).evaluate(panel =>
+    Array.from(panel.querySelectorAll('antdwc-auto-complete')).map(host =>
+      host.shadowRoot?.querySelector('.ant-select')?.className ?? ''))
+  console.log('auto-complete status', JSON.stringify(autoStatus))
+  if (!autoStatus[0]?.includes('ant-select-status-error') || !autoStatus[1]?.includes('ant-select-status-warning')) {
+    throw new Error(`auto-complete status classes are wrong: ${JSON.stringify(autoStatus)}`)
+  }
+
+  const autoVariants = await autoPanels.nth(7).evaluate(panel =>
+    Array.from(panel.querySelectorAll('antdwc-auto-complete')).map(host =>
+      host.shadowRoot?.querySelector('.ant-select')?.className ?? ''))
+  console.log('auto-complete variant', JSON.stringify(autoVariants))
+  if (!autoVariants[0]?.includes('ant-select-outlined') || !autoVariants[1]?.includes('ant-select-filled')
+    || !autoVariants[2]?.includes('ant-select-borderless') || !autoVariants[3]?.includes('ant-select-underlined')) {
+    throw new Error(`auto-complete variants are wrong: ${JSON.stringify(autoVariants)}`)
+  }
+
+  const autoAllowSecond = autoPanels.nth(8).locator('antdwc-auto-complete').nth(1)
+  await autoAllowSecond.locator('.ant-select').hover()
+  await page.waitForTimeout(150)
+  const autoClearIcon = await autoAllowSecond.evaluate(host =>
+    host.shadowRoot?.querySelector('.ant-select-clear')?.textContent)
+  console.log('auto-complete allowClear', JSON.stringify(autoClearIcon))
+  if (autoClearIcon !== '⊗') throw new Error(`auto-complete custom clear icon is wrong: ${autoClearIcon}`)
+
+  const autoStyleHosts = autoPanels.nth(9).locator('antdwc-auto-complete')
+  for (let index = 0; index < 2; index += 1) {
+    await autoStyleHosts.nth(index).locator('input[role="combobox"]').click()
+    await page.waitForTimeout(200)
+    const popup = await autoStyleHosts.nth(index).evaluate(host => {
+      const root = host.shadowRoot?.querySelector('.ant-select-dropdown')
+      const list = host.shadowRoot?.querySelector('.ant-select-dropdown-list')
+      const item = host.shadowRoot?.querySelector('.ant-select-item-option-content')
+      return {
+        border: root ? getComputedStyle(root).border : '',
+        list: list ? getComputedStyle(list).backgroundColor : '',
+        item: item ? getComputedStyle(item).color : '',
+      }
+    })
+    console.log('auto-complete style', index, JSON.stringify(popup))
+    if (!popup.border.includes('24, 144, 255') || !popup.list.includes('240, 240, 240') || !popup.item.includes('39, 39, 39')) {
+      throw new Error(`auto-complete popup styles are wrong: ${JSON.stringify(popup)}`)
+    }
+  }
+
+  const autoCustomClearState = await autoPanels.nth(10).evaluate(panel => {
+    const hosts = Array.from(panel.querySelectorAll('antdwc-auto-complete'))
+    const values = hosts.map(host => {
+      const root = host.shadowRoot
+      return root?.querySelector('input[role="combobox"]')?.value
+        ?? root?.querySelector('textarea[role="combobox"]')?.value
+        ?? ''
+    })
+    const clears = hosts.reduce(
+      (total, host) => total + (host.shadowRoot?.querySelectorAll('.ant-select-clear').length ?? 0),
+      0,
+    )
+    return { values, clears }
+  })
+  console.log('auto-complete custom clear', JSON.stringify(autoCustomClearState))
+  if (autoCustomClearState.values.length !== 2
+    || autoCustomClearState.values.some(value => value !== 'Burnaby')
+    || autoCustomClearState.clears < 2) {
+    throw new Error(`auto-complete custom clear inputs are wrong: ${JSON.stringify(autoCustomClearState)}`)
+  }
+
+  const autoDisabled = await autoPanels.nth(11).evaluate(panel => ({
+    input: panel.querySelector('antdwc-input')?.disabled,
+    auto: panel.querySelector('antdwc-auto-complete')?.disabled,
+    select: panel.querySelector('antdwc-select')?.disabled,
+  }))
+  console.log('auto-complete disabled', JSON.stringify(autoDisabled))
+  if (autoDisabled.input !== true || autoDisabled.auto !== true || autoDisabled.select !== true) {
+    throw new Error(`auto-complete disabled controls are wrong: ${JSON.stringify(autoDisabled)}`)
+  }
+
+  const autoFilled = await autoPanels.nth(12).evaluate(panel => ({
+    items: panel.querySelectorAll('antdwc-form-item').length,
+    autoVariant: panel.querySelector('antdwc-auto-complete')?.variant,
+    textareaVariant: panel.querySelector('antdwc-textarea')?.variant,
+    selectClass: panel.querySelector('antdwc-auto-complete')?.shadowRoot?.querySelector('.ant-select')?.className,
+  }))
+  console.log('auto-complete filled', JSON.stringify(autoFilled))
+  if (autoFilled.items !== 2 || autoFilled.autoVariant !== 'filled' || autoFilled.textareaVariant !== 'filled'
+    || !autoFilled.selectClass?.includes('ant-select-filled')) {
+    throw new Error(`auto-complete filled form is wrong: ${JSON.stringify(autoFilled)}`)
+  }
+
+  const autoDisabledForm = await autoPanels.nth(13).evaluate(panel => {
+    const inputs = Array.from(panel.querySelectorAll('antdwc-auto-complete'))
+    return {
+      autos: inputs.length,
+      disabled: inputs.map(host => host.disabled),
+      className: inputs[0]?.shadowRoot?.querySelector('.ant-select')?.className,
+      background: inputs[0]?.shadowRoot?.querySelector('.ant-select') ?
+        getComputedStyle(inputs[0].shadowRoot.querySelector('.ant-select')).backgroundColor : '',
+    }
+  })
+  console.log('auto-complete disabled form', JSON.stringify(autoDisabledForm))
+  if (autoDisabledForm.autos !== 2 || autoDisabledForm.disabled.some(value => value !== true)
+    || !autoDisabledForm.className?.includes('ant-select-disabled')
+    || !autoDisabledForm.background.includes('0.04')) {
+    throw new Error(`auto-complete disabled form is wrong: ${JSON.stringify(autoDisabledForm)}`)
+  }
+
+  const autoSemantic = await autoPanels.nth(14).locator('antdwc-auto-complete').evaluate(host => {
+    const root = host.shadowRoot
+    const style = (selector, prop) => {
+      const node = root?.querySelector(selector)
+      return node ? getComputedStyle(node)[prop] : ''
+    }
+    return {
+      root: style('.ant-select', 'backgroundColor'),
+      prefix: style('.ant-select-prefix', 'color'),
+      input: style('.ant-select-input', 'backgroundColor'),
+      content: style('.ant-select-content', 'color'),
+      clear: style('.ant-select-clear', 'color'),
+      dropdown: style('.ant-select-dropdown', 'border'),
+      list: style('.ant-select-dropdown-list', 'backgroundColor'),
+      item: style('.ant-select-item-option-content', 'color'),
+    }
+  })
+  console.log('auto-complete semantic', JSON.stringify(autoSemantic))
+  if (!autoSemantic.root.includes('230, 244, 255') || !autoSemantic.prefix.includes('9, 88, 217')
+    || !autoSemantic.input.includes('246, 255, 237') || !autoSemantic.content.includes('167, 170, 225')
+    || !autoSemantic.clear.includes('249, 240, 255') || !autoSemantic.dropdown.includes('dashed')
+    || !autoSemantic.list.includes('249, 240, 255') || !autoSemantic.item.includes('167, 170, 225')) {
+    throw new Error(`auto-complete semantic styles are wrong: ${JSON.stringify(autoSemantic)}`)
+  }
+
+  const autoErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (autoErrors.length) throw new Error(`auto-complete demos do not parse:\n${autoErrors.join('\n')}`)
+  const autoRunErrors = []
+  for (let index = 0; index < autoCount; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) autoRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('auto-complete run', JSON.stringify({errors: autoRunErrors}))
+  if (autoRunErrors.length) throw new Error(`auto-complete playground failed:\n${autoRunErrors.join('\n')}`)
+  await autoPanels.first().screenshot({path: 'docs/build/auto-complete-basic.png'})
+  await autoPanels.nth(2).screenshot({path: 'docs/build/auto-complete-custom.png'})
+  await autoPanels.nth(8).screenshot({path: 'docs/build/auto-complete-allow-clear.png'})
+  await autoPanels.nth(14).screenshot({path: 'docs/build/auto-complete-semantic.png'})
+
   await page.goto(`${base}#/components/collapse`, {waitUntil: 'networkidle'})
   await page.waitForSelector('antdwc-card.demo-panel')
   await page.waitForTimeout(500)

@@ -55,6 +55,13 @@ export interface AntdwcElementOptions {
    */
   cloneDefaultChildren?: boolean;
   /**
+   * With `cloneDefaultChildren`, leave out light-DOM children that carry a
+   * `slot` attribute. AutoComplete needs this because named slots such as
+   * `prefix` and its single custom input share the same light DOM; cloning a
+   * slotted child would turn a prefix label into the custom input.
+   */
+  cloneDefaultChildrenSkipSlots?: boolean;
+  /**
    * With `cloneDefaultChildren`, wrap each cloned child in this component.
    * Splitter only reads content from the child vnode's `children.default`
    * slots object, so its light-DOM children must become `SplitterPanel` vnodes.
@@ -539,6 +546,10 @@ export function defineAntdwcElement<C extends Component>(
           if (name === 'default' && options.cloneDefaultChildren) {
             slotArgs[name] = () =>
               Array.from(host.childNodes as ChildNode[])
+                .filter(node =>
+                  !options.cloneDefaultChildrenSkipSlots
+                  || !(node.nodeType === Node.ELEMENT_NODE && (node as Element).hasAttribute('slot')),
+                )
                 .map(node => cloneNode(node, options.cloneChildComponent, options.cloneProps, options.cloneChildComponents))
                 .filter((child): child is VNode | string => child !== null);
             continue;

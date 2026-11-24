@@ -109,3 +109,10 @@ antdwc-border-beam {
   position: relative;
   display: block;
 }
+
+/* AutoComplete clones its custom input into a real Vue component; hide the source hosts. */
+antdwc-auto-complete > antdwc-input,
+antdwc-auto-complete > antdwc-textarea,
+antdwc-auto-complete > antdwc-input-search {
+  display: none;
+}

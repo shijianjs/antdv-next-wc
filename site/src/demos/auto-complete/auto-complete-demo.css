@@ -1,0 +1,51 @@
+.auto-complete-demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.auto-complete-demo-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.auto-complete-demo-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.auto-complete-demo-form {
+  width: 280px;
+}
+
+.auto-complete-demo-form-small {
+  width: 240px;
+}
+
+.auto-complete-demo-custom {
+  width: 220px;
+}
+
+.auto-complete-demo-custom antdwc-textarea {
+  height: 50px;
+}
+
+.auto-complete-style-root {
+  border-radius: 4px;
+}
+
+.auto-complete-demo-semantic {
+  position: relative;
+  height: 200px;
+}
+
+.auto-complete-demo-note {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+}

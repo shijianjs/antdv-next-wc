@@ -507,5 +507,22 @@
     "collapsible",
     "style-class",
     "_semantic"
+  ],
+  "auto-complete": [
+    "basic",
+    "options",
+    "custom",
+    "non-case-sensitive",
+    "certain-category",
+    "uncertain-category",
+    "status",
+    "variant",
+    "allowClear",
+    "style-class",
+    "customize-clear-debug",
+    "disabled-custom-debug",
+    "filled-custom-debug",
+    "disabled-in-form-debug",
+    "_semantic"
   ]
 }

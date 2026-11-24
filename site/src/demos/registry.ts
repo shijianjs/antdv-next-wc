@@ -1,4 +1,5 @@
 import { alertDemos } from './alert'
+import { autoCompleteDemos } from './auto-complete'
 import { affixDemos } from './affix'
 import { anchorDemos } from './anchor'
 import { avatarDemos } from './avatar'
@@ -44,6 +45,7 @@ import type { DemoDefinition } from '../docs/demo/types'
 const demos = [
   ...affixDemos,
   ...alertDemos,
+  ...autoCompleteDemos,
   ...anchorDemos,
   ...avatarDemos,
   ...badgeDemos,
