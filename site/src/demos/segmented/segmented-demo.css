@@ -1,0 +1,9 @@
+.custom-segmented-root {
+  padding: 2px;
+}
+
+.segmented-demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

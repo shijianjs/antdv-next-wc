@@ -535,5 +535,20 @@
     "customize-header",
     "style-class",
     "_semantic"
+  ],
+  "segmented": [
+    "basic",
+    "vertical",
+    "block",
+    "shape",
+    "custom",
+    "dynamic",
+    "disabled",
+    "size",
+    "with-icon",
+    "icon-only",
+    "with-name",
+    "style-class",
+    "_semantic"
   ]
 }

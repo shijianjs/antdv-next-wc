@@ -3727,6 +3727,244 @@ try {
   await calendarPanels.nth(7).screenshot({path: 'docs/build/calendar-style-class.png'})
   await calendarPanels.nth(8).screenshot({path: 'docs/build/calendar-semantic.png'})
 
+  await page.goto(`${base}#/components/segmented`, {waitUntil: 'networkidle'})
+  await page.waitForFunction(() => location.hash.includes('/components/segmented')
+    && document.querySelectorAll('antdwc-card.demo-panel').length === 13)
+  await page.waitForTimeout(400)
+  const segmentedPanels = page.locator('antdwc-card.demo-panel')
+  const segmentedCount = await segmentedPanels.count()
+  const segmented = await page.evaluate(() => {
+    const hosts = [...document.querySelectorAll('antdwc-segmented')]
+    return {
+      demos: document.querySelectorAll('antdwc-card.demo-panel').length,
+      styles: document.querySelectorAll('#root [style]').length,
+      instances: hosts.length,
+      shapes: hosts.map(host => {
+        const root = host.shadowRoot?.querySelector('.ant-segmented')
+        const items = [...(host.shadowRoot?.querySelectorAll('.ant-segmented-item') ?? [])]
+        return {
+          root: root?.className,
+          items: items.length,
+          labels: items.map(item => item.textContent?.trim()),
+          avatars: host.shadowRoot?.querySelectorAll('antdwc-avatar').length,
+        }
+      }),
+      errors: [...document.querySelectorAll('.demo-code-editor')].flatMap(editor => {
+        try {
+          new Function('create', 'slot', editor.value)
+          return []
+        } catch (error) {
+          return [String(error)]
+        }
+      }),
+    }
+  })
+  console.log('segmented', JSON.stringify({
+    demos: segmented.demos,
+    styles: segmented.styles,
+    instances: segmented.instances,
+  }))
+  if (segmented.demos !== 13) throw new Error(`expected 13 segmented demos, got ${segmented.demos}`)
+  if (segmented.styles) throw new Error(`segmented demos leave light-DOM inline styles: ${segmented.styles}`)
+  if (segmented.instances !== 21) throw new Error(`expected 21 segmented instances, got ${segmented.instances}`)
+  if (segmented.errors.length) throw new Error(`segmented demos do not parse:\n${segmented.errors.join('\n')}`)
+
+  const segmentedHosts = page.locator('antdwc-segmented')
+  await segmentedHosts.nth(0).locator('.ant-segmented-item').nth(1).click()
+  await page.waitForTimeout(200)
+  const basicSegmentedState = await segmentedHosts.nth(0).evaluate(host => ({
+    value: host.value,
+    selected: [...(host.shadowRoot?.querySelectorAll('.ant-segmented-item') ?? [])]
+      .find(item => item.querySelector('input[type=radio]')?.checked)?.textContent?.trim(),
+  }))
+  console.log('segmented basic', JSON.stringify(basicSegmentedState))
+  if (basicSegmentedState.value !== 'Weekly' || basicSegmentedState.selected !== 'Weekly') {
+    throw new Error(`segmented basic selection is wrong: ${JSON.stringify(basicSegmentedState)}`)
+  }
+
+  const verticalSegmentedState = await segmentedHosts.nth(1).evaluate(host => ({
+    vertical: host.shadowRoot?.querySelector('.ant-segmented')?.className.includes('ant-segmented-vertical'),
+    items: host.shadowRoot?.querySelectorAll('.ant-segmented-item').length,
+    labels: [...(host.shadowRoot?.querySelectorAll('.ant-segmented-item') ?? [])].map(item => item.textContent?.trim()),
+  }))
+  console.log('segmented vertical', JSON.stringify(verticalSegmentedState))
+  if (!verticalSegmentedState.vertical || verticalSegmentedState.items !== 2
+    || verticalSegmentedState.labels.join('|') !== '▤|▦') {
+    throw new Error(`segmented vertical is wrong: ${JSON.stringify(verticalSegmentedState)}`)
+  }
+
+  const blockSegmentedState = await segmentedHosts.nth(2).evaluate(host => ({
+    block: host.shadowRoot?.querySelector('.ant-segmented')?.className.includes('ant-segmented-block'),
+    items: host.shadowRoot?.querySelectorAll('.ant-segmented-item').length,
+    long: host.shadowRoot?.querySelector('.ant-segmented-item:last-child')?.textContent?.trim(),
+  }))
+  console.log('segmented block', JSON.stringify(blockSegmentedState))
+  if (!blockSegmentedState.block || blockSegmentedState.items !== 3
+    || blockSegmentedState.long !== 'longtext-longtext-longtext-longtext') {
+    throw new Error(`segmented block is wrong: ${JSON.stringify(blockSegmentedState)}`)
+  }
+
+  await segmentedHosts.nth(3).locator('.ant-segmented-item').nth(2).click()
+  await page.waitForTimeout(200)
+  const shapeSegmentedState = await segmentedHosts.nth(4).evaluate(host => ({
+    size: host.size,
+    root: host.shadowRoot?.querySelector('.ant-segmented')?.className,
+    selected: [...(host.shadowRoot?.querySelectorAll('.ant-segmented-item') ?? [])]
+      .find(item => item.querySelector('input[type=radio]')?.checked)?.textContent?.trim(),
+  }))
+  console.log('segmented shape', JSON.stringify(shapeSegmentedState))
+  if (shapeSegmentedState.size !== 'large' || !shapeSegmentedState.root?.includes('ant-segmented-lg')
+    || !shapeSegmentedState.root?.includes('ant-segmented-shape-round')) {
+    throw new Error(`segmented shape size control is wrong: ${JSON.stringify(shapeSegmentedState)}`)
+  }
+
+  const customSegmentedState = await segmentedHosts.nth(5).evaluate(host => ({
+    items: host.shadowRoot?.querySelectorAll('.ant-segmented-item').length,
+    avatars: host.shadowRoot?.querySelectorAll('antdwc-avatar').length,
+    labels: [...(host.shadowRoot?.querySelectorAll('.ant-segmented-item') ?? [])].map(item => item.textContent?.trim()),
+  }))
+  console.log('segmented custom', JSON.stringify(customSegmentedState))
+  if (customSegmentedState.items !== 3 || customSegmentedState.avatars !== 3) {
+    throw new Error(`segmented custom labels are wrong: ${JSON.stringify(customSegmentedState)}`)
+  }
+  await segmentedHosts.nth(6).locator('.ant-segmented-item').nth(1).click()
+  await page.waitForTimeout(200)
+  const seasonSegmentedState = await segmentedHosts.nth(6).evaluate(host => ({
+    value: host.value,
+    selected: [...(host.shadowRoot?.querySelectorAll('.ant-segmented-item') ?? [])]
+      .find(item => item.querySelector('input[type=radio]')?.checked)?.textContent?.trim(),
+  }))
+  console.log('segmented custom season', JSON.stringify(seasonSegmentedState))
+  if (seasonSegmentedState.value !== 'summer' || seasonSegmentedState.selected !== 'SummerApr-Jun') {
+    throw new Error(`segmented custom season is wrong: ${JSON.stringify(seasonSegmentedState)}`)
+  }
+
+  const segDynamicPanel = segmentedPanels.nth(5)
+  await segDynamicPanel.locator('antdwc-button').filter({hasText: 'Load More'}).click()
+  await page.waitForTimeout(250)
+  const dynamicSegmentedState = await segmentedHosts.nth(7).evaluate(host => ({
+    items: host.shadowRoot?.querySelectorAll('.ant-segmented-item').length,
+    labels: [...(host.shadowRoot?.querySelectorAll('.ant-segmented-item') ?? [])].map(item => item.textContent?.trim()),
+  }))
+  const loadDisabled = await segDynamicPanel.locator('antdwc-button').filter({hasText: 'Load More'}).evaluate(host => host.disabled)
+  console.log('segmented dynamic', JSON.stringify({...dynamicSegmentedState, loadDisabled}))
+  if (dynamicSegmentedState.items !== 5 || dynamicSegmentedState.labels.at(-1) !== 'Yearly' || !loadDisabled) {
+    throw new Error(`segmented dynamic load is wrong: ${JSON.stringify({...dynamicSegmentedState, loadDisabled})}`)
+  }
+
+  const disabledSegmentedState = await segmentedHosts.nth(8).evaluate(host => ({
+    root: host.shadowRoot?.querySelector('.ant-segmented')?.className,
+    disabled: host.shadowRoot?.querySelectorAll('.ant-segmented-item-disabled').length,
+    items: host.shadowRoot?.querySelectorAll('.ant-segmented-item').length,
+  }))
+  const partialDisabledState = await segmentedHosts.nth(9).evaluate(host => ({
+    disabled: host.shadowRoot?.querySelectorAll('.ant-segmented-item-disabled').length,
+    items: host.shadowRoot?.querySelectorAll('.ant-segmented-item').length,
+  }))
+  console.log('segmented disabled', JSON.stringify({all: disabledSegmentedState, partial: partialDisabledState}))
+  if (!disabledSegmentedState.root?.includes('ant-segmented-disabled') || disabledSegmentedState.items !== 3
+    || partialDisabledState.disabled !== 2 || partialDisabledState.items !== 5) {
+    throw new Error(`segmented disabled states are wrong: ${JSON.stringify({all: disabledSegmentedState, partial: partialDisabledState})}`)
+  }
+
+  const sizeSegmentedState = await page.evaluate(() => [10, 11, 12].map(index => {
+    const host = document.querySelectorAll('antdwc-segmented')[index]
+    return {
+      size: host.size,
+      root: host.shadowRoot?.querySelector('.ant-segmented')?.className,
+      height: getComputedStyle(host.shadowRoot?.querySelector('.ant-segmented') ?? host).height,
+    }
+  }))
+  console.log('segmented size', JSON.stringify(sizeSegmentedState))
+  if (!sizeSegmentedState[0].root?.includes('ant-segmented-lg')
+    || sizeSegmentedState[1].root?.includes('ant-segmented-lg')
+    || sizeSegmentedState[1].root?.includes('ant-segmented-sm')
+    || !sizeSegmentedState[2].root?.includes('ant-segmented-sm')) {
+    throw new Error(`segmented sizes are wrong: ${JSON.stringify(sizeSegmentedState)}`)
+  }
+
+  const iconSegmentedState = await page.evaluate(() => [13, 14, 15, 16].map(index => {
+    const host = document.querySelectorAll('antdwc-segmented')[index]
+    return {
+      items: host.shadowRoot?.querySelectorAll('.ant-segmented-item').length,
+      labels: [...(host.shadowRoot?.querySelectorAll('.ant-segmented-item') ?? [])].map(item => item.textContent?.trim()),
+      iconWrappers: host.shadowRoot?.querySelectorAll('.ant-segmented-item-icon').length,
+    }
+  }))
+  console.log('segmented icons', JSON.stringify(iconSegmentedState))
+  if (iconSegmentedState[0].items !== 3 || iconSegmentedState[0].labels.join('|') !== '▤List|▦Kanban|▣Calendar'
+    || iconSegmentedState[1].items !== 2 || iconSegmentedState[1].iconWrappers !== 2
+    || iconSegmentedState[2].labels.join('|') !== '▤|▦' || iconSegmentedState[3].labels.join('|') !== '▤|▦') {
+    throw new Error(`segmented icons are wrong: ${JSON.stringify(iconSegmentedState)}`)
+  }
+
+  const nameSegmentedState = await segmentedHosts.nth(17).evaluate(host =>
+    [...(host.shadowRoot?.querySelectorAll('input[type=radio]') ?? [])].map(input => input.name))
+  console.log('segmented name', JSON.stringify(nameSegmentedState))
+  if (nameSegmentedState.length !== 5 || nameSegmentedState.some(name => name !== 'group')) {
+    throw new Error(`segmented radio name is wrong: ${JSON.stringify(nameSegmentedState)}`)
+  }
+
+  const styleSegmentedState = await segmentedHosts.nth(18).evaluate(host => {
+    const root = host.shadowRoot?.querySelector('.ant-segmented')
+    return {
+      root: root?.className,
+      width: getComputedStyle(root).width,
+      padding: getComputedStyle(root).padding,
+    }
+  })
+  const styleFnSegmentedState = await segmentedHosts.nth(19).evaluate(host => {
+    const root = host.shadowRoot?.querySelector('.ant-segmented')
+    const label = host.shadowRoot?.querySelector('.ant-segmented-item-label')
+    const icon = host.shadowRoot?.querySelector('.ant-segmented-item-icon')
+    return {
+      root: root?.className,
+      width: getComputedStyle(root).width,
+      border: getComputedStyle(root).border,
+      textAlign: getComputedStyle(label).textAlign,
+      iconColor: getComputedStyle(icon).color,
+    }
+  })
+  console.log('segmented style-class', JSON.stringify({object: styleSegmentedState, fn: styleFnSegmentedState}))
+  if (!styleSegmentedState.root?.includes('custom-segmented-root') || styleSegmentedState.width !== '260px'
+    || styleSegmentedState.padding !== '4px'
+    || styleFnSegmentedState.width !== '100px' || !styleFnSegmentedState.border.includes('119, 190, 240')
+    || styleFnSegmentedState.textAlign !== 'start' || !styleFnSegmentedState.iconColor.includes('119, 190, 240')) {
+    throw new Error(`segmented style-class is wrong: ${JSON.stringify({object: styleSegmentedState, fn: styleFnSegmentedState})}`)
+  }
+
+  const semanticSegmentedState = await segmentedHosts.nth(20).evaluate(host => {
+    const root = host.shadowRoot
+    return {
+      root: !!root?.querySelector('.segmented-semantic-root'),
+      items: root?.querySelectorAll('.segmented-semantic-item').length,
+      labels: root?.querySelectorAll('.segmented-semantic-label').length,
+      icons: root?.querySelectorAll('.segmented-semantic-icon').length,
+    }
+  })
+  console.log('segmented semantic', JSON.stringify(semanticSegmentedState))
+  if (!semanticSegmentedState.root || semanticSegmentedState.items !== 2
+    || semanticSegmentedState.labels !== 2 || semanticSegmentedState.icons !== 2) {
+    throw new Error(`segmented semantic classes are wrong: ${JSON.stringify(semanticSegmentedState)}`)
+  }
+
+  await page.screenshot({path: 'docs/build/site-segmented.png', fullPage: false})
+  await segmentedPanels.nth(3).screenshot({path: 'docs/build/segmented-shape.png'})
+  await segmentedPanels.nth(4).screenshot({path: 'docs/build/segmented-custom.png'})
+  await segmentedPanels.nth(11).screenshot({path: 'docs/build/segmented-style-class.png'})
+
+  const segmentedRunErrors = []
+  for (let index = 0; index < segmentedCount; index += 1) {
+    const panel = segmentedPanels.nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(120)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) segmentedRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('segmented run', JSON.stringify({errors: segmentedRunErrors}))
+  if (segmentedRunErrors.length) throw new Error(`segmented playground failed:\n${segmentedRunErrors.join('\n')}`)
+
   await page.goto(`${base}#/components/collapse`, {waitUntil: 'networkidle'})
   await page.waitForSelector('antdwc-card.demo-panel')
   await page.waitForTimeout(500)

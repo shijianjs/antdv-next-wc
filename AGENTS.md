@@ -335,6 +335,14 @@ flowchart LR
    `showWeek` 的周数列是 `.ant-picker-cell-week`；自定义头部会替换掉
    `.ant-picker-calendar-header`；语义类名 `itemContent` 最后落成
    `.calendar-semantic-item-content`（kebab-case），断言不要拼成 `itemContent`。
+7.33 **Segmented 的 options 图标和 `iconRender` / `labelRender` 都走 `domToVNode`。** `options[].icon`、
+   `options[].label` 与两个 render prop 的类型都是 VueNode；`segmented.ts` 在 `deriveProps` 里把
+   options 数组中的 DOM icon / label 转成 VNode，render prop 的返回值也包一层 `domToVNode`，所以
+   demo 可以直接用 `create()` 建图标或自定义 label。`options` 每次 render 都会 map 成新数组，追加
+   选项必须整体重新赋值（`segmented.options = [...segmented.options, ...]`），原地 `push` 不会触发
+   重新渲染。`labelRender` 里嵌 `antdwc-avatar` 这类自定义元素也能正常挂载；事件监听仍不会被复制。
+   尺寸类名是 `ant-segmented-lg` / `ant-segmented-sm`，`block` 是 `ant-segmented-block`，语义类名
+   `item` / `label` / `icon` 直接拼在对应节点上。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

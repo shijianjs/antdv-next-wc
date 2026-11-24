@@ -28,6 +28,7 @@ import { qrCodeDemos } from './qr-code'
 import { radioDemos } from './radio'
 import { rateDemos } from './rate'
 import { resultDemos } from './result'
+import { segmentedDemos } from './segmented'
 import { statisticDemos } from './statistic'
 import { masonryDemos } from './masonry'
 import { skeletonDemos } from './skeleton'
@@ -74,6 +75,7 @@ const demos = [
   ...radioDemos,
   ...rateDemos,
   ...resultDemos,
+  ...segmentedDemos,
   ...statisticDemos,
   ...masonryDemos,
   ...skeletonDemos,
