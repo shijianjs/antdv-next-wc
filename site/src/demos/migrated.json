@@ -731,5 +731,25 @@
     "suffix",
     "style-class",
     "_semantic"
+  ],
+  "tabs": [
+    "basic",
+    "disabled",
+    "centered",
+    "icon",
+    "custom-indicator",
+    "scroll-position",
+    "slide",
+    "extra",
+    "size",
+    "placement",
+    "popup-render-search",
+    "card",
+    "editable-card",
+    "custom-add-trigger",
+    "custom-tab-bar",
+    "custom-tab-bar-node",
+    "style-class",
+    "_semantic"
   ]
 }

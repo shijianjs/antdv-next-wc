@@ -5472,6 +5472,293 @@ try {
   await page.locator('.demo-panel').nth(16).scrollIntoViewIfNeeded()
   await page.screenshot({path: 'docs/build/site-time-picker.png', fullPage: false})
 
+  await page.goto(`${base}#/components/tabs`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(900)
+  const tabsPage = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('tabs', JSON.stringify(tabsPage))
+  if (tabsPage.demos !== 18) throw new Error(`expected 18 tabs demos, got ${tabsPage.demos}`)
+  if (tabsPage.migration !== 0) throw new Error(`tabs still has ${tabsPage.migration} unmigrated block(s)`)
+  if (tabsPage.errors.length) throw new Error(`tabs demos do not parse:\n${tabsPage.errors.join('\n')}`)
+  const tabsRunErrors = []
+  for (let index = 0; index < tabsPage.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(120)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) tabsRunErrors.push(`#${index + 1}: ${error.trim().slice(0, 500)}`)
+  }
+  console.log('tabs run', JSON.stringify({errors: tabsRunErrors}))
+  if (tabsRunErrors.length) throw new Error(`tabs playground failed:\n${tabsRunErrors.join('\n')}`)
+
+  const tabsStructure = await page.evaluate(() => {
+    const panels = Array.from(document.querySelectorAll('.demo-panel'))
+    const host = index => panels[index].querySelector('antdwc-tabs')
+    const shadow = index => host(index).shadowRoot
+    const text = node => node?.textContent?.trim() ?? ''
+    return {
+      basic: {
+        tabs: shadow(0).querySelectorAll('.ant-tabs-tab').length,
+        active: text(shadow(0).querySelector('.ant-tabs-tab-active')),
+      },
+      disabled: shadow(1).querySelectorAll('.ant-tabs-tab-disabled').length,
+      centered: shadow(2).querySelector('.ant-tabs')?.className.includes('ant-tabs-centered'),
+      icon: text(shadow(3).querySelector('.ant-tabs-tab-active')),
+      card: shadow(11).querySelector('.ant-tabs')?.className.includes('ant-tabs-card'),
+      extra: Array.from(panels[7].querySelectorAll('antdwc-tabs')).map(node =>
+        Array.from(node.shadowRoot.querySelectorAll('.ant-tabs-extra-content')).map(item => text(item)).filter(Boolean)),
+      editableClose: shadow(12).querySelectorAll('.ant-tabs-tab-remove').length,
+      hideAdd: shadow(13).querySelectorAll('.ant-tabs-nav-add').length,
+      sticky: shadow(14).querySelectorAll('.tabs-demo-sticky').length,
+      drag: shadow(15).querySelectorAll('.tabs-demo-drag').length,
+      popupHidden: shadow(10).querySelector('.ant-tabs-dropdown')
+        ? getComputedStyle(shadow(10).querySelector('.ant-tabs-dropdown')).display
+        : null,
+    }
+  })
+  console.log('tabs structure', JSON.stringify(tabsStructure))
+  if (tabsStructure.basic.tabs !== 3 || tabsStructure.basic.active !== 'Tab 1') {
+    throw new Error(`tabs basic is wrong: ${JSON.stringify(tabsStructure.basic)}`)
+  }
+  if (tabsStructure.disabled !== 1 || !tabsStructure.centered || !tabsStructure.card) {
+    throw new Error(`tabs variants are wrong: ${JSON.stringify(tabsStructure)}`)
+  }
+  if (!tabsStructure.icon.includes('🤖') || tabsStructure.editableClose !== 2 || tabsStructure.hideAdd !== 0) {
+    throw new Error(`tabs editable/icon setup is wrong: ${JSON.stringify(tabsStructure)}`)
+  }
+  if (JSON.stringify(tabsStructure.extra) !== JSON.stringify([['Extra Action'], ['Left Extra', 'Right Extra']])) {
+    throw new Error(`tabs extra content is wrong: ${JSON.stringify(tabsStructure.extra)}`)
+  }
+  if (tabsStructure.sticky !== 1 || tabsStructure.drag !== 3 || tabsStructure.popupHidden !== null) {
+    throw new Error(`tabs custom bar/popup setup is wrong: ${JSON.stringify(tabsStructure)}`)
+  }
+
+  await page.evaluate(() => {
+    document.querySelectorAll('.demo-panel')[12].querySelector('antdwc-tabs').shadowRoot.querySelector('.ant-tabs-nav-add').click()
+  })
+  await page.waitForTimeout(250)
+  const tabsEditableAdded = await page.evaluate(() => {
+    const panel = document.querySelectorAll('.demo-panel')[12]
+    const host = panel.querySelector('antdwc-tabs')
+    return {tabs: host.shadowRoot.querySelectorAll('.ant-tabs-tab').length, active: host.shadowRoot.querySelector('.ant-tabs-tab-active')?.textContent, state: panel.querySelector('.tabs-demo-state')?.textContent}
+  })
+  await page.evaluate(() => {
+    document.querySelectorAll('.demo-panel')[12].querySelector('antdwc-tabs').shadowRoot.querySelector('.ant-tabs-tab-active .ant-tabs-tab-remove').click()
+  })
+  await page.waitForTimeout(250)
+  const tabsEditableRemoved = await page.evaluate(() => {
+    const panel = document.querySelectorAll('.demo-panel')[12]
+    return {tabs: panel.querySelector('antdwc-tabs').shadowRoot.querySelectorAll('.ant-tabs-tab').length, state: panel.querySelector('.tabs-demo-state')?.textContent}
+  })
+  console.log('tabs editable', JSON.stringify({added: tabsEditableAdded, removed: tabsEditableRemoved}))
+  if (tabsEditableAdded.tabs !== 4 || tabsEditableAdded.active !== 'New Tab' || tabsEditableAdded.state !== 'active: newTab0') {
+    throw new Error(`tabs editable add is wrong: ${JSON.stringify(tabsEditableAdded)}`)
+  }
+  if (tabsEditableRemoved.tabs !== 3 || tabsEditableRemoved.state !== 'active: 3') {
+    throw new Error(`tabs editable remove is wrong: ${JSON.stringify(tabsEditableRemoved)}`)
+  }
+
+  await page.locator('.demo-panel').nth(8).locator('antdwc-radio-group').getByText('large', {exact: true}).click()
+  await page.waitForTimeout(250)
+  const tabsSizes = await page.evaluate(() => Array.from(document.querySelectorAll('.demo-panel')[8].querySelectorAll('antdwc-tabs')).map(host => ({
+    className: host.shadowRoot.querySelector('.ant-tabs')?.className,
+    height: getComputedStyle(host.shadowRoot.querySelector('.ant-tabs-tab')).height,
+  })))
+  console.log('tabs sizes', JSON.stringify(tabsSizes))
+  if (tabsSizes.length !== 3 || !tabsSizes.every(size => size.className.includes('ant-tabs-large'))) {
+    throw new Error(`tabs size switch is wrong: ${JSON.stringify(tabsSizes)}`)
+  }
+
+  await page.locator('.demo-panel').nth(9).locator('antdwc-radio-group').getByText('end', {exact: true}).click()
+  await page.waitForTimeout(250)
+  const tabsPlacement = await page.evaluate(() => document.querySelectorAll('.demo-panel')[9].querySelector('antdwc-tabs').shadowRoot.querySelector('.ant-tabs')?.className)
+  console.log('tabs placement', tabsPlacement)
+  if (!tabsPlacement.includes('ant-tabs-right')) throw new Error(`tabs placement switch is wrong: ${tabsPlacement}`)
+
+  await page.locator('.demo-panel').nth(5).locator('antdwc-radio-group').getByText('Vertical', {exact: true}).click()
+  await page.waitForTimeout(250)
+  const tabsScroll = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[5].querySelector('antdwc-tabs')
+    return {
+      className: host.shadowRoot.querySelector('.ant-tabs')?.className,
+      tabs: host.shadowRoot.querySelectorAll('.ant-tabs-tab').length,
+      active: host.shadowRoot.querySelector('.ant-tabs-tab-active')?.textContent,
+    }
+  })
+  console.log('tabs scroll', JSON.stringify(tabsScroll))
+  if (!tabsScroll.className.includes('ant-tabs-left') || tabsScroll.tabs !== 30 || tabsScroll.active !== 'Tab 6') {
+    throw new Error(`tabs scroll position is wrong: ${JSON.stringify(tabsScroll)}`)
+  }
+
+  await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[6].querySelector('antdwc-tabs')
+    host.shadowRoot.querySelectorAll('.ant-tabs-tab-btn')[1].click()
+  })
+  await page.waitForTimeout(250)
+  const tabsSlide = await page.evaluate(() => {
+    const panel = document.querySelectorAll('.demo-panel')[6]
+    const host = panel.querySelector('antdwc-tabs')
+    return {
+      tabs: host.shadowRoot.querySelectorAll('.ant-tabs-tab').length,
+      disabled: host.shadowRoot.querySelectorAll('.ant-tabs-tab-disabled').length,
+      active: host.shadowRoot.querySelector('.ant-tabs-tab-active')?.textContent,
+      state: panel.querySelector('.tabs-demo-state')?.textContent,
+    }
+  })
+  console.log('tabs slide', JSON.stringify(tabsSlide))
+  if (tabsSlide.tabs !== 30 || tabsSlide.disabled !== 1 || tabsSlide.active !== 'Tab-1' || tabsSlide.state !== 'active: 1') {
+    throw new Error(`tabs slide is wrong: ${JSON.stringify(tabsSlide)}`)
+  }
+
+  await page.locator('.demo-panel').nth(13).getByText('ADD', {exact: true}).click()
+  await page.waitForTimeout(250)
+  const tabsCustomAdd = await page.evaluate(() => {
+    const panel = document.querySelectorAll('.demo-panel')[13]
+    const host = panel.querySelector('antdwc-tabs')
+    return {
+      tabs: host.shadowRoot.querySelectorAll('.ant-tabs-tab').length,
+      active: host.shadowRoot.querySelector('.ant-tabs-tab-active')?.textContent,
+      state: panel.querySelector('.tabs-demo-state')?.textContent,
+    }
+  })
+  console.log('tabs custom add', JSON.stringify(tabsCustomAdd))
+  if (tabsCustomAdd.tabs !== 3 || tabsCustomAdd.active !== 'New Tab' || tabsCustomAdd.state !== 'active: newTab0') {
+    throw new Error(`tabs custom add trigger is wrong: ${JSON.stringify(tabsCustomAdd)}`)
+  }
+
+  await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[15].querySelector('antdwc-tabs')
+    const wrappers = Array.from(host.shadowRoot.querySelectorAll('.tabs-demo-drag'))
+    const transfer = new DataTransfer()
+    wrappers[0].dispatchEvent(new DragEvent('dragstart', {bubbles: true, dataTransfer: transfer}))
+    wrappers[2].dispatchEvent(new DragEvent('dragover', {bubbles: true, cancelable: true, dataTransfer: transfer}))
+    wrappers[2].dispatchEvent(new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer: transfer}))
+  })
+  await page.waitForTimeout(300)
+  const tabsDrag = await page.evaluate(() => {
+    const panel = document.querySelectorAll('.demo-panel')[15]
+    const host = panel.querySelector('antdwc-tabs')
+    return {
+      labels: Array.from(host.shadowRoot.querySelectorAll('.ant-tabs-tab')).map(node => node.textContent?.trim()),
+      state: panel.querySelector('.tabs-demo-state')?.textContent,
+    }
+  })
+  console.log('tabs drag', JSON.stringify(tabsDrag))
+  if (JSON.stringify(tabsDrag.labels) !== JSON.stringify(['Tab 2', 'Tab 3', 'Tab 1']) || !tabsDrag.state.startsWith('order: 2, 3, 1')) {
+    throw new Error(`tabs drag reorder is wrong: ${JSON.stringify(tabsDrag)}`)
+  }
+
+  await page.evaluate(() => {
+    document.querySelectorAll('.demo-panel')[10].querySelector('antdwc-tabs').shadowRoot.querySelector('.ant-tabs-nav-more').click()
+  })
+  await page.waitForTimeout(250)
+  const tabsPopupOpen = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[10].querySelector('antdwc-tabs')
+    const dropdown = host.shadowRoot.querySelector('.ant-tabs-dropdown')
+    return {display: dropdown ? getComputedStyle(dropdown).display : null, items: host.shadowRoot.querySelectorAll('.tabs-demo-more-item').length}
+  })
+  console.log('tabs popup', JSON.stringify(tabsPopupOpen))
+  if (tabsPopupOpen.display !== 'block' || tabsPopupOpen.items < 10) {
+    throw new Error(`tabs popup search did not open: ${JSON.stringify(tabsPopupOpen)}`)
+  }
+  await page.locator('.demo-panel').nth(10).locator('.tabs-demo-more input').fill('Tab-1')
+  await page.waitForTimeout(200)
+  const tabsFiltered = await page.evaluate(() => Array.from(document.querySelectorAll('.demo-panel')[10].querySelector('antdwc-tabs').shadowRoot.querySelectorAll('.tabs-demo-more-item'))
+    .filter(row => getComputedStyle(row).display !== 'none')
+    .map(row => row.textContent))
+  console.log('tabs filtered', JSON.stringify(tabsFiltered))
+  if (tabsFiltered.length < 5 || !tabsFiltered.every(label => label.startsWith('Tab-1'))) {
+    throw new Error(`tabs popup search filter is wrong: ${JSON.stringify(tabsFiltered)}`)
+  }
+  await page.locator('.demo-panel').nth(10).locator('.tabs-demo-more-item').first().click()
+  await page.waitForTimeout(250)
+  const expectedPopupKey = Number(tabsFiltered[0].replace('Tab-', ''))
+  const tabsPopupAfter = await page.evaluate(() => {
+    const panel = document.querySelectorAll('.demo-panel')[10]
+    const host = panel.querySelector('antdwc-tabs')
+    const dropdown = host.shadowRoot.querySelector('.ant-tabs-dropdown')
+    return {
+      active: host.shadowRoot.querySelector('.ant-tabs-tab-active')?.textContent,
+      state: panel.querySelector('.tabs-demo-state')?.textContent,
+      display: dropdown ? getComputedStyle(dropdown).display : null,
+    }
+  })
+  console.log('tabs popup after', JSON.stringify(tabsPopupAfter))
+  if (tabsPopupAfter.active !== tabsFiltered[0] || tabsPopupAfter.state !== `active: ${expectedPopupKey}` || tabsPopupAfter.display !== 'none') {
+    throw new Error(`tabs popup selection is wrong: ${JSON.stringify(tabsPopupAfter)}`)
+  }
+
+  const tabsStyles = await page.evaluate(() => Array.from(document.querySelectorAll('.demo-panel')[16].querySelectorAll('antdwc-tabs')).map(host => {
+    const shadow = host.shadowRoot
+    const style = (selector, property) => getComputedStyle(shadow.querySelector(selector))[property]
+    return {
+      borderStyle: style('.ant-tabs', 'borderStyle'),
+      padding: style('.ant-tabs', 'padding'),
+      headerBackground: style('.ant-tabs-nav', 'backgroundColor'),
+      itemWeight: style('.ant-tabs-tab', 'fontWeight'),
+      inkHeight: style('.ant-tabs-ink-bar', 'height'),
+      inkVisible: style('.ant-tabs-ink-bar', 'visibility'),
+      bodyBackground: style('.ant-tabs-body', 'backgroundColor'),
+      contentPadding: style('.ant-tabs-content', 'padding'),
+      rootBackground: style('.ant-tabs', 'backgroundColor'),
+    }
+  }))
+  console.log('tabs styles', JSON.stringify(tabsStyles, null, 1))
+  if (tabsStyles.length !== 2) throw new Error(`expected 2 style-class tabs, got ${tabsStyles.length}`)
+  if (
+    tabsStyles[0].borderStyle !== 'dashed' ||
+    tabsStyles[0].padding !== '16px' ||
+    tabsStyles[0].headerBackground !== 'rgba(245, 245, 245, 0.5)' ||
+    tabsStyles[0].itemWeight !== '700' ||
+    tabsStyles[0].inkHeight !== '4px' ||
+    tabsStyles[0].inkVisible !== 'visible' ||
+    tabsStyles[0].bodyBackground !== 'rgba(230, 247, 255, 0.8)' ||
+    tabsStyles[0].contentPadding !== '16px'
+  ) {
+    throw new Error(`tabs style-class object is wrong: ${JSON.stringify(tabsStyles[0])}`)
+  }
+  if (tabsStyles[1].rootBackground !== 'rgba(250, 250, 250, 0.8)') {
+    throw new Error(`tabs style-class function is wrong: ${JSON.stringify(tabsStyles[1])}`)
+  }
+
+  const tabsSemantic = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[17].querySelector('antdwc-tabs')
+    const shadow = host.shadowRoot
+    return {
+      root: shadow.querySelector('.ant-tabs')?.className,
+      header: shadow.querySelector('.ant-tabs-nav')?.className,
+      body: shadow.querySelector('.ant-tabs-body')?.className,
+      content: shadow.querySelector('.ant-tabs-content')?.className,
+      popup: shadow.querySelector('.ant-tabs-dropdown')?.className,
+      remove: shadow.querySelectorAll('.tabs-semantic-remove').length,
+      border: getComputedStyle(shadow.querySelector('.ant-tabs')).border,
+      bodyBackground: getComputedStyle(shadow.querySelector('.ant-tabs-body')).backgroundColor,
+      contentPadding: getComputedStyle(shadow.querySelector('.ant-tabs-content')).padding,
+      popupBackground: getComputedStyle(shadow.querySelector('.ant-tabs-dropdown')).backgroundColor,
+    }
+  })
+  console.log('tabs semantic', JSON.stringify(tabsSemantic))
+  if (
+    !tabsSemantic.root?.includes('tabs-semantic-root') ||
+    !tabsSemantic.header?.includes('tabs-semantic-header') ||
+    !tabsSemantic.body?.includes('tabs-semantic-body') ||
+    !tabsSemantic.content?.includes('tabs-semantic-content') ||
+    !tabsSemantic.popup?.includes('tabs-semantic-popup') ||
+    tabsSemantic.remove < 29 ||
+    tabsSemantic.border !== '2px solid rgb(22, 119, 255)' ||
+    tabsSemantic.bodyBackground !== 'rgba(22, 119, 255, 0.03)' ||
+    tabsSemantic.contentPadding !== '12px' ||
+    tabsSemantic.popupBackground !== 'rgb(255, 255, 255)'
+  ) {
+    throw new Error(`tabs semantic classes are wrong: ${JSON.stringify(tabsSemantic)}`)
+  }
+  await page.locator('.demo-panel').nth(17).scrollIntoViewIfNeeded()
+  await page.screenshot({path: 'docs/build/site-tabs.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
