@@ -1,0 +1,93 @@
+.steps-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.steps-wide {
+  width: 100%;
+}
+
+.steps-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.steps-status {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.03);
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.steps-inline-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.steps-inline-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(5, 5, 5, 0.06);
+}
+
+.steps-inline-row:last-child {
+  border-bottom: none;
+}
+
+.steps-inline-main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.steps-inline-copy {
+  min-width: 0;
+}
+
+.steps-inline-title {
+  display: block;
+  margin-bottom: 4px;
+  color: rgba(0, 0, 0, 0.88);
+  text-decoration: none;
+}
+
+.steps-inline-title:hover {
+  color: #1677ff;
+}
+
+.steps-inline-description {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.steps-inline-flow {
+  flex: 0 0 auto;
+  margin-left: 24px;
+}
+
+.steps-inline-wide {
+  width: 100%;
+}
+
+.steps-dot-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: 100%;
+}
+
+.steps-semantic-stage {
+  width: 100%;
+}

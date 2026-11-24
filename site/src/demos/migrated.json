@@ -134,6 +134,21 @@
     "style-class",
     "_semantic"
   ],
+  "steps": [
+    "basic",
+    "error",
+    "vertical",
+    "clickable",
+    "panel",
+    "icon",
+    "title-placement",
+    "progress-dot",
+    "nav",
+    "inline",
+    "inline-variant",
+    "style-class",
+    "_semantic"
+  ],
   "switch": [
     "basic",
     "disabled",

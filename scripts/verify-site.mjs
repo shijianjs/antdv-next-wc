@@ -2548,6 +2548,145 @@ try {
   await qrPanels.nth(2).screenshot({path: 'docs/build/qr-code-status.png'})
   await qrPanels.nth(10).screenshot({path: 'docs/build/qr-code-style.png'})
 
+  await page.goto(`${base}#/components/steps`, {waitUntil: 'networkidle'})
+  await page.waitForSelector('antdwc-card.demo-panel')
+  await page.waitForTimeout(400)
+  const stepsPanels = page.locator('antdwc-card.demo-panel')
+  const stepsCount = await stepsPanels.count()
+  const stepsCounts = {
+    steps: await page.locator('antdwc-steps').count(),
+    styles: await page.evaluate(() => document.querySelectorAll('#root [style]').length),
+  }
+  console.log('steps', JSON.stringify({panels: stepsCount, ...stepsCounts}))
+  if (stepsCount !== 13) throw new Error(`expected 13 steps demos, got ${stepsCount}`)
+  if (stepsCounts.steps !== 33) throw new Error(`unexpected steps host count: ${JSON.stringify(stepsCounts)}`)
+  if (stepsCounts.styles !== 0) throw new Error('steps demos leave light-DOM inline styles')
+
+  await stepsPanels.nth(3).getByText('Step 2', {exact: true}).first().click()
+  await page.waitForTimeout(250)
+  const clickableSteps = await stepsPanels.nth(3).evaluate(panel => ({
+    status: panel.querySelector('.steps-status')?.textContent,
+    current: [...panel.querySelectorAll('antdwc-steps')].map(steps => steps.current),
+  }))
+  console.log('steps clickable', JSON.stringify(clickableSteps))
+  if (clickableSteps.status?.trim() !== 'current: 1' || clickableSteps.current.some(value => value !== 1)) {
+    throw new Error(`steps click sync failed: ${JSON.stringify(clickableSteps)}`)
+  }
+
+  await stepsPanels.nth(4).getByText('Step 2', {exact: true}).first().click()
+  await page.waitForTimeout(250)
+  const panelSteps = await stepsPanels.nth(4).evaluate(panel => ({
+    status: panel.querySelector('.steps-status')?.textContent,
+    current: [...panel.querySelectorAll('antdwc-steps')].map(steps => steps.current),
+  }))
+  console.log('steps panel', JSON.stringify(panelSteps))
+  if (panelSteps.status?.trim() !== 'current: 1' || panelSteps.current.some(value => value !== 1)) {
+    throw new Error(`steps panel sync failed: ${JSON.stringify(panelSteps)}`)
+  }
+
+  const navPanel = stepsPanels.nth(8)
+  await navPanel.getByText('wait', {exact: true}).first().click()
+  await page.waitForTimeout(200)
+  const navBefore = await navPanel.evaluate(panel => ({
+    status: panel.querySelector('.steps-status')?.textContent,
+    current: [...panel.querySelectorAll('antdwc-steps')].map(steps => steps.current),
+  }))
+  await navPanel.getByText('Step 2', {exact: true}).first().click()
+  await page.waitForTimeout(250)
+  const navAfter = await navPanel.evaluate(panel => ({
+    status: panel.querySelector('.steps-status')?.textContent,
+    current: [...panel.querySelectorAll('antdwc-steps')].map(steps => steps.current),
+  }))
+  console.log('steps nav', JSON.stringify({before: navBefore, after: navAfter}))
+  if (navBefore.status?.trim() !== 'current: 0' || navBefore.current.some(value => value !== 0)) {
+    throw new Error(`disabled navigation step changed current: ${JSON.stringify(navBefore)}`)
+  }
+  if (navAfter.status?.trim() !== 'current: 1' || navAfter.current.some(value => value !== 1)) {
+    throw new Error(`navigation steps did not share current: ${JSON.stringify(navAfter)}`)
+  }
+
+  const stepsInline = await stepsPanels.nth(9).evaluate(panel => ({
+    rows: panel.querySelectorAll('.steps-inline-row').length,
+    avatars: panel.querySelectorAll('antdwc-avatar').length,
+    steps: panel.querySelectorAll('antdwc-steps').length,
+  }))
+  console.log('steps inline', JSON.stringify(stepsInline))
+  if (stepsInline.rows !== 4 || stepsInline.avatars !== 4 || stepsInline.steps !== 4) {
+    throw new Error(`steps inline list is wrong: ${JSON.stringify(stepsInline)}`)
+  }
+
+  const stepsInlineVariant = await stepsPanels.nth(10).evaluate(panel =>
+    [...panel.querySelectorAll('antdwc-steps')].map(steps => Math.round(steps.shadowRoot?.querySelector('.ant-steps')?.getBoundingClientRect().width ?? 0)),
+  )
+  console.log('steps inline variant', JSON.stringify(stepsInlineVariant))
+  if (stepsInlineVariant.some(width => width < 600)) {
+    throw new Error(`inline steps lost full width: ${JSON.stringify(stepsInlineVariant)}`)
+  }
+
+  const stepsStyle = await stepsPanels.nth(11).evaluate(panel =>
+    [...panel.querySelectorAll('antdwc-steps')].map(steps => {
+      const root = steps.shadowRoot?.querySelector('.ant-steps')
+      const icon = steps.shadowRoot?.querySelector('.ant-steps-item-icon')
+      const content = steps.shadowRoot?.querySelector('.ant-steps-item-content')
+      return {
+        border: root ? `${getComputedStyle(root).borderStyle} ${getComputedStyle(root).borderWidth} ${getComputedStyle(root).borderColor}` : '',
+        iconRadius: icon ? getComputedStyle(icon).borderRadius : '',
+        contentStyle: content ? getComputedStyle(content).fontStyle : '',
+      }
+    }),
+  )
+  console.log('steps styles', JSON.stringify(stepsStyle))
+  if (!stepsStyle[0].border.includes('dashed 2px') || stepsStyle[0].iconRadius !== '30%' || stepsStyle[0].contentStyle !== 'italic'
+    || !stepsStyle[1].border.includes('solid 2px rgb(24, 144, 255)')) {
+    throw new Error(`steps object/function styles are wrong: ${JSON.stringify(stepsStyle)}`)
+  }
+
+  const stepsSemantic = await stepsPanels.nth(12).evaluate(panel => {
+    const steps = panel.querySelector('antdwc-steps')
+    const root = steps?.shadowRoot?.querySelector('.steps-semantic-root')
+    const item = steps?.shadowRoot?.querySelector('.steps-semantic-item')
+    const title = steps?.shadowRoot?.querySelector('.steps-semantic-title')
+    return {
+      background: root ? getComputedStyle(root).backgroundColor : '',
+      border: root ? getComputedStyle(root).border : '',
+      itemBorder: item ? getComputedStyle(item).border : '',
+      titleColor: title ? getComputedStyle(title).color : '',
+    }
+  })
+  console.log('steps semantic', JSON.stringify(stepsSemantic))
+  if (!stepsSemantic.background.includes('246, 255, 237')
+    || !stepsSemantic.border.includes('1px solid rgb(183, 235, 143)')
+    || !stepsSemantic.itemBorder.includes('dashed')
+    || !stepsSemantic.titleColor.includes('212, 107, 8')) {
+    throw new Error(`steps semantic styles are wrong: ${JSON.stringify(stepsSemantic)}`)
+  }
+
+  const stepsErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (stepsErrors.length) throw new Error(`steps demos do not parse:\n${stepsErrors.join('\n')}`)
+  const stepsRunErrors = []
+  for (let index = 0; index < stepsCount; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) stepsRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('steps run', JSON.stringify({errors: stepsRunErrors}))
+  if (stepsRunErrors.length) throw new Error(`steps playground failed:\n${stepsRunErrors.join('\n')}`)
+  await stepsPanels.first().screenshot({path: 'docs/build/steps-basic.png'})
+  await stepsPanels.nth(11).screenshot({path: 'docs/build/steps-style.png'})
+  await stepsPanels.nth(12).screenshot({path: 'docs/build/steps-semantic.png'})
+
   await page.goto(`${base}#/components/splitter`, {waitUntil: 'networkidle'})
   await page.waitForSelector('antdwc-card.demo-panel')
   await page.waitForTimeout(400)

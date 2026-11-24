@@ -242,6 +242,15 @@ flowchart LR
    不把 `...switchDemos` 放进 `demos` 数组，`missingDemos()` 仍会把整页 demo 判成未迁移；页面顶部
    只显示「查看 N 个未迁移演示」，`antdwc-card` / `.demo-panel` 数都是 0，很容易误判成页面没加载。
    验收时先看 `migrated.json` 有 slug、再看 `registry.ts` 的 `demos` 数组，最后才怀疑组件本身。
+7.25 **Steps 全量走 `items`，`slots: []` 下不要指望 default / iconRender。** `iconRender` 和
+   `progressDot` 的 render 回调都是 scoped slot，WC 下拿不到；自定义图标把字符串放进
+   `items[].icon`（emoji 占位），点状步骤用 `type: 'dot'`。`StepsEmits` 只有
+   `update:current` → `antdwc-update-current`；`onChange` 虽然是合法 function prop，但它只调用
+   回调、不会替宿主改 `current`，受控 demo 要在回调里把目标 Steps 的 `current` 一起写回。
+   `type: 'inline'` 的根是 inline-flex，给宿主设 `width: 100%` 不会撑开内部根，必须写
+   `styles.root.width = '100%'`；`classes.root` 只落在 shadow 内，页面 CSS 进不去，视觉一律用
+   `styles`。标题竖排用 `titlePlacement: 'vertical'`（旧 `labelPlacement` 已弃用），百分比
+   填充用 `percent`，导航型最后一项用 `disabled: true` 阻止切换。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。
