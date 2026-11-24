@@ -33,7 +33,7 @@ return create('antdwc-splitter', element => {
   element.append(left, right)
 })`
 
-/** Nested splitters work because each child is still a light-DOM vnode with its own shadow. */
+/** Nested splitters work because each child keeps its own light-DOM node and shadow; the outer splitter never clones it. */
 export const groupSplitterDemo: DemoDefinition = {
   component: 'splitter',
   slug: 'group',

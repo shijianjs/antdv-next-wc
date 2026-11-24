@@ -4378,10 +4378,14 @@ try {
   const splitterGroup = splitterPanels.nth(6)
   const groupState = await splitterGroup.evaluate(panel => {
     const outer = panel.querySelector('antdwc-splitter')
-    const inner = outer?.shadowRoot?.querySelector('antdwc-splitter')
-    const title = outer?.shadowRoot?.querySelector('antdwc-typography-title')
+    const inner = outer?.querySelector('antdwc-splitter')
+    const title = outer?.querySelector('antdwc-typography-title')
     const rendered = title?.shadowRoot?.querySelector('.ant-typography')
     return {
+      hosts: panel.querySelectorAll('antdwc-splitter').length,
+      outerPanels: outer?.shadowRoot?.querySelectorAll('.ant-splitter-panel').length ?? 0,
+      innerPanels: inner?.shadowRoot?.querySelectorAll('.ant-splitter-panel').length ?? 0,
+      shadowCopy: Boolean(outer?.shadowRoot?.querySelector('antdwc-splitter')),
       outerHeight: Math.round(outer?.getBoundingClientRect().height ?? 0),
       innerHeight: Math.round(inner?.getBoundingClientRect().height ?? 0),
       vertical: inner?.shadowRoot?.querySelector('.ant-splitter')?.classList.contains('ant-splitter-vertical'),
@@ -4390,11 +4394,120 @@ try {
     }
   })
   console.log('splitter group', JSON.stringify(groupState))
+  if (groupState.hosts !== 2 || groupState.outerPanels !== 2 || groupState.innerPanels !== 2 || groupState.shadowCopy) {
+    throw new Error(`nested splitter duplicated or lost panels: ${JSON.stringify(groupState)}`)
+  }
   if (groupState.outerHeight !== 300 || groupState.innerHeight !== 300 || !groupState.vertical) {
     throw new Error(`nested splitter layout failed: ${JSON.stringify(groupState)}`)
   }
   if (groupState.titleFont !== '16px' || !groupState.titleColor.includes('0, 0, 0, 0.45')) {
     throw new Error(`splitter panel titles lost typography props: ${JSON.stringify(groupState)}`)
+  }
+
+  const splitterTree = await page.evaluate(async () => {
+    const style = document.createElement('style')
+    style.textContent = '.splitter-e2e-leaf { color: rgb(1, 2, 3); }'
+    document.head.append(style)
+    const root = document.createElement('div')
+    root.className = 'splitter-e2e-root'
+    document.body.append(root)
+
+    let parent = root
+    const hosts = []
+    for (let depth = 1; depth <= 4; depth += 1) {
+      const host = document.createElement('antdwc-splitter')
+      const left = document.createElement('div')
+      const right = document.createElement('div')
+      const leaf = document.createElement('div')
+      leaf.className = 'splitter-e2e-leaf'
+      leaf.textContent = `level-${depth}`
+      left.append(leaf)
+      host.append(left, right)
+      parent.append(host)
+      hosts.push(host)
+      parent = right
+    }
+    const leaf = hosts[0].querySelector('.splitter-e2e-leaf')
+    let clicks = 0
+    leaf.addEventListener('click', () => {
+      clicks += 1
+    })
+    leaf.click()
+    const big = document.createElement('div')
+    for (let index = 0; index < 200; index += 1) {
+      const node = document.createElement('span')
+      node.className = 'splitter-e2e-big-node'
+      big.append(node)
+    }
+    leaf.append(big)
+
+    await new Promise(resolve => setTimeout(resolve, 400))
+
+    const deepCount = (node, selector) => {
+      let count = node.querySelectorAll(selector).length
+      for (const host of node.querySelectorAll('antdwc-splitter')) {
+        if (host.shadowRoot) count += deepCount(host.shadowRoot, selector)
+      }
+      return count
+    }
+
+    const shadowCount = (node, selector) => {
+      let count = 0
+      for (const host of node.querySelectorAll('antdwc-splitter')) {
+        const shadow = host.shadowRoot
+        if (!shadow) continue
+        count += shadow.querySelectorAll(selector).length
+        count += shadowCount(shadow, selector)
+      }
+      return count
+    }
+
+    const before = {
+      hosts: root.querySelectorAll('antdwc-splitter').length,
+      deepHosts: deepCount(root, 'antdwc-splitter'),
+      leaves: root.querySelectorAll('.splitter-e2e-leaf').length,
+      bigNodes: deepCount(root, '.splitter-e2e-big-node'),
+      shadowLeaves: shadowCount(root, '.splitter-e2e-leaf'),
+      shadowBigNodes: shadowCount(root, '.splitter-e2e-big-node'),
+      panels: hosts.map(host => host.shadowRoot?.querySelectorAll('.ant-splitter-panel').length ?? 0),
+      color: getComputedStyle(leaf).color,
+      clicks,
+    }
+
+    const first = hosts[0]
+    first.clearPanels()
+    await new Promise(resolve => setTimeout(resolve, 200))
+    const cleared = first.shadowRoot?.querySelectorAll('.ant-splitter-panel').length ?? 0
+    first.panels = undefined
+    await new Promise(resolve => setTimeout(resolve, 200))
+    const restored = first.shadowRoot?.querySelectorAll('.ant-splitter-panel').length ?? 0
+
+    const extra = document.createElement('div')
+    extra.className = 'splitter-e2e-leaf'
+    first.append(extra)
+    await new Promise(resolve => setTimeout(resolve, 200))
+    const added = first.shadowRoot?.querySelectorAll('.ant-splitter-panel').length ?? 0
+    extra.remove()
+    await new Promise(resolve => setTimeout(resolve, 200))
+    const removed = first.shadowRoot?.querySelectorAll('.ant-splitter-panel').length ?? 0
+
+    root.remove()
+    style.remove()
+    return {before, cleared, restored, added, removed}
+  })
+  console.log('splitter tree', JSON.stringify(splitterTree))
+  const tree = splitterTree.before
+  if (tree.hosts !== 4 || tree.deepHosts !== 4 || tree.leaves !== 4 || tree.shadowLeaves !== 0) {
+    throw new Error(`splitter tree duplicated nodes: ${JSON.stringify(splitterTree)}`)
+  }
+  if (tree.bigNodes !== 200 || tree.shadowBigNodes !== 0) {
+    throw new Error(`splitter tree copied a large subtree: ${JSON.stringify(splitterTree)}`)
+  }
+  if (tree.panels.some(count => count !== 2) || tree.color !== 'rgb(1, 2, 3)' || tree.clicks !== 1) {
+    throw new Error(`splitter tree lost panels, CSS or listeners: ${JSON.stringify(splitterTree)}`)
+  }
+  if (splitterTree.cleared !== 0 || splitterTree.restored !== 2 || splitterTree.added !== 3 || splitterTree.removed !== 2) {
+    throw new Error(`splitter tree dynamic panels failed: ${JSON.stringify(splitterTree)}`)
   }
 
   const splitterMix = splitterPanels.nth(7)

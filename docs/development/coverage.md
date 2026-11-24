@@ -140,22 +140,33 @@ Tooltip / Popover / Popconfirm / Dropdown 会从 default slot 中挑一个真实
 两组结果就是这么取的：前者检查 `.ant-tooltip` 等是否出现在宿主自己的 shadow root，后者检查
 Modal / Drawer 的对话框背景与宽度，并用关闭按钮验证 `antdwc-update-open` / `antdwc-close` 回写。
 
-#### 多子项容器需要拆开 slot
+#### 多子项容器：对象字段 + 内容通道
 
-Carousel 与 Splitter 会按真实 child 数量建索引 / 生成面板，单个 `<slot>` 出口只算一个 vnode。
-工厂的 `cloneDefaultChildren` 因此改用「把宿主 light DOM 的每个子元素克隆成独立 vnode」：
+Carousel / Splitter / AvatarGroup 会按真实 child 数量建索引 / 生成面板，单个 `<slot>` 出口只算一个 vnode。
+早期的 `cloneDefaultChildren` 解法已证明不可组合：`cloneNode` 递归复制子树，嵌套 Splitter 的克隆会在
+shadow 中再次 upgrade 并再次克隆，代价随深度放大；事件监听、组件状态、页面 CSS 也会一起丢失。
+
+Splitter 已迁移为对象模型，其他容器按同一模式逐步替换：
+
+- host 字段 `panels?: SplitterPanelModel[]`，每项持有 `PanelProps`、`Content` 和稳定 key；host 上还有
+  `addPanel` / `removePanel` / `clearPanels` / `getPanels`。不设置 `panels` 时，每个直接子节点派生一个
+  模型，并按节点 identity 复用。
+- 嵌套的 `antdwc-splitter` 在父模型里是不透明节点，内层自己管自己的 `panels`；外层不读取、不复制内层字段。
+- `Content` 只有两类实现：`SlotContent` 投影原始节点，`MountedContent` 把节点挂进 Vue 管理的容器
+  （Monaco / ECharts 这类命令式 DOM）。投影不是复制；`detach()` 只摘 slot 属性，`dispose()` 才释放载体。
 
 ```mermaid
 flowchart LR
-  L["light DOM<br/>3 个 div"] -->|cloneDefaultChildren| V["3 个 vnode"]
-  V --> C["Carousel<br/>索引 3 张 slide"]
-  V --> S["Splitter<br/>2 个 panel + 1 个 bar"]
+  H["antdwc-splitter 宿主"] -->|"直接子节点 / panels 字段"| M["SplitterPanelModel<br/>props + Content + key"]
+  M --> V["SplitterPanel vnode"]
+  V --> O["SlotOutlet<br/>slot name"]
+  O -->|"浏览器投影"| N["原始 light DOM 节点<br/>唯一实例"]
+  M --> D["detach(): 只去 slot 属性<br/>dispose(): 释放载体"]
 ```
 
-- `cloneChildComponent`：Splitter 只从 child 的 `children.default` 取内容，所以每个子元素再包成
-  `SplitterPanel` vnode。
-- 限制：只复制 tag / 属性 / 文本，不复制事件监听与组件语义；这类容器的子项按「纯展示内容」用。
-  原 light DOM 子节点不再通过 slot 投影。
+工厂用 `localProps` 声明只属于宿主、不转发给上游的对象字段（如 `panels`），用 `childrenModel` 从宿主对象模型
+生成 default children。旧的 `cloneDefaultChildren` 仍被 Carousel / AvatarGroup / Collapse / AutoComplete /
+BorderBeam 使用，是待迁移的 legacy 分支，不应再作为新多子项容器的方案。
 
 ### 复用上游运行时 props 表
 
@@ -252,7 +263,7 @@ flowchart LR
 | 命令 | 结果 |
 |---|---|
 | `pnpm typecheck` | lib + demo 均通过 |
-| `pnpm test` | 5 个测试文件、100 个用例通过（jsdom；断言查 shadow root） |
+| `pnpm test` | 6 个测试文件、125 个用例通过（jsdom；断言查 shadow root，含 Splitter 对象模型 / Content 载体 / 嵌套 / 动态面板） |
 | `pnpm build` | Vite lib ESM + `preserveModules`，`dist/antdwc.css`，声明齐全 |
 | `pnpm demo:build` | demo 产物写入 `docs/build/demo` |
 | `node scripts/verify-demo.mjs`（dev） | 80 种宿主标签、80 个 shadow root、shared style 生效（Primary 按钮 `rgb(22,119,255)`）；弹层 / Modal / Drawer / 日期面板 / 输入浮层 / Upload / Tour / Carousel / Splitter / Form 均在 shadow 内命中 |

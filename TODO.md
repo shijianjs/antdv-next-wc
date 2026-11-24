@@ -53,5 +53,7 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - `message` / `notification` 已完成，交付形态是 `antdwcMessage` / `antdwcNotification`，不是标签。
 - 排除项理由必须具体（`config-provider` / `app` / `space`）。
 - 本地验证优先：`pnpm test` + `pnpm typecheck` + `node scripts/verify-demo.mjs`；生产再跑 preview。
+- Splitter 已迁移为 `panels` 对象字段 + `Content` 内容通道，不再克隆 DOM；其他多子项容器仍暂用
+  `cloneDefaultChildren`，按同一模式逐步替换。
 - 不 push；提交按项目约定（当前为本地试验阶段）。
 

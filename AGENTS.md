@@ -228,16 +228,19 @@ flowchart LR
    `toDataURL` 直接抛安全错误，下载 demo 就失效。canvas / svg 原生节点都在 shadow 里，导出要走
    `qrcode.shadowRoot.querySelector('canvas' | 'svg')`。语义只有 `root` / `cover`，`styles` 的函数形式
    （含 `cover.color`）在 QRCode 上可用。
-7.23 **Splitter 的面板属性与嵌套子元素都要走 `cloneProps`，克隆不会复制 property。** 面板级
-   `size` / `defaultSize` / `min` / `max` / `resizable` / `collapsible` / `destroyOnHidden` 只能是
-   light-DOM 子元素的 JS property（attribute 传不了对象/数字），`cloneProps` 必须点名。
-   嵌套的 `antdwc-splitter` 和面板里的 `antdwc-typography-title` 同样会被递归克隆，它们的
-   `styles` / `orientation` / `level` / `type` 也要加进 `cloneProps`；只写 `setAttribute` 也没用，
-   自定义元素没有 attribute 反射，属性只在连接前/创建时生效。`Splitter` 的 `SplitterEmits` 为空：
-   `onResize`、`onDraggerDoubleClick` 都是 **function props**（`splitter.onResize = fn`），不是
-   `antdwc-resize` 事件。`styles.root.height` 写带 px 的字符串（`'200px'`），数字会被语义样式合并丢掉。
-   size-mix 这类「切换桶后重算 defaultSize/min/max」的页面要按上游 `:key` 语义重建 Splitter，
-   原地改 panel props 再重放 `styles` 不会重新计算布局；重建还能顺手清掉旧面板状态。
+7.23 **Splitter 用对象字段 `panels` 与 `Content` 通道，不克隆 DOM。** host 字段
+   `panels?: SplitterPanelModel[]`，每项持有 `PanelProps`、`Content` 和稳定 key；另有
+   `addPanel` / `removePanel` / `clearPanels` / `getPanels`。不设 `panels` 时，每个直接子节点派生一个
+   模型并按节点 identity 复用；面板级 `size` / `defaultSize` / `min` / `max` / `resizable` /
+   `collapsible` / `destroyOnHidden` 仍读直接子元素的 JS property，attribute 只作 fallback。
+   单元素直接投影；文本、多节点或描述元素子节点先移入 `.antdwc-content` 载体再投影。`derive` 时要把
+   载体当透明容器向下遍历，不能把载体本身当成新面板，否则 `attach` → `MutationObserver` → `derive`
+   会互相触发成死循环。嵌套的 `antdwc-splitter` 是父模型里的不透明节点，内层自己管自己的 `panels`，外层不要读取/复制内层的
+   `styles` / `orientation` / `level` / `type`。这样原始节点、事件监听和页面 CSS 都保留，不会出现第二份 DOM。
+   `Splitter` 的 `SplitterEmits` 为空：`onResize`、`onDraggerDoubleClick` 都是 **function props**
+   （`splitter.onResize = fn`），不是 `antdwc-resize` 事件。`styles.root.height` 写带 px 的字符串
+   （`'200px'`），数字会被语义样式合并丢掉。size-mix 这类「切换桶后重算 defaultSize/min/max」的页面要按
+   上游 `:key` 语义重建 Splitter，原地改 panel props 再重放 `styles` 不会重新计算布局；重建还能顺手清掉旧面板状态。
 7.24 **新批次接入 registry 要 import + spread 两步都做。** 只写 `import {switchDemos} from './switch'`
    不把 `...switchDemos` 放进 `demos` 数组，`missingDemos()` 仍会把整页 demo 判成未迁移；页面顶部
    只显示「查看 N 个未迁移演示」，`antdwc-card` / `.demo-panel` 数都是 0，很容易误判成页面没加载。
@@ -361,12 +364,14 @@ flowchart LR
 9. **弹层触发器要真实节点。** Tooltip / Popover / Popconfirm / Dropdown 会从 default slot 里挑 child 当 trigger；
    裸 `<slot>` 不行，这四个标签必须设 `wrapDefaultSlot: true`，让 slot 出口包一层 `span.antdwc-slot-trigger`。
    验收用 Playwright 真实鼠标点击（先滚进视口），不要用 `page.evaluate` 里的 `.click()`。
-9.1 **多子项容器单独开 `cloneDefaultChildren`。** Carousel / Splitter / AvatarGroup 按真实 child 数量建索引，单个
-   `<slot>` 只算一个 vnode；这些标签把 light DOM 每个子元素克隆成独立 vnode。Splitter 还需要
-   `cloneChildComponent: SplitterPanel`，因为它的面板内容从 child 的 `children.default` 取。克隆只复制
-   tag / 属性 / 文本，事件监听和组件语义不复制；programmatic props 用 `cloneProps` 显式点名复制
-   （AvatarGroup 复制 `styles` / `size` / `shape`）。Vue provide 不能跨自定义元素边界，组级 `size` /
-   `shape` 不会自动作用到组内头像，demo 需要按组属性给每个头像重复赋值。
+9.1 **多子项容器用对象字段 / `Content`，不要递归克隆。** Splitter 已迁移到 `panels` + `Content`
+   对象模型（见 7.23），原始节点通过原生 slot 投影，节点 identity、事件监听和页面 CSS 都保留。
+   Carousel / AvatarGroup / FloatButtonGroup / Collapse / AutoComplete / BorderBeam 仍暂用旧的
+   `cloneDefaultChildren` 分支：它们要么需要真实 Vue 子组件上下文，要么需要往子节点内部插层。
+   这是待迁移的 legacy 例外，不是新容器的通用方案；新增多子项容器先按 Splitter 的 `childrenModel` +
+   `Content` 模式实现。克隆分支只复制 tag / 属性 / 文本，不复制事件监听和组件语义，programmatic props
+   还要 `cloneProps` 点名（AvatarGroup 复制 `styles` / `size` / `shape`）。Vue provide 不能跨自定义
+   元素边界，组级 `size` / `shape` 不会自动作用到组内头像，demo 需要按组属性给每个头像重复赋值。
 9.1.1 **Avatar 的 `styles` 是工厂补的。** 上游 Avatar 没有 `styles` prop；wrapper 通过 `extraProps+deriveProps`
    把 `styles.root` 变成根节点的 `style`，不要在 light DOM 上写内联样式。AvatarGroup 内的克隆靠
    `cloneProps` 把这个属性带过去。

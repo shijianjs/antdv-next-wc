@@ -1,11 +1,12 @@
 import type {Component, PropType, VNode, VueElementConstructor} from 'vue';
-import {defineComponent, defineCustomElement, h, mergeProps, useHost} from 'vue';
+import {defineComponent, defineCustomElement, h, mergeProps, onBeforeUnmount, useHost} from 'vue';
 
 import {StyleProvider, createCache} from '@antdv-next/cssinjs';
 import {ConfigProvider} from 'antdv-next';
 import antdCss from 'antdv-next/dist/antd.css?raw';
 import resetCss from 'antdv-next/dist/reset.css?raw';
 import {getAntdwcConfig} from './config';
+import type {ChildrenModel} from './content';
 
 /** The prefix every forwarded antd event carries on the DOM. */
 export const EVENT_PREFIX = 'antdwc-';
@@ -48,10 +49,12 @@ export interface AntdwcElementOptions {
    */
   wrapDefaultSlot?: boolean;
   /**
-   * Render the host's light-DOM child nodes as Vue vnodes instead of a single
-   * native `<slot>` outlet. Carousel / Splitter count and index real children,
-   * which a single slot vnode cannot express. The trade-off is that the light
-   * DOM originals are not projected; simple presentational children only.
+   * Legacy adapter for multi-child containers: render light-DOM children as
+   * Vue vnodes by copying tag, attributes and text. Carousel / AvatarGroup /
+   * FloatButtonGroup / Collapse / AutoComplete still use it because their
+   * children are index-addressed or get rewritten internally. New containers
+   * should use `childrenModel` instead: it keeps node identity and never copies
+   * the subtree.
    */
   cloneDefaultChildren?: boolean;
   /**
@@ -63,8 +66,8 @@ export interface AntdwcElementOptions {
   cloneDefaultChildrenSkipSlots?: boolean;
   /**
    * With `cloneDefaultChildren`, wrap each cloned child in this component.
-   * Splitter only reads content from the child vnode's `children.default`
-   * slots object, so its light-DOM children must become `SplitterPanel` vnodes.
+   * Older multi-child wrappers used this to turn light-DOM children into child
+   * component vnodes; `childrenModel` no longer needs it.
    */
   cloneChildComponent?: Component;
   /**
@@ -100,6 +103,19 @@ export interface AntdwcElementOptions {
    * child in the host's light DOM.
    */
   deriveProps?: (host: HTMLElement) => Record<string, unknown>;
+  /**
+   * Element-only props that are declared on the host but never forwarded to the
+   * wrapped component. They are the object-model fields of the adapter (for
+   * example Splitter's `panels`), not upstream Vue props.
+   */
+  localProps?: Record<string, PropType<unknown> | null>;
+  /**
+   * Adapter that builds the wrapped component's default children from the host
+   * object model. Replaces `cloneDefaultChildren` for multi-child containers:
+   * the adapter can read real objects, keep node identity, and choose slot vs
+   * container attachment per content object.
+   */
+  childrenModel?: (host: HTMLElement) => ChildrenModel;
   /**
    * Internal prop that receives the custom element host itself. It is passed to
    * the wrapped component but is never declared on the element: used by
@@ -482,9 +498,11 @@ export function defineAntdwcElement<C extends Component>(
   options: AntdwcElementOptions,
 ): VueElementConstructor<AntdwcComponentProps<C>> {
   const slotNames = Array.from(new Set(['default', ...(options.slots ?? [])]));
+  const localProps = options.localProps ?? {};
+  const localPropNames = new Set(Object.keys(localProps));
   const declared = declarableProps(
     component,
-    options.extraProps ?? {},
+    {...(options.extraProps ?? {}), ...localProps},
     new Set(options.hostProp ? [options.hostProp] : []),
   );
   const props = relaxPropTypes(declared);
@@ -502,6 +520,8 @@ export function defineAntdwcElement<C extends Component>(
       const host = useHost() as any;
       let inner: any = null;
       let popupHost: HTMLElement | null = null;
+      const childModel = options.childrenModel?.(host) ?? null;
+      if (childModel) onBeforeUnmount(() => childModel.dispose());
       // cssinjs caches styles per provider. With one shared cache, only the
       // first shadow root would receive the token `<style>` (later roots reuse
       // the cached components without a token layer, leaving `var(--ant-*)`
@@ -542,6 +562,10 @@ export function defineAntdwcElement<C extends Component>(
         const available = slotContent(host);
         const slotArgs: Record<string, () => any> = {};
         for (const name of slotNames) {
+          if (name === 'default' && childModel) {
+            slotArgs[name] = () => childModel.render();
+            continue;
+          }
           if (!available.get(name)) continue;
           if (name === 'default' && options.cloneDefaultChildren) {
             slotArgs[name] = () =>
@@ -567,8 +591,11 @@ export function defineAntdwcElement<C extends Component>(
             dispatch(host, toEventName(prefix, event), args);
         }
 
+        const forwardedProps: Record<string, unknown> = {...rawProps};
+        for (const name of localPropNames) delete forwardedProps[name];
+
         const merged = mergeProps(
-          coerceNumbers(rawProps as Record<string, unknown>, declared),
+          coerceNumbers(forwardedProps, declared),
           options.deriveProps?.(host) ?? {},
           filterAttrs(attrs as Record<string, unknown>),
           forwarded,

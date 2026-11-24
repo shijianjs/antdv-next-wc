@@ -66,7 +66,8 @@ export {
 } from './skeleton';
 export {AntdwcSlider} from './slider';
 export {AntdwcSpin} from './spin';
-export {AntdwcSplitter} from './splitter';
+export {AntdwcSplitter, SplitterPanelModel} from './splitter';
+export type {AntdwcSplitterElement} from './splitter';
 export {AntdwcStatistic, AntdwcStatisticTimer} from './statistic';
 export {AntdwcSteps} from './steps';
 export {AntdwcSwitch} from './switch';

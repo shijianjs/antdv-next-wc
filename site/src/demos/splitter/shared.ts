@@ -5,7 +5,7 @@ import { create } from '../../dom'
 type PanelConfig = PanelProps
 type SplitterPanelElement = HTMLDivElement & PanelProps
 
-/** A light-DOM child plus panel-only JS properties; the wrapper clones both. */
+/** A light-DOM child plus panel-only JS properties; the wrapper reads both. */
 export function splitterPanelHost(config: PanelConfig = {}, ...children: Array<Node | string>): SplitterPanelElement {
   return create('div', (element) => {
     Object.assign(element, config)
