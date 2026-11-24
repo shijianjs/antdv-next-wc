@@ -4875,6 +4875,159 @@ try {
   if (!dropdownSemantic.open || dropdownSemantic.items !== 3) throw new Error(`dropdown semantic panel is wrong: ${JSON.stringify(dropdownSemantic)}`)
   await page.screenshot({path: 'docs/build/site-dropdown.png', fullPage: false})
 
+  await page.goto(`${base}#/components/drawer`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const drawers = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    hosts: document.querySelectorAll('.demo-panel antdwc-drawer').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('drawer', JSON.stringify(drawers))
+  if (drawers.demos !== 14) throw new Error(`expected 14 drawer demos, got ${drawers.demos}`)
+  if (drawers.migration !== 0) throw new Error(`drawer still has ${drawers.migration} unmigrated block(s)`)
+  if (drawers.errors.length) throw new Error(`drawer demos do not parse:\n${drawers.errors.join('\n')}`)
+  const drawerRunErrors = []
+  for (let index = 0; index < drawers.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) drawerRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('drawer run', JSON.stringify({errors: drawerRunErrors}))
+  if (drawerRunErrors.length) throw new Error(`drawer playground failed:\n${drawerRunErrors.join('\n')}`)
+  await page.reload({waitUntil: 'networkidle'})
+  await page.waitForTimeout(500)
+  const closeDrawers = () => page.evaluate(() => {
+    for (const host of document.querySelectorAll('antdwc-drawer')) host.open = false
+  })
+  const drawerBasic = page.locator('.demo-panel').nth(0).locator('antdwc-drawer').first()
+  await page.locator('.demo-panel').nth(0).locator('.demo-panel-preview antdwc-button').first().click()
+  await page.waitForTimeout(350)
+  const drawerOpenClass = await drawerBasic.evaluate(host => host.shadowRoot.querySelector('.ant-drawer')?.className ?? '')
+  if (!drawerOpenClass.includes('ant-drawer-open')) throw new Error(`drawer did not open: ${drawerOpenClass}`)
+  await drawerBasic.locator('.ant-drawer-close').click()
+  await page.waitForTimeout(350)
+  if (await drawerBasic.evaluate(host => host.open)) throw new Error('drawer close button did not write open=false')
+  await closeDrawers()
+  const drawerPlacement = page.locator('.demo-panel').nth(1).locator('antdwc-drawer').first()
+  await page.locator('.demo-panel').nth(1).locator('.demo-panel-preview antdwc-button', {hasText: 'bottom'}).click()
+  await page.locator('.demo-panel').nth(1).locator('.demo-panel-preview antdwc-button', {hasText: 'Open'}).click()
+  await page.waitForTimeout(350)
+  const drawerPlacementClass = await drawerPlacement.evaluate(host => host.shadowRoot.querySelector('.ant-drawer')?.className ?? '')
+  console.log('drawer placement', JSON.stringify({cls: drawerPlacementClass}))
+  if (!drawerPlacementClass.includes('ant-drawer-bottom')) throw new Error(`drawer placement is not bottom: ${drawerPlacementClass}`)
+  await closeDrawers()
+  const drawerMask = page.locator('.demo-panel').nth(10).locator('antdwc-drawer').first()
+  await page.locator('.demo-panel').nth(10).locator('.demo-panel-preview antdwc-button', {hasText: 'No mask'}).click()
+  await page.waitForTimeout(350)
+  const drawerMaskCount = await drawerMask.evaluate(host => host.shadowRoot.querySelectorAll('.ant-drawer-mask').length)
+  if (drawerMaskCount !== 0) throw new Error(`drawer no-mask still renders ${drawerMaskCount} mask(s)`)
+  await closeDrawers()
+  const drawerForm = page.locator('.demo-panel').nth(6)
+  await drawerForm.locator('.demo-panel-preview antdwc-button').first().click()
+  await page.waitForTimeout(400)
+  await drawerForm.locator('.demo-panel-preview antdwc-button', {hasText: 'Submit'}).click()
+  await page.waitForTimeout(500)
+  const drawerFormState = await drawerForm.locator('.drawer-demo-state').textContent()
+  const drawerFormOpen = await drawerForm.locator('antdwc-drawer').evaluate(host => host.open)
+  console.log('drawer form', JSON.stringify({state: drawerFormState, open: drawerFormOpen}))
+  if (!drawerFormState?.includes('finish-failed')) throw new Error(`drawer form validation did not fail: ${drawerFormState}`)
+  if (drawerFormOpen !== true) throw new Error('drawer form closed on invalid submit')
+  await closeDrawers()
+  await page.screenshot({path: 'docs/build/site-drawer.png', fullPage: false})
+
+  await page.goto(`${base}#/components/color-picker`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(600)
+  const colorPicker = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    hosts: document.querySelectorAll('.demo-panel antdwc-color-picker').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('color-picker', JSON.stringify(colorPicker))
+  if (colorPicker.demos !== 16) throw new Error(`expected 16 color-picker demos, got ${colorPicker.demos}`)
+  if (colorPicker.migration !== 0) throw new Error(`color-picker still has ${colorPicker.migration} unmigrated block(s)`)
+  if (colorPicker.errors.length) throw new Error(`color-picker demos do not parse:\n${colorPicker.errors.join('\n')}`)
+  const colorRunErrors = []
+  for (let index = 0; index < colorPicker.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(80)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) colorRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('color-picker run', JSON.stringify({errors: colorRunErrors}))
+  if (colorRunErrors.length) throw new Error(`color-picker playground failed:\n${colorRunErrors.join('\n')}`)
+  await page.reload({waitUntil: 'networkidle'})
+  await page.waitForTimeout(500)
+  const colorBasic = page.locator('.demo-panel').nth(0).locator('antdwc-color-picker').first()
+  await colorBasic.locator('.ant-color-picker-trigger').click()
+  await page.waitForTimeout(300)
+  if (!await colorBasic.evaluate(host => host.shadowRoot.querySelector('.ant-color-picker-panel'))) {
+    throw new Error('color-picker panel did not open')
+  }
+  const colorControlled = page.locator('.demo-panel').nth(2).locator('antdwc-color-picker').first()
+  await colorControlled.locator('.ant-color-picker-trigger').click()
+  await page.waitForTimeout(300)
+  const colorEdit = await colorControlled.evaluate((host) => {
+    const input = host.shadowRoot.querySelector('input.ant-input')
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+    setter?.call(input, 'ff0000')
+    input.dispatchEvent(new Event('input', {bubbles: true}))
+    input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', code: 'Enter', bubbles: true}))
+    return {host: host.value, state: host.closest('.demo-panel').querySelector('.color-picker-demo-state')?.textContent}
+  })
+  console.log('color-picker controlled', JSON.stringify(colorEdit))
+  if (colorEdit.host !== '#ff0000' || !colorEdit.state?.includes('#ff0000')) throw new Error(`color-picker controlled did not sync: ${JSON.stringify(colorEdit)}`)
+  const colorPresets = page.locator('.demo-panel').nth(12).locator('antdwc-color-picker').first()
+  await colorPresets.locator('.ant-color-picker-trigger').click()
+  await page.waitForTimeout(300)
+  const colorSwatches = await colorPresets.locator('.ant-color-picker-presets-color').count()
+  await colorPresets.locator('.ant-color-picker-presets-color').nth(1).click()
+  await page.waitForTimeout(250)
+  const colorPresetState = await page.locator('.demo-panel').nth(12).locator('.color-picker-demo-state').textContent()
+  console.log('color-picker presets', JSON.stringify({swatches: colorSwatches, state: colorPresetState}))
+  if (colorSwatches !== 21) throw new Error(`color-picker presets swatches are wrong: ${colorSwatches}`)
+  if (colorPresetState !== 'value=#bae0ff') throw new Error(`color-picker preset state is wrong: ${colorPresetState}`)
+  const colorTrigger = page.locator('.demo-panel').nth(8).locator('antdwc-color-picker').first()
+  await page.locator('.demo-panel').nth(8).locator('.demo-panel-preview antdwc-button').first().click()
+  await page.waitForTimeout(300)
+  if (!await colorTrigger.evaluate(host => host.shadowRoot.querySelector('.ant-color-picker-panel'))) {
+    throw new Error('color-picker custom trigger did not open the panel')
+  }
+  const colorClear = page.locator('.demo-panel').nth(7).locator('antdwc-color-picker').first()
+  await colorClear.locator('.ant-color-picker-trigger').click()
+  await page.waitForTimeout(300)
+  await colorClear.locator('.ant-color-picker-clear').click()
+  await page.waitForTimeout(300)
+  const colorClearState = await page.locator('.demo-panel').nth(7).locator('.color-picker-demo-state').textContent()
+  if (colorClearState !== 'cleared') throw new Error(`color-picker clear state is wrong: ${colorClearState}`)
+  const colorDisabled = page.locator('.demo-panel').nth(5).locator('antdwc-color-picker').first()
+  await colorDisabled.locator('.ant-color-picker-trigger').click()
+  await page.waitForTimeout(250)
+  if (await colorDisabled.evaluate(host => Boolean(host.shadowRoot.querySelector('.ant-color-picker-panel')))) {
+    throw new Error('disabled color-picker opened its panel')
+  }
+  const colorSemantic = page.locator('.demo-panel').nth(15).locator('antdwc-color-picker').first()
+  const colorSemanticStyle = await colorSemantic.evaluate(host => ({
+    radius: getComputedStyle(host.shadowRoot.querySelector('.ant-color-picker-trigger')).borderRadius,
+    block: getComputedStyle(host.shadowRoot.querySelector('.ant-color-picker-color-block')).backgroundColor,
+    text: getComputedStyle(host.shadowRoot.querySelector('.ant-color-picker-trigger-text')).color,
+  }))
+  console.log('color-picker semantic', JSON.stringify(colorSemanticStyle))
+  if (colorSemanticStyle.radius !== '8px' || colorSemanticStyle.block !== 'rgb(246, 255, 237)' || colorSemanticStyle.text !== 'rgb(56, 158, 13)') {
+    throw new Error(`color-picker semantic styles are wrong: ${JSON.stringify(colorSemanticStyle)}`)
+  }
+  await page.evaluate(() => {
+    for (const host of document.querySelectorAll('antdwc-color-picker')) host.open = false
+  })
+  await page.mouse.click(10, 10)
+  await page.screenshot({path: 'docs/build/site-color-picker.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

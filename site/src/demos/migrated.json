@@ -633,5 +633,39 @@
     "style-class",
     "autosize-textarea-debug",
     "_semantic"
+  ],
+  "drawer": [
+    "basic-right",
+    "placement",
+    "resizable",
+    "loading",
+    "extra",
+    "render-in-current",
+    "form-in-drawer",
+    "user-profile",
+    "multi-level-drawer",
+    "size",
+    "mask",
+    "closable-placement",
+    "style-class",
+    "_semantic"
+  ],
+  "color-picker": [
+    "basic",
+    "size",
+    "controlled",
+    "line-gradient",
+    "text-render",
+    "disabled",
+    "disabled-alpha",
+    "allow-clear",
+    "trigger",
+    "trigger-event",
+    "format",
+    "value-format",
+    "presets",
+    "panel-render",
+    "style-class",
+    "_semantic"
   ]
 }

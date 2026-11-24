@@ -14,6 +14,8 @@ import { checkboxDemos } from './checkbox'
 import { collapseDemos } from './collapse'
 import { descriptionsDemos } from './descriptions'
 import { dividerDemos } from './divider'
+import { drawerDemos } from './drawer'
+import { colorPickerDemos } from './color-picker'
 import { dropdownDemos } from './dropdown'
 import { emptyDemos } from './empty'
 import { floatButtonDemos } from './float-button'
@@ -66,6 +68,8 @@ const demos = [
   ...collapseDemos,
   ...descriptionsDemos,
   ...dividerDemos,
+  ...drawerDemos,
+  ...colorPickerDemos,
   ...dropdownDemos,
   ...emptyDemos,
   ...flexDemos,
