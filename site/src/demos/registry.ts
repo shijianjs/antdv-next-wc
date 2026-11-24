@@ -53,6 +53,7 @@ import { treeSelectDemos } from './tree-select'
 import { skeletonDemos } from './skeleton'
 import { sliderDemos } from './slider'
 import { spinDemos } from './spin'
+import { spaceDemos } from './space'
 import { splitterDemos } from './splitter'
 import { stepsDemos } from './steps'
 import { switchDemos } from './switch'
@@ -121,6 +122,7 @@ const demos = [
   ...skeletonDemos,
   ...sliderDemos,
   ...spinDemos,
+  ...spaceDemos,
   ...splitterDemos,
   ...stepsDemos,
   ...switchDemos,

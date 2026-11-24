@@ -62,6 +62,13 @@ export interface AntdwcElementOptions {
    * popup host.
    */
   autoContainer?: boolean;
+  /**
+   * Component-level shadow CSS appended once per instance. Use it for layout
+   * bridges that only make sense for this component (for example Space, whose
+   * single `<slot>` outlet must behave as `display: contents` so the slotted
+   * children become the flex items upstream expects).
+   */
+  extraStyle?: string;
   /** Exposed methods of the wrapped component to mirror on the element. */
   expose?: string[];
   /** Override the event prefix; `false` keeps the original event names. */
@@ -459,6 +466,11 @@ export function defineAntdwcElement<C extends Component>(
       if (host.shadowRoot) {
         adoptReset(host.shadowRoot);
         watchShadowRoot(host.shadowRoot);
+        if (options.extraStyle) {
+          const style = document.createElement('style');
+          style.textContent = options.extraStyle;
+          host.shadowRoot.append(style);
+        }
       }
 
       if (options.expose?.length) {

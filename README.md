@@ -6,7 +6,7 @@
 Web Components**：不需要 Vue，也不需要构建框架，在原生 DOM、React、Svelte、Kotlin/JS 里都能直接用
 `<antdwc-button>`、`<antdwc-select>` 这样的标签。
 
-> 本地试验阶段：覆盖 70 个组件目录中的 67 个（65 个标签族 + message / notification 服务），暂未发布 npm。
+> 本地试验阶段：覆盖 70 个组件目录中的 68 个（66 个标签族 + message / notification 服务），暂未发布 npm。
 
 ## 为什么
 
@@ -184,7 +184,7 @@ export const AntdwcSwitch: AntdwcElement<typeof Switch> = element('antdwc-switch
 `Record<string, unknown>` 兜底，显式写 `VueElementConstructor<Record<string, unknown>>` 说明该组件
 确实没有可用 props 类型。
 
-当前已迁移 797 个官方 demo，其中 64 个组件的 demo 全部完成；67 个组件已具备标签包装。逐组件计数见
+当前已迁移 808 个官方 demo，其中 65 个组件的 demo 全部完成；68 个组件已具备标签包装。逐组件计数见
 [docs/development/coverage.md](docs/development/coverage.md)。其余在上游清单里带「尚未迁移」标记并链到
 Vue 源码。迁移方式与目录约定见 [site/README.md](site/README.md)。
 

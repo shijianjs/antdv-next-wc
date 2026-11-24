@@ -33,22 +33,22 @@
 | 组件目录（站点导航） | 72 |
 | 分组 | 7 |
 | 官方 `<demo>` 条目 | 947 |
-| 已迁移为纯 WC demo | 797 |
-| 未迁移 | 150 |
+| 已迁移为纯 WC demo | 808 |
+| 未迁移 | 139 |
 
-已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`auto-complete` 15/15、`badge` 15/15、`border-beam` 10/10、`breadcrumb` 9/9、`button` 15/15、`calendar` 9/9、`carousel` 6/6、`card` 14/14、`cascader` 21/21、`checkbox` 9/9、`collapse` 14/14、`color-picker` 16/16、`date-picker` 27/27、`descriptions` 10/10、`divider` 9/9、`drawer` 14/14、`dropdown` 17/17、`empty` 7/7、`flex` 5/5、`float-button` 15/15、`grid` 13/13、`icon` 5/5、`image` 13/13、`input` 24/24、`input-number` 17/17、`layout` 10/10、`listy` 11/11、`masonry` 7/7、`menu` 14/14、`mentions` 15/15、`message` 11/11、`modal` 18/18、`notification` 14/14、`pagination` 14/14、`popconfirm` 10/10、`popover` 9/9、`progress` 17/17、`qrcode` 12/12、`radio` 12/12、`rate` 9/9、`result` 10/10、`segmented` 13/13、`select` 29/29、`skeleton` 8/8、`slider` 15/15、`splitter` 12/12、`spin` 11/11、`steps` 13/13、`statistic` 6/6、`switch` 8/8、`tabs` 18/18、`tag` 10/10、`time-picker` 17/17、`timeline` 14/14、`tooltip` 12/12、`tour` 9/9、`tree` 16/16、`tree-select` 14/14、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
+已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`auto-complete` 15/15、`badge` 15/15、`border-beam` 10/10、`breadcrumb` 9/9、`button` 15/15、`calendar` 9/9、`carousel` 6/6、`card` 14/14、`cascader` 21/21、`checkbox` 9/9、`collapse` 14/14、`color-picker` 16/16、`date-picker` 27/27、`descriptions` 10/10、`divider` 9/9、`drawer` 14/14、`dropdown` 17/17、`empty` 7/7、`flex` 5/5、`float-button` 15/15、`grid` 13/13、`icon` 5/5、`image` 13/13、`input` 24/24、`input-number` 17/17、`layout` 10/10、`listy` 11/11、`masonry` 7/7、`menu` 14/14、`mentions` 15/15、`message` 11/11、`modal` 18/18、`notification` 14/14、`pagination` 14/14、`popconfirm` 10/10、`popover` 9/9、`progress` 17/17、`qrcode` 12/12、`radio` 12/12、`rate` 9/9、`result` 10/10、`segmented` 13/13、`select` 29/29、`skeleton` 8/8、`slider` 15/15、`space` 11/11、`splitter` 12/12、`spin` 11/11、`steps` 13/13、`statistic` 6/6、`switch` 8/8、`tabs` 18/18、`tag` 10/10、`time-picker` 17/17、`timeline` 14/14、`tooltip` 12/12、`tour` 9/9、`tree` 16/16、`tree-select` 14/14、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
-## 已完成（67）
+## 已完成（68）
 
-标签形态（65 个目录 / 95 个标签）：
+标签形态（66 个目录 / 98 个标签）：
 
 `affix` `alert` `anchor` `auto-complete` `avatar` `avatar-group` `badge` `border-beam` `breadcrumb` `button`
 `calendar` `card` `carousel` `cascader` `checkbox` `collapse` `color-picker` `date-picker`
 `descriptions` `divider` `drawer` `dropdown` `empty` `flex` `float-button` `form` `grid` `image` `input`
 `input-number` `layout` `listy` `masonry` `menu` `mentions` `modal` `pagination` `popconfirm`
 `popover` `progress` `qrcode` `radio` `range-picker` `rate` `result` `segmented` `select` `skeleton`
-`slider` `skeleton-avatar` `skeleton-button` `skeleton-image` `skeleton-input` `skeleton-node` `spin` `splitter` `statistic` `statistic-timer` `steps` `switch` `table` `tabs` `tag` `checkable-tag` `checkable-tag-group` `time-picker`
+`slider` `skeleton-avatar` `skeleton-button` `skeleton-image` `skeleton-input` `skeleton-node` `space` `space-addon` `space-compact` `spin` `splitter` `statistic` `statistic-timer` `steps` `switch` `table` `tabs` `tag` `checkable-tag` `checkable-tag-group` `time-picker`
 `time-range-picker` `timeline` `tooltip` `tour` `transfer` `tree` `tree-select` `typography`
 `upload` `watermark`
 
@@ -60,13 +60,15 @@
 静态对话框挂在 `document.body`，不需要 Vue 上下文。
 holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调用。
 
-## 明确不做（3）
+## 明确不做（2）
 
 | 组件 | 理由 |
 |---|---|
 | `config-provider` | 全局配置入口改由 `configureAntdwc()` 记录并在每个 shadow 内用 `ConfigProvider` 应用。Vue 的 provide/inject 不能跨自定义元素边界，树内 provider 元素无法可靠作用于内部组件 |
 | `app` | `App` 的价值在 `useApp()` 提供的 message/notification/modal 上下文，跨 CE 边界取不到；服务 API 直接走 `antdwcMessage` / `antdwcNotification` |
-| `space` | 间距实现是「把每个 child 包进 `.ant-space-item`」。每个元素只有一个经 slot 投影的 child，间距语义无法还原；等价能力由 `antdwc-flex`（`gap` 生效）承担 |
+
+`space` 已通过包装补齐：`slot` 与 `.ant-space-item` 用 `display: contents` 把 light-DOM children 提升为
+真正的 flex item，`gap` / `align` / `wrap` 与 `space-compact` 都按上游语义生效。
 
 ## 已知的子组件缺口
 

@@ -923,5 +923,18 @@
     "style-class",
     "nested",
     "_semantic"
+  ],
+  "space": [
+    "basic",
+    "vertical",
+    "size",
+    "align",
+    "wrap",
+    "separator",
+    "compact",
+    "compact-buttons",
+    "compact-button-vertical",
+    "style-class",
+    "_semantic"
   ]
 }

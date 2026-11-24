@@ -7461,6 +7461,155 @@ try {
   await page.screenshot({path: 'docs/build/site-image.png', fullPage: false})
   }
 
+  await page.goto(`${base}#/components/space`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(1000)
+  const spacePage = await page.evaluate(() => ({
+    demos: Array.from(document.querySelectorAll('.demo-panel')).filter(panel => panel.querySelector('.demo-panel-title')).length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('space', JSON.stringify(spacePage))
+  if (spacePage.demos !== 11) throw new Error(`expected 11 space demos, got ${spacePage.demos}`)
+  if (spacePage.migration !== 0) throw new Error(`space still has ${spacePage.migration} unmigrated block(s)`)
+  if (spacePage.errors.length) throw new Error(`space demos do not parse:\n${spacePage.errors.join('\n')}`)
+
+  {
+  const spacePanels = page.locator('.demo-panel').filter({has: page.locator('.demo-panel-title')})
+  const spacePreview = index => spacePanels.nth(index).locator('.demo-panel-preview')
+
+  const spaceRunErrors = []
+  for (let index = 0; index < spacePage.demos; index += 1) {
+    const panel = spacePanels.nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(140)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) spaceRunErrors.push(`#${index + 1}: ${error.trim().slice(0, 400)}`)
+    await panel.getByText('重置', {exact: true}).click()
+    await page.waitForTimeout(100)
+  }
+  console.log('space run', JSON.stringify({errors: spaceRunErrors}))
+  if (spaceRunErrors.length) throw new Error(`space code snippets do not run:\n${spaceRunErrors.join('\n')}`)
+
+  const spaceBasic = await spacePreview(0).locator('antdwc-space').first().evaluate(host => {
+    const root = host.shadowRoot.querySelector('.ant-space')
+    return {
+      children: host.children.length,
+      direction: getComputedStyle(root).flexDirection,
+      columnGap: getComputedStyle(root).columnGap,
+    }
+  })
+  console.log('space basic', JSON.stringify(spaceBasic))
+  if (spaceBasic.children !== 4 || spaceBasic.direction !== 'row' || spaceBasic.columnGap !== '8px') {
+    throw new Error(`space basic gap is wrong: ${JSON.stringify(spaceBasic)}`)
+  }
+
+  const spaceVertical = await spacePreview(1).locator('antdwc-space').first().evaluate(host => {
+    const root = host.shadowRoot.querySelector('.ant-space')
+    const cards = [...host.querySelectorAll('antdwc-card')]
+    return {
+      cards: cards.length,
+      direction: getComputedStyle(root).flexDirection,
+      rowGap: getComputedStyle(root).rowGap,
+      widths: cards.map(card => Math.round(card.getBoundingClientRect().width)),
+    }
+  })
+  console.log('space vertical', JSON.stringify(spaceVertical))
+  if (spaceVertical.cards !== 3 || spaceVertical.direction !== 'column' || spaceVertical.rowGap !== '16px' ||
+    Math.min(...spaceVertical.widths) < 700) {
+    throw new Error(`space vertical layout is wrong: ${JSON.stringify(spaceVertical)}`)
+  }
+
+  const spaceSize = await spacePreview(2).locator('antdwc-space').first().evaluate(host => {
+    const root = host.shadowRoot.querySelector('.ant-space')
+    return {columnGap: getComputedStyle(root).columnGap, buttons: [...host.querySelectorAll('antdwc-button')].length}
+  })
+  console.log('space size', JSON.stringify(spaceSize))
+  if (spaceSize.buttons !== 4 || spaceSize.columnGap !== '8px') throw new Error(`space size small gap is wrong: ${JSON.stringify(spaceSize)}`)
+
+  const spaceAlign = await spacePreview(3).evaluate(panel => [...panel.querySelectorAll('antdwc-space')].map(host => ({
+    align: host.align,
+    alignItems: getComputedStyle(host.shadowRoot.querySelector('.ant-space')).alignItems,
+  })))
+  console.log('space align', JSON.stringify(spaceAlign))
+  if (spaceAlign.length !== 5 || spaceAlign.map(row => row.alignItems).join('|') !== 'center|flex-start|flex-end|baseline|stretch') {
+    throw new Error(`space align values are wrong: ${JSON.stringify(spaceAlign)}`)
+  }
+
+  const spaceWrap = await spacePreview(4).locator('antdwc-space').first().evaluate(host => {
+    const root = host.shadowRoot.querySelector('.ant-space')
+    return {
+      buttons: [...host.querySelectorAll('antdwc-button')].length,
+      wrap: getComputedStyle(root).flexWrap,
+      height: Math.round(root.getBoundingClientRect().height),
+      rowGap: getComputedStyle(root).rowGap,
+    }
+  })
+  console.log('space wrap', JSON.stringify(spaceWrap))
+  if (spaceWrap.buttons !== 20 || spaceWrap.wrap !== 'wrap' || spaceWrap.height < 90 || spaceWrap.rowGap !== '16px') {
+    throw new Error(`space wrap is wrong: ${JSON.stringify(spaceWrap)}`)
+  }
+
+  const spaceSeparator = await spacePreview(5).evaluate(panel => [...panel.querySelectorAll('.space-demo-semantic-separator')].map(node => node.textContent))
+  console.log('space separator', JSON.stringify(spaceSeparator))
+  if (spaceSeparator.join('') !== '||') throw new Error(`space separator bars are wrong: ${JSON.stringify(spaceSeparator)}`)
+
+  const spaceCompact = await spacePreview(6).locator('antdwc-space-compact').evaluateAll(hosts => hosts.map(host => ({
+    inputs: [...host.querySelectorAll('antdwc-input')].map(input => input.shadowRoot.querySelector('input')?.value),
+    widths: [...host.querySelectorAll('antdwc-input')].map(input => Math.round(input.shadowRoot.querySelector('input')?.getBoundingClientRect().width ?? 0)),
+  })))
+  console.log('space compact', JSON.stringify(spaceCompact))
+  if (spaceCompact.length !== 4 || spaceCompact[0].inputs.join('|') !== '0571|26888888' ||
+    Math.min(...spaceCompact.flatMap(row => row.widths)) < 100) {
+    throw new Error(`space compact inputs are wrong: ${JSON.stringify(spaceCompact)}`)
+  }
+
+  const spaceCompactButtons = await spacePreview(7).locator('antdwc-space-compact').evaluateAll(hosts => hosts.map(host => ({
+    buttons: [...host.querySelectorAll('antdwc-button')].length,
+    width: Math.round(host.getBoundingClientRect().width),
+  })))
+  console.log('space compact-buttons', JSON.stringify(spaceCompactButtons))
+  if (spaceCompactButtons.length !== 2 || spaceCompactButtons[0].buttons !== 7 || spaceCompactButtons[1].buttons !== 4) {
+    throw new Error(`space compact button groups are wrong: ${JSON.stringify(spaceCompactButtons)}`)
+  }
+
+  const spaceCompactVertical = await spacePreview(8).locator('antdwc-space-compact').evaluateAll(hosts => hosts.map(host => ({
+    direction: getComputedStyle(host.shadowRoot.querySelector('.ant-space-compact') ?? host.shadowRoot.querySelector('.ant-space')).flexDirection,
+    buttons: [...host.querySelectorAll('antdwc-button')].length,
+  })))
+  console.log('space compact-vertical', JSON.stringify(spaceCompactVertical))
+  if (spaceCompactVertical.length !== 3 || spaceCompactVertical.some(group => group.direction !== 'column' || group.buttons !== 3)) {
+    throw new Error(`space compact vertical groups are wrong: ${JSON.stringify(spaceCompactVertical)}`)
+  }
+
+  const spaceStyle = await spacePreview(9).evaluate(panel => [...panel.querySelectorAll('antdwc-space')].map(host => ({
+    borderStyle: getComputedStyle(host).borderStyle,
+    itemBackgrounds: [...host.querySelectorAll('.space-demo-semantic-item')].map(node => getComputedStyle(node).backgroundColor),
+  })))
+  console.log('space style-class', JSON.stringify(spaceStyle))
+  if (spaceStyle.length !== 2 || spaceStyle[0].borderStyle !== 'dashed' ||
+    spaceStyle[0].itemBackgrounds.some(color => color !== 'rgb(240, 240, 240)')) {
+    throw new Error(`space style-class is wrong: ${JSON.stringify(spaceStyle)}`)
+  }
+
+  const spaceSemantic = await spacePreview(10).evaluate(panel => {
+    const host = panel.querySelector('antdwc-space')
+    const bars = [...panel.querySelectorAll('.space-demo-semantic-separator')]
+    return {
+      borderStyle: getComputedStyle(host).borderStyle,
+      bars: bars.map(bar => bar.textContent),
+      barColor: bars[0] ? getComputedStyle(bars[0]).color : '',
+      items: panel.querySelectorAll('.space-demo-semantic-item').length,
+    }
+  })
+  console.log('space semantic', JSON.stringify(spaceSemantic))
+  if (spaceSemantic.borderStyle !== 'dashed' || spaceSemantic.bars.join('') !== '||' ||
+    spaceSemantic.barColor !== 'rgb(207, 19, 34)' || spaceSemantic.items !== 3) {
+    throw new Error(`space semantic is wrong: ${JSON.stringify(spaceSemantic)}`)
+  }
+  await page.screenshot({path: 'docs/build/site-space.png', fullPage: false})
+  }
+
   await page.goto(`${base}#/components/listy`, {waitUntil: 'networkidle'})
   await page.waitForTimeout(1000)
   const listyPage = await page.evaluate(() => ({

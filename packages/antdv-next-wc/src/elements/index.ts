@@ -56,6 +56,7 @@ export {AntdwcRate} from './rate';
 export {AntdwcResult} from './result';
 export {AntdwcSegmented} from './segmented';
 export {AntdwcSelect} from './select';
+export {AntdwcSpace, AntdwcSpaceAddon, AntdwcSpaceCompact} from './space';
 export {
   AntdwcSkeleton,
   AntdwcSkeletonAvatar,
@@ -134,6 +135,7 @@ import {AntdwcRate} from './rate';
 import {AntdwcResult} from './result';
 import {AntdwcSegmented} from './segmented';
 import {AntdwcSelect} from './select';
+import {AntdwcSpace, AntdwcSpaceAddon, AntdwcSpaceCompact} from './space';
 import {
   AntdwcSkeleton,
   AntdwcSkeletonAvatar,
@@ -243,6 +245,9 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-skeleton-image': AntdwcSkeletonImage,
   'antdwc-skeleton-input': AntdwcSkeletonInput,
   'antdwc-skeleton-node': AntdwcSkeletonNode,
+  'antdwc-space': AntdwcSpace,
+  'antdwc-space-addon': AntdwcSpaceAddon,
+  'antdwc-space-compact': AntdwcSpaceCompact,
   'antdwc-slider': AntdwcSlider,
   'antdwc-spin': AntdwcSpin,
   'antdwc-splitter': AntdwcSplitter,
@@ -354,6 +359,9 @@ declare global {
     'antdwc-skeleton-image': InstanceType<typeof AntdwcSkeletonImage>;
     'antdwc-skeleton-input': InstanceType<typeof AntdwcSkeletonInput>;
     'antdwc-skeleton-node': InstanceType<typeof AntdwcSkeletonNode>;
+    'antdwc-space': InstanceType<typeof AntdwcSpace>;
+    'antdwc-space-addon': InstanceType<typeof AntdwcSpaceAddon>;
+    'antdwc-space-compact': InstanceType<typeof AntdwcSpaceCompact>;
     'antdwc-slider': InstanceType<typeof AntdwcSlider>;
     'antdwc-spin': InstanceType<typeof AntdwcSpin>;
     'antdwc-splitter': InstanceType<typeof AntdwcSplitter>;
@@ -459,6 +467,9 @@ declare module 'vue' {
     'antdwc-skeleton-image': typeof AntdwcSkeletonImage;
     'antdwc-skeleton-input': typeof AntdwcSkeletonInput;
     'antdwc-skeleton-node': typeof AntdwcSkeletonNode;
+    'antdwc-space': typeof AntdwcSpace;
+    'antdwc-space-addon': typeof AntdwcSpaceAddon;
+    'antdwc-space-compact': typeof AntdwcSpaceCompact;
     'antdwc-slider': typeof AntdwcSlider;
     'antdwc-spin': typeof AntdwcSpin;
     'antdwc-splitter': typeof AntdwcSplitter;

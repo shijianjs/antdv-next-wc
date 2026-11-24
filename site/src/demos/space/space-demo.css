@@ -1,0 +1,48 @@
+.space-demo-frame {
+  border: 1px solid #40a9ff;
+  margin: 4px;
+  padding: 4px;
+}
+
+.space-demo-align-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.space-demo-block {
+  background: rgba(150, 150, 150, 0.2);
+  display: inline-block;
+  padding: 16px 8px 8px;
+}
+
+.space-demo-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.space-demo-compact-stack {
+  display: grid;
+  gap: 12px;
+  max-width: 720px;
+}
+
+.space-demo-hint {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+}
+
+.space-demo-semantic-root {
+  border: 2px dashed #1677ff;
+  padding: 8px;
+}
+
+.space-demo-semantic-item {
+  background: #f0f0f0;
+  padding: 4px;
+}
+
+.space-demo-semantic-separator {
+  color: #cf1322;
+  font-weight: 700;
+}
