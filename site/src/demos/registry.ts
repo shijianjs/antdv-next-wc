@@ -35,6 +35,7 @@ import { radioDemos } from './radio'
 import { rateDemos } from './rate'
 import { resultDemos } from './result'
 import { segmentedDemos } from './segmented'
+import { selectDemos } from './select'
 import { statisticDemos } from './statistic'
 import { masonryDemos } from './masonry'
 import { mentionsDemos } from './mentions'
@@ -98,6 +99,7 @@ const demos = [
   ...rateDemos,
   ...resultDemos,
   ...segmentedDemos,
+  ...selectDemos,
   ...statisticDemos,
   ...masonryDemos,
   ...mentionsDemos,

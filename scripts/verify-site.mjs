@@ -6771,6 +6771,167 @@ try {
   }
   await page.screenshot({path: 'docs/build/site-date-picker.png', fullPage: false})
 
+  await page.goto(`${base}#/components/select`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(900)
+  const selectPage = await page.evaluate(() => ({
+    demos: Array.from(document.querySelectorAll('.demo-panel')).filter(panel => panel.querySelector('.demo-panel-title')).length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('select', JSON.stringify(selectPage))
+  if (selectPage.demos !== 29) throw new Error(`expected 29 select demos, got ${selectPage.demos}`)
+  if (selectPage.migration !== 0) throw new Error(`select still has ${selectPage.migration} unmigrated block(s)`)
+  if (selectPage.errors.length) throw new Error(`select demos do not parse:\n${selectPage.errors.join('\n')}`)
+
+  const selectPanels = page.locator('.demo-panel').filter({has: page.locator('.demo-panel-title')})
+  const selectPreview = index => selectPanels.nth(index).locator('.demo-panel-preview')
+  const selectRunErrors = []
+  for (let index = 0; index < selectPage.demos; index += 1) {
+    const panel = selectPanels.nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(120)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) selectRunErrors.push(`#${index + 1}: ${error.trim().slice(0, 500)}`)
+  }
+  console.log('select run', JSON.stringify({errors: selectRunErrors}))
+  if (selectRunErrors.length) throw new Error(`select playground failed:\n${selectRunErrors.join('\n')}`)
+
+  const openSelect = async index => {
+    await selectPreview(index).evaluate(element => element.scrollIntoView({block: 'center'}))
+    await page.waitForTimeout(250)
+    await selectPreview(index).locator('input').first().click()
+    await page.waitForTimeout(500)
+  }
+
+  const basic = await selectPreview(0).locator('antdwc-select').evaluateAll(hosts =>
+    hosts.map(host => ({
+      value: host.shadowRoot.querySelector('.ant-select')?.innerText.trim() ?? '',
+      disabled: host.shadowRoot.querySelector('.ant-select-disabled') !== null,
+    })))
+  console.log('select basic', JSON.stringify(basic))
+  if (basic.length !== 2 || basic[0]?.value !== 'Lucy' || basic[0]?.disabled || !basic[1]?.disabled) {
+    throw new Error(`select basic is wrong: ${JSON.stringify(basic)}`)
+  }
+
+  const prefixes = await selectPreview(15).locator('antdwc-select').evaluateAll(hosts =>
+    hosts.map(host => ({
+      prefix: host.shadowRoot.querySelector('.ant-select-prefix')?.textContent ?? '',
+      suffix: [...host.shadowRoot.querySelectorAll('.ant-select-suffix slot')]
+        .flatMap(slot => slot.assignedNodes().map(node => node.textContent)).join('').trim(),
+    })))
+  console.log('select suffix', JSON.stringify(prefixes))
+  if (!prefixes.some(item => item.prefix === 'User') ||
+    !prefixes.some(item => item.suffix === '☺') ||
+    !prefixes.some(item => item.suffix === '☹')) {
+    throw new Error(`select prefix / suffix slots are wrong: ${JSON.stringify(prefixes)}`)
+  }
+
+  await openSelect(6)
+  const optionRender = (await selectPreview(6).locator('.ant-select-dropdown').innerText()).replace(/\s+/g, ' ')
+  console.log('select optionRender', JSON.stringify({optionRender}))
+  if (!optionRender.includes('China (中国)') || !optionRender.includes('🇨🇳')) {
+    throw new Error(`select optionRender is wrong: ${optionRender}`)
+  }
+  await page.keyboard.press('Escape')
+
+  const labelRender = await selectPreview(21).locator('antdwc-select').first().evaluate(host =>
+    host.shadowRoot.querySelector('.ant-select')?.innerText.trim() ?? '')
+  console.log('select labelRender', JSON.stringify({labelRender}))
+  if (labelRender.trim() !== 'No option match') {
+    throw new Error(`select labelRender is wrong: ${labelRender}`)
+  }
+
+  await openSelect(14)
+  await selectPreview(14).locator('input').first().fill('Ava')
+  await page.waitForTimeout(500)
+  const userSearch = (await selectPreview(14).locator('.ant-select-dropdown').innerText()).replace(/\s+/g, ' ')
+  console.log('select search-users', JSON.stringify({userSearch}))
+  if (!userSearch.includes('Ava Swift') || !userSearch.includes('A')) {
+    throw new Error(`select search-users is wrong: ${userSearch}`)
+  }
+  await page.keyboard.press('Escape')
+
+  await openSelect(16)
+  const customMenu = (await selectPreview(16).locator('.select-demo-popup').innerText()).replace(/\s+/g, ' ')
+  console.log('select custom-dropdown', JSON.stringify({customMenu}))
+  if (!customMenu.includes('Add item') || !customMenu.includes('jack')) {
+    throw new Error(`select custom dropdown is wrong: ${customMenu}`)
+  }
+  await page.keyboard.press('Escape')
+
+  const maxCount = await selectPreview(26).locator('antdwc-select').first().evaluate(host =>
+    [...host.shadowRoot.querySelectorAll('.ant-select-suffix slot')]
+      .flatMap(slot => slot.assignedNodes().map(node => node.textContent)).join('').trim())
+  console.log('select maxCount', JSON.stringify({maxCount}))
+  if (maxCount !== '1 / 3') throw new Error(`select maxCount suffix is wrong: ${maxCount}`)
+
+  const selectStatus = await selectPreview(24).locator('antdwc-select').evaluateAll(hosts =>
+    hosts.map(host => host.shadowRoot.querySelector('.ant-select')?.className ?? ''))
+  const selectVariant = await selectPreview(18).locator('antdwc-select').evaluateAll(hosts =>
+    hosts.map(host => host.shadowRoot.querySelector('.ant-select')?.className ?? ''))
+  console.log('select status/variant', JSON.stringify({selectStatus, selectVariant}))
+  if (!selectStatus[0].includes('ant-select-status-error') || !selectStatus[1].includes('ant-select-status-warning')) {
+    throw new Error(`select status is wrong: ${JSON.stringify(selectStatus)}`)
+  }
+  for (const variant of ['outlined', 'filled', 'borderless', 'underlined']) {
+    if (!selectVariant.some(className => className.includes(`ant-select-${variant}`))) {
+      throw new Error(`select variant ${variant} is missing: ${JSON.stringify(selectVariant)}`)
+    }
+  }
+
+  await selectPreview(25).evaluate(element => element.scrollIntoView({block: 'center'}))
+  await page.waitForTimeout(250)
+  await selectPreview(25).locator('antdwc-select input').first().click()
+  await page.waitForTimeout(500)
+  await selectPreview(25).getByText('topRight', {exact: true}).evaluate(element => element.click())
+  await page.waitForTimeout(300)
+  const placement = await selectPreview(25).locator('antdwc-select').first().evaluate(host => ({
+    placement: host.placement,
+    popup: host.shadowRoot.querySelector('.ant-select-dropdown')?.className ?? '',
+  }))
+  console.log('select placement', JSON.stringify(placement))
+  if (placement.placement !== 'topRight' || !placement.popup.includes('ant-select-dropdown-placement-topRight')) {
+    throw new Error(`select placement is wrong: ${JSON.stringify(placement)}`)
+  }
+  await page.keyboard.press('Escape')
+
+  const selectStyle = await selectPreview(27).locator('antdwc-select').evaluateAll(hosts =>
+    hosts.map(host => ({
+      root: host.shadowRoot.querySelector('.ant-select')?.className ?? '',
+      width: getComputedStyle(host.shadowRoot.querySelector('.ant-select')).width,
+      prefix: getComputedStyle(host.shadowRoot.querySelector('.ant-select-prefix')).color,
+      suffix: getComputedStyle(host.shadowRoot.querySelector('.ant-select-suffix')).color,
+    })))
+  console.log('select style-class', JSON.stringify(selectStyle))
+  if (selectStyle.length !== 2 || selectStyle[0].width !== '300px' || !selectStyle[0].root.includes('select-demo-custom') ||
+    selectStyle[0].prefix !== 'rgb(24, 144, 255)' || selectStyle[1].prefix !== 'rgb(114, 46, 209)') {
+    throw new Error(`select style-class is wrong: ${JSON.stringify(selectStyle)}`)
+  }
+
+  const selectSemantic = await selectPreview(28).locator('antdwc-select').first().evaluate(host => {
+    const root = host.shadowRoot
+    const pick = selector => root.querySelector(selector)
+    return {
+      root: pick('.ant-select')?.className ?? '',
+      border: getComputedStyle(pick('.select-demo-semantic-root')).borderColor,
+      prefix: getComputedStyle(pick('.select-demo-semantic-prefix')).color,
+      list: pick('.select-demo-semantic-list')?.className ?? '',
+      listBackground: pick('.select-demo-semantic-list') ? getComputedStyle(pick('.select-demo-semantic-list')).backgroundColor : '',
+      items: root.querySelectorAll('.select-demo-semantic-item').length,
+    }
+  })
+  console.log('select semantic', JSON.stringify(selectSemantic))
+  if (!selectSemantic.root.includes('select-demo-semantic-root') ||
+    selectSemantic.border !== 'rgb(214, 228, 255)' ||
+    selectSemantic.prefix !== 'rgb(22, 119, 255)' ||
+    !selectSemantic.list.includes('select-demo-semantic-list') ||
+    selectSemantic.listBackground !== 'rgb(246, 255, 237)' ||
+    selectSemantic.items < 3) {
+    throw new Error(`select semantic classes are wrong: ${JSON.stringify(selectSemantic)}`)
+  }
+  await page.screenshot({path: 'docs/build/site-select.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

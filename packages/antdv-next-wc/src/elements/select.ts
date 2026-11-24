@@ -9,6 +9,10 @@ import {element, type AntdwcElement} from './_define';
  * as `antdwc-update-value`.
  */
 export const AntdwcSelect: AntdwcElement<typeof Select> = element('antdwc-select', Select, {
-  slots: ['prefix', 'suffix'],
+  slots: ['prefix', 'suffix', 'notFoundContent', 'maxTagPlaceholder'],
   excludeProps: ['prefix'],
+  deriveProps: host => {
+    const prefix = host.getAttribute('prefix')
+    return prefix === null ? {} : {prefix}
+  },
 });

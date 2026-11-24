@@ -33,10 +33,10 @@
 | 组件目录（站点导航） | 72 |
 | 分组 | 7 |
 | 官方 `<demo>` 条目 | 947 |
-| 已迁移为纯 WC demo | 723 |
-| 未迁移 | 224 |
+| 已迁移为纯 WC demo | 752 |
+| 未迁移 | 195 |
 
-已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`auto-complete` 15/15、`badge` 15/15、`border-beam` 10/10、`breadcrumb` 9/9、`button` 15/15、`calendar` 9/9、`carousel` 6/6、`card` 14/14、`cascader` 21/21、`checkbox` 9/9、`collapse` 14/14、`color-picker` 16/16、`date-picker` 27/27、`descriptions` 10/10、`divider` 9/9、`drawer` 14/14、`dropdown` 17/17、`empty` 7/7、`flex` 5/5、`float-button` 15/15、`grid` 13/13、`input` 24/24、`input-number` 17/17、`layout` 10/10、`masonry` 7/7、`menu` 14/14、`mentions` 15/15、`message` 11/11、`modal` 18/18、`notification` 14/14、`pagination` 14/14、`popconfirm` 10/10、`popover` 9/9、`progress` 17/17、`qrcode` 12/12、`radio` 12/12、`rate` 9/9、`result` 10/10、`segmented` 13/13、`skeleton` 8/8、`slider` 15/15、`splitter` 12/12、`spin` 11/11、`steps` 13/13、`statistic` 6/6、`switch` 8/8、`tabs` 18/18、`tag` 10/10、`time-picker` 17/17、`timeline` 14/14、`tooltip` 12/12、`tour` 9/9、`tree-select` 14/14、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
+已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`auto-complete` 15/15、`badge` 15/15、`border-beam` 10/10、`breadcrumb` 9/9、`button` 15/15、`calendar` 9/9、`carousel` 6/6、`card` 14/14、`cascader` 21/21、`checkbox` 9/9、`collapse` 14/14、`color-picker` 16/16、`date-picker` 27/27、`descriptions` 10/10、`divider` 9/9、`drawer` 14/14、`dropdown` 17/17、`empty` 7/7、`flex` 5/5、`float-button` 15/15、`grid` 13/13、`input` 24/24、`input-number` 17/17、`layout` 10/10、`masonry` 7/7、`menu` 14/14、`mentions` 15/15、`message` 11/11、`modal` 18/18、`notification` 14/14、`pagination` 14/14、`popconfirm` 10/10、`popover` 9/9、`progress` 17/17、`qrcode` 12/12、`radio` 12/12、`rate` 9/9、`result` 10/10、`segmented` 13/13、`select` 29/29、`skeleton` 8/8、`slider` 15/15、`splitter` 12/12、`spin` 11/11、`steps` 13/13、`statistic` 6/6、`switch` 8/8、`tabs` 18/18、`tag` 10/10、`time-picker` 17/17、`timeline` 14/14、`tooltip` 12/12、`tour` 9/9、`tree-select` 14/14、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
 ## 已完成（67）
