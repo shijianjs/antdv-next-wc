@@ -11,6 +11,7 @@ import { checkboxDemos } from './checkbox'
 import { descriptionsDemos } from './descriptions'
 import { dividerDemos } from './divider'
 import { emptyDemos } from './empty'
+import { floatButtonDemos } from './float-button'
 import { flexDemos } from './flex'
 import { gridDemos } from './grid'
 import { inputDemos } from './input'
@@ -52,6 +53,7 @@ const demos = [
   ...dividerDemos,
   ...emptyDemos,
   ...flexDemos,
+  ...floatButtonDemos,
   ...gridDemos,
   ...inputDemos,
   ...layoutDemos,

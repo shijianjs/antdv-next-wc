@@ -1022,7 +1022,7 @@ try {
   console.log('anchor dims', JSON.stringify(basicAnchorDims))
   await basicAnchorScroll.evaluate(element => { element.scrollTop = 0 })
   await basicAnchorHost.getByText('Part 2', {exact: true}).click()
-  await page.waitForTimeout(700)
+  await page.waitForTimeout(1200)
   const basicAnchorAfter = {
     hash: await page.evaluate(() => location.hash),
     scrollTop: await basicAnchorScroll.evaluate(element => element.scrollTop),
@@ -2833,6 +2833,187 @@ try {
   await tooltipPanels.nth(4).screenshot({path: 'docs/build/tooltip-shift.png'})
   await tooltipPanels.nth(10).screenshot({path: 'docs/build/tooltip-style.png'})
   await tooltipPanels.nth(11).screenshot({path: 'docs/build/tooltip-semantic.png'})
+
+  await page.goto(`${base}#/components/float-button`, {waitUntil: 'networkidle'})
+  await page.waitForSelector('antdwc-card.demo-panel')
+  await page.waitForTimeout(600)
+  const floatPanels = page.locator('antdwc-card.demo-panel')
+  const floatCount = await floatPanels.count()
+  const floatState = {
+    panels: floatCount,
+    buttons: await page.locator('antdwc-float-button').count(),
+    groups: await page.locator('antdwc-float-button-group').count(),
+    backTops: await page.locator('antdwc-float-button-back-top').count(),
+    styles: await page.evaluate(() => document.querySelectorAll('#root [style]').length),
+  }
+  console.log('float-button', JSON.stringify(floatState))
+  if (floatState.panels !== 15 || floatState.buttons !== 44 || floatState.groups !== 14
+    || floatState.backTops !== 6 || floatState.styles !== 0) {
+    throw new Error(`float-button page state is wrong: ${JSON.stringify(floatState)}`)
+  }
+
+  await floatPanels.first().getByRole('button').first().click()
+  await page.waitForTimeout(150)
+  const floatBasic = await floatPanels.first().locator('.float-button-stage-note').textContent()
+  console.log('float-button basic', JSON.stringify(floatBasic))
+  if (floatBasic?.trim() !== 'clicks: 1') throw new Error(`float-button click did not count: ${floatBasic}`)
+
+  const placementGroup = floatPanels.nth(8).locator('antdwc-float-button-group').first()
+  await placementGroup.getByRole('button').first().click()
+  await page.waitForTimeout(250)
+  const placementState = await placementGroup.evaluate(group => {
+    const root = group.shadowRoot?.querySelector('.ant-float-btn-group')
+    return {
+      className: root?.className ?? '',
+      list: Boolean(group.shadowRoot?.querySelector('.ant-float-btn-group-list')),
+    }
+  })
+  console.log('float-button placement', JSON.stringify(placementState))
+  if (!placementState.className.includes('ant-float-btn-group-top')
+    || !placementState.className.includes('ant-float-btn-group-menu-mode')
+    || !placementState.list) {
+    throw new Error(`float-button placement did not open top menu: ${JSON.stringify(placementState)}`)
+  }
+
+  const menuPanel = floatPanels.nth(6)
+  await menuPanel.getByRole('button').first().click()
+  await page.waitForTimeout(250)
+  const menuClick = await menuPanel.evaluate(panel =>
+    Array.from(panel.querySelectorAll('antdwc-float-button-group')).map(group => ({
+      list: Boolean(group.shadowRoot?.querySelector('.ant-float-btn-group-list')),
+      buttons: group.shadowRoot?.querySelectorAll('.ant-float-btn').length ?? 0,
+    }),
+    ))
+  const hoverGroup = menuPanel.locator('antdwc-float-button-group').nth(1)
+  await hoverGroup.getByRole('button').first().hover()
+  await page.waitForTimeout(250)
+  const menuHover = await hoverGroup.evaluate(group => ({
+    list: Boolean(group.shadowRoot?.querySelector('.ant-float-btn-group-list')),
+    buttons: group.shadowRoot?.querySelectorAll('.ant-float-btn').length ?? 0,
+  }))
+  console.log('float-button menu', JSON.stringify({menuClick, menuHover}))
+  if (!menuClick[0]?.list || menuClick[0]?.buttons !== 4 || menuClick[1]?.list || !menuHover.list) {
+    throw new Error(`float-button group menu trigger is wrong: ${JSON.stringify({menuClick, menuHover})}`)
+  }
+  await page.mouse.move(0, 0)
+  await page.waitForTimeout(200)
+
+  const controlledPanel = floatPanels.nth(7)
+  await controlledPanel.getByRole('switch').click()
+  await page.waitForTimeout(300)
+  const controlledOff = await controlledPanel.evaluate(panel => ({
+    label: panel.querySelector('.float-button-controlled-bar span')?.textContent,
+    open: Array.from(panel.querySelectorAll('antdwc-float-button-group')).map(group => group.open),
+    lists: Array.from(panel.querySelectorAll('antdwc-float-button-group'))
+      .map(group => Boolean(group.shadowRoot?.querySelector('.ant-float-btn-group-list'))),
+  }))
+  await controlledPanel.getByRole('switch').click()
+  await page.waitForTimeout(300)
+  const controlledOn = await controlledPanel.evaluate(panel => ({
+    open: Array.from(panel.querySelectorAll('antdwc-float-button-group')).map(group => group.open),
+    lists: Array.from(panel.querySelectorAll('antdwc-float-button-group'))
+      .map(group => Boolean(group.shadowRoot?.querySelector('.ant-float-btn-group-list'))),
+  }))
+  console.log('float-button controlled', JSON.stringify({controlledOff, controlledOn}))
+  if (!controlledOff.label?.includes('false') || controlledOff.open.some(Boolean) || controlledOff.lists.some(Boolean)
+    || controlledOn.open.some(value => value === false) || controlledOn.lists.some(value => !value)) {
+    throw new Error(`float-button controlled open is wrong: ${JSON.stringify({controlledOff, controlledOn})}`)
+  }
+
+  const backTopScroll = floatPanels.nth(9).locator('.float-button-scroll')
+  await backTopScroll.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await page.waitForTimeout(300)
+  await floatPanels.nth(9).locator('antdwc-float-button-back-top').getByRole('button').click()
+  await page.waitForTimeout(600)
+  const backTopOffset = await backTopScroll.evaluate(element => element.scrollTop)
+  console.log('float-button back-top', JSON.stringify(backTopOffset))
+  if (backTopOffset !== 0) throw new Error(`float-button back-top did not reset stage scroll: ${backTopOffset}`)
+
+  const progressScroll = floatPanels.nth(10).locator('.float-button-scroll')
+  await progressScroll.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await page.waitForTimeout(400)
+  const progressState = await floatPanels.nth(10).evaluate(panel =>
+    Array.from(panel.querySelectorAll('antdwc-float-button-back-top')).map(button => ({
+      progress: Boolean(button.shadowRoot?.querySelector('.ant-float-btn-progress')),
+      width: button.shadowRoot?.querySelector('.ant-float-btn')?.getBoundingClientRect().width ?? 0,
+    }),
+  ))
+  console.log('float-button progress', JSON.stringify(progressState))
+  if (progressState.some(item => !item.progress || item.width < 40)) {
+    throw new Error(`float-button progress ring is missing: ${JSON.stringify(progressState)}`)
+  }
+  await floatPanels.nth(10).screenshot({path: 'docs/build/float-button-progress.png'})
+
+  const floatStyles = await floatPanels.nth(12).evaluate(panel => {
+    const group = panel.querySelector('antdwc-float-button-group')
+    return Array.from(group?.shadowRoot?.querySelectorAll('.ant-float-btn') ?? []).map(button => ({
+      background: getComputedStyle(button).backgroundColor,
+      border: getComputedStyle(button).border,
+      radius: getComputedStyle(button).borderRadius,
+    }))
+  })
+  console.log('float-button styles', JSON.stringify(floatStyles))
+  if (!floatStyles[0]?.background.includes('23, 23, 23')
+    || !floatStyles[1]?.border.includes('1px dashed rgb(217, 217, 217)')
+    || floatStyles[1]?.radius !== '12px') {
+    throw new Error(`float-button object/function styles are wrong: ${JSON.stringify(floatStyles)}`)
+  }
+
+  const floatSemantic = await floatPanels.nth(13).evaluate(panel => {
+    const button = panel.querySelector('antdwc-float-button')
+    const root = button?.shadowRoot?.querySelector('.float-button-semantic-root')
+    const icon = button?.shadowRoot?.querySelector('.float-button-semantic-icon')
+    const content = button?.shadowRoot?.querySelector('.float-button-semantic-content')
+    return {
+      root: root ? getComputedStyle(root).backgroundColor : '',
+      icon: icon ? getComputedStyle(icon).backgroundColor : '',
+      content: content ? getComputedStyle(content).color : '',
+    }
+  })
+  const groupSemantic = await floatPanels.nth(14).evaluate(panel => {
+    const group = panel.querySelector('antdwc-float-button-group')
+    const item = group?.shadowRoot?.querySelector('.float-button-group-semantic-item')
+    const trigger = group?.shadowRoot?.querySelector('.float-button-group-semantic-trigger')
+    return {
+      item: item ? getComputedStyle(item).backgroundColor : '',
+      border: item ? getComputedStyle(item).border : '',
+      trigger: trigger ? getComputedStyle(trigger).backgroundColor : '',
+    }
+  })
+  console.log('float-button semantic', JSON.stringify({floatSemantic, groupSemantic}))
+  if (!floatSemantic.root.includes('230, 244, 255') || !floatSemantic.icon.includes('186, 224, 255')
+    || !floatSemantic.content.includes('9, 88, 217')
+    || !groupSemantic.item.includes('246, 255, 237') || !groupSemantic.border.includes('dashed')
+    || !groupSemantic.trigger.includes('23, 23, 23')) {
+    throw new Error(`float-button semantic styles are wrong: ${JSON.stringify({floatSemantic, groupSemantic})}`)
+  }
+
+  const floatErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (floatErrors.length) throw new Error(`float-button demos do not parse:\n${floatErrors.join('\n')}`)
+  const floatRunErrors = []
+  for (let index = 0; index < floatCount; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) floatRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('float-button run', JSON.stringify({errors: floatRunErrors}))
+  if (floatRunErrors.length) throw new Error(`float-button playground failed:\n${floatRunErrors.join('\n')}`)
+  await floatPanels.first().screenshot({path: 'docs/build/float-button-basic.png'})
+  await floatPanels.nth(5).screenshot({path: 'docs/build/float-button-group.png'})
+  await floatPanels.nth(12).screenshot({path: 'docs/build/float-button-style.png'})
+  await floatPanels.nth(14).screenshot({path: 'docs/build/float-button-semantic-group.png'})
 
   await page.goto(`${base}#/components/splitter`, {waitUntil: 'networkidle'})
   await page.waitForSelector('antdwc-card.demo-panel')

@@ -14,7 +14,7 @@ export {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
 export {AntdwcCarousel} from './carousel';
 export {AntdwcBorderBeam, AntdwcMasonry} from './effects';
 export {AntdwcListy} from './listy';
-export {AntdwcAnchor, AntdwcFloatButton, AntdwcFloatButtonBackTop, AntdwcTransfer} from './navigation';
+export {AntdwcAnchor, AntdwcFloatButton, AntdwcFloatButtonBackTop, AntdwcFloatButtonGroup, AntdwcTransfer} from './navigation';
 export {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
 export {AntdwcAutoComplete, AntdwcCascader, AntdwcColorPicker, AntdwcMentions} from './input-popup';
 export {AntdwcDivider} from './divider';
@@ -102,7 +102,7 @@ import {AntdwcCarousel} from './carousel';
 import {AntdwcDivider} from './divider';
 import {AntdwcBorderBeam, AntdwcMasonry} from './effects';
 import {AntdwcListy} from './listy';
-import {AntdwcAnchor, AntdwcFloatButton, AntdwcFloatButtonBackTop, AntdwcTransfer} from './navigation';
+import {AntdwcAnchor, AntdwcFloatButton, AntdwcFloatButtonBackTop, AntdwcFloatButtonGroup, AntdwcTransfer} from './navigation';
 import {AntdwcDatePicker, AntdwcRangePicker, AntdwcTimePicker, AntdwcTimeRangePicker} from './picker';
 import {AntdwcAutoComplete, AntdwcCascader, AntdwcColorPicker, AntdwcMentions} from './input-popup';
 import {AntdwcEmpty} from './empty';
@@ -198,6 +198,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-flex': AntdwcFlex,
   'antdwc-float-button': AntdwcFloatButton,
   'antdwc-float-button-back-top': AntdwcFloatButtonBackTop,
+  'antdwc-float-button-group': AntdwcFloatButtonGroup,
   'antdwc-form': AntdwcForm,
   'antdwc-form-item': AntdwcFormItem,
   'antdwc-image': AntdwcImage,
@@ -303,6 +304,7 @@ declare global {
     'antdwc-flex': InstanceType<typeof AntdwcFlex>;
     'antdwc-float-button': InstanceType<typeof AntdwcFloatButton>;
     'antdwc-float-button-back-top': InstanceType<typeof AntdwcFloatButtonBackTop>;
+    'antdwc-float-button-group': InstanceType<typeof AntdwcFloatButtonGroup>;
     'antdwc-form': InstanceType<typeof AntdwcForm>;
     'antdwc-form-item': InstanceType<typeof AntdwcFormItem>;
     'antdwc-image': InstanceType<typeof AntdwcImage>;
@@ -402,6 +404,7 @@ declare module 'vue' {
     'antdwc-flex': typeof AntdwcFlex;
     'antdwc-float-button': typeof AntdwcFloatButton;
     'antdwc-float-button-back-top': typeof AntdwcFloatButtonBackTop;
+    'antdwc-float-button-group': typeof AntdwcFloatButtonGroup;
     'antdwc-form': typeof AntdwcForm;
     'antdwc-form-item': typeof AntdwcFormItem;
     'antdwc-image': typeof AntdwcImage;

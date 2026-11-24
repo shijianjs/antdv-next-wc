@@ -261,6 +261,18 @@ flowchart LR
    的 `root` / `container` / `arrow` 三段都落在 shadow，Playwright 断言必须递归遍历 shadowRoot，
    `document.querySelector('.ant-tooltip')` 找不到气泡。`arrow` 接收 `true` / `false` /
    `{pointAtCenter: true}`，Segmented 切换时直接改 prop，不能写 attribute。
+7.27 **FloatButtonGroup 的子项必须变成 Vue 组件，不能是嵌套自定义元素。** FloatButton 的根是
+   `position: fixed`，组上下文（shape / item styles / 列表布局）只走 Vue provide；如果 child 仍是
+   `<antdwc-float-button>`，它会在自己的 shadow 里独立实例化，拿不到组上下文，宿主盒 0×0、按钮全部
+   贴到视口右下角。组配置 `cloneChildComponent: FloatButton` 把 child 直接渲染成组件；组内混有
+   BackTop 时用 `cloneChildComponents: {'antdwc-float-button-back-top': BackTop}` 按 tag 选组件。
+   变成组件后 child 的 `icon` 必须用 property（`button.icon = '?'`），写 `slot('icon')` 会落到
+   default slot 而不是图标插槽；`cloneProps` 要点名 `icon/type/shape/content/badge/tooltip/classes/styles/
+   visibilityHeight/target/showProgress`，否则 property 在克隆时丢失。组和 BackTop 的宿主仍是 0×0，
+   Playwright 要进 shadowRoot 取 `.ant-float-btn`，点击/悬停也走 `getByRole('button')`，不要对宿主
+   本身 click。`open` 是受控 prop，`antdwc-update-open` 要写回；Switch 同理必须写回 `checked`，
+   只改状态变量不写回的话第二次点击会一直 emit `false`。BackTop 的 `target` 指向舞台时，把 BackTop
+   放在滚动容器外层 shell、`styles.root` 用 absolute，滚动内容就不会把按钮一起滚走。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

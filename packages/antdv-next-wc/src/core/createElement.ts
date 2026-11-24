@@ -61,6 +61,12 @@ export interface AntdwcElementOptions {
    */
   cloneChildComponent?: Component;
   /**
+   * Per-tag override for `cloneChildComponent`. A group may hold more than one
+   * child component type (FloatButton plus FloatButton.BackTop); the tag name
+   * selects the Vue component used for that child.
+   */
+  cloneChildComponents?: Record<string, Component>;
+  /**
    * Props copied from each light-DOM child when `cloneDefaultChildren` is on.
    * Attributes already survive cloning; programmatic props such as an antd
    * component's `styles` object do not, because cloneNode only reads attrs.
@@ -395,6 +401,7 @@ function cloneNode(
   node: ChildNode,
   wrapper?: Component,
   cloneProps?: string[],
+  components?: Record<string, Component>,
 ): VNode | string | null {
   if (node.nodeType === Node.TEXT_NODE) {
     return node.textContent?.trim() ? node.textContent : null;
@@ -410,10 +417,11 @@ function cloneNode(
     if (value !== undefined) props[name] = value;
   }
   const children = Array.from(el.childNodes)
-    .map(child => cloneNode(child, undefined, cloneProps))
+    .map(child => cloneNode(child, undefined, cloneProps, components))
     .filter((child): child is VNode | string => child !== null);
-  if (wrapper) {
-    return h(wrapper, props, {default: () => children});
+  const component = components?.[el.tagName.toLowerCase()] ?? wrapper;
+  if (component) {
+    return h(component, props, {default: () => children});
   }
   return h(el.tagName.toLowerCase(), props, children);
 }
@@ -531,7 +539,7 @@ export function defineAntdwcElement<C extends Component>(
           if (name === 'default' && options.cloneDefaultChildren) {
             slotArgs[name] = () =>
               Array.from(host.childNodes as ChildNode[])
-                .map(node => cloneNode(node, options.cloneChildComponent, options.cloneProps))
+                .map(node => cloneNode(node, options.cloneChildComponent, options.cloneProps, options.cloneChildComponents))
                 .filter((child): child is VNode | string => child !== null);
             continue;
           }

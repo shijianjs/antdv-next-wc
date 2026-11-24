@@ -1,0 +1,86 @@
+.float-button-stage {
+  position: relative;
+  height: 260px;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px dashed var(--docs-border);
+  border-radius: 8px;
+  background: var(--docs-surface);
+}
+
+.float-button-stage-note {
+  color: var(--docs-text-secondary);
+  font-size: 13px;
+}
+
+.float-button-scroll-shell {
+  position: relative;
+  height: 260px;
+  overflow: hidden;
+  border: 1px dashed var(--docs-border);
+  border-radius: 8px;
+  background: var(--docs-surface);
+}
+
+.float-button-scroll {
+  position: relative;
+  height: 100%;
+  overflow: auto;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.float-button-scroll-body {
+  height: 900px;
+  padding: 16px;
+  color: var(--docs-text-secondary);
+  font-size: 13px;
+}
+
+.float-button-placement-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  height: 280px;
+  border: 1px dashed var(--docs-border);
+  border-radius: 8px;
+  background: var(--docs-surface);
+}
+
+.float-button-placement-box {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  border: 1px dashed var(--docs-border);
+  border-radius: 8px;
+}
+
+.float-button-controlled-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--docs-text-secondary);
+  font-size: 13px;
+}
+
+.float-button-group-stage {
+  position: relative;
+  height: 320px;
+  overflow: hidden;
+  border: 1px dashed var(--docs-border);
+  border-radius: 8px;
+  background: var(--docs-surface);
+}
+
+.float-button-scroll-hint {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 12px;
+  background: var(--docs-surface);
+  color: var(--docs-text-secondary);
+  font-size: 12px;
+}

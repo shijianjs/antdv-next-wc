@@ -27,6 +27,23 @@
     "style-calss",
     "_semantic"
   ],
+  "float-button": [
+    "basic",
+    "type",
+    "shape",
+    "content",
+    "tooltip",
+    "group",
+    "group-menu",
+    "controlled",
+    "placement",
+    "back-top",
+    "progress-ring",
+    "badge",
+    "style-class",
+    "_semantic",
+    "_semantic_group"
+  ],
   "flex": [
     "basic",
     "align",
