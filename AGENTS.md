@@ -385,6 +385,15 @@ flowchart LR
   `itemRender` / `showUploadList.extra` 这类返回 VNode 的函数穿不过 CE 边界：降级为默认图标或字符串
   （`downloadIcon: 'Download'`），自定义列表排序用显式按钮改 `fileList`。`classes` 只落在 shadow 内，
   视觉走 `styles.item` 或宿主 class；`ConfigProvider` 的 Upload token 未暴露。
+7.39 **Form 的字段注册是显式的，动态字段必须重新 `connectFields`。** `antdwc-form` 只持有 controller；
+  `antdwc-form-item` 用 `item.controller` 注册，controller 就绪时发 `antdwc-controller-ready`。demo 的
+  `form()` 只挑直接 `ANTDWC-FORM-ITEM` 子节点注册，alert / pre / 普通按钮不能混进去；Form.List 不存在时
+  用真实 DOM 增删，增删后重编号 `names[i]` 并对新 item 调 `connectFields(host, item)`。Vue 的
+  `form.setFieldsValue` 没有对应方法，改成对控件派发 `antdwc-update-value` / `antdwc-update-checked`；
+  `validateOnly()` 会跑规则但恢复 `errors` / `validating`，不绘制错误。规则里带 `required` 时
+  `field()` 同步 `item.required = true`，否则标签不会出现星号。弹窗表单必须
+  `modal.focusable = {trap: false}`，否则焦点被 `.ant-modal-close` 扣住、键盘输入进不去；空
+  input/password/textarea 不要写 `value=''`，否则弹窗重渲染会清掉用户输入。
 
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`

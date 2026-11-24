@@ -341,6 +341,16 @@ const FormItemBridge = defineComponent({
       return ok;
     }
 
+    async function validateOnly(): Promise<boolean> {
+      const previousErrors = [...errors.value];
+      const previousValidating = validating.value;
+      const ok = await validate();
+      errors.value = previousErrors;
+      validating.value = previousValidating;
+      syncControlStatus();
+      return ok;
+    }
+
     function reset(): void {
       value.value = initialValue.value;
       errors.value = [];
@@ -385,6 +395,7 @@ const FormItemBridge = defineComponent({
     };
 
     Object.defineProperty(host, 'validate', {configurable: true, value: () => validate()});
+    Object.defineProperty(host, 'validateOnly', {configurable: true, value: () => validateOnly()});
     Object.defineProperty(host, 'reset', {configurable: true, value: reset});
     Object.defineProperty(host, 'getValue', {configurable: true, value: () => value.value});
     Object.defineProperty(host, 'getErrors', {

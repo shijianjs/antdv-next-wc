@@ -22,6 +22,7 @@ import { dropdownDemos } from './dropdown'
 import { emptyDemos } from './empty'
 import { floatButtonDemos } from './float-button'
 import { flexDemos } from './flex'
+import { formDemos } from './form'
 import { gridDemos } from './grid'
 import { iconDemos } from './icon'
 import { inputDemos } from './input'
@@ -93,6 +94,7 @@ const demos = [
   ...emptyDemos,
   ...flexDemos,
   ...floatButtonDemos,
+  ...formDemos,
   ...gridDemos,
   ...iconDemos,
   ...inputDemos,

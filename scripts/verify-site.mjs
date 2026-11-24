@@ -1055,6 +1055,168 @@ try {
   if (!uploadProgressText?.includes('62%')) throw new Error(`upload progress format missing: ${uploadProgressText}`)
   await uploadPanels.nth(0).screenshot({path: 'docs/build/upload-basic.png'})
 
+  await page.goto(`${base}#/components/form`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(800)
+  const formPage = await page.evaluate(() => ({
+    demos: document.querySelectorAll('antdwc-card.demo-panel').length,
+    forms: document.querySelectorAll('antdwc-form').length,
+    items: document.querySelectorAll('antdwc-form-item').length,
+    controllers: [...document.querySelectorAll('antdwc-form')].filter(form => form.controller).length,
+    errors: [...document.querySelectorAll('.demo-code-editor')].flatMap(editor => {
+      const value = editor.value ?? ''
+      try {
+        new Function(value)
+        return []
+      } catch (error) {
+        return [`${editor.closest('.demo-panel')?.querySelector('.demo-panel-title')?.textContent}: ${error.message}`]
+      }
+    }),
+  }))
+  console.log('form', JSON.stringify(formPage))
+  if (formPage.demos !== 45) throw new Error(`expected 45 form demos, got ${formPage.demos}`)
+  if (formPage.errors.length) throw new Error(`form demos do not parse:\n${formPage.errors.join('\n')}`)
+  if (formPage.forms < 45) throw new Error(`expected at least 45 form hosts, got ${formPage.forms}`)
+  if (formPage.items < 150) throw new Error(`expected at least 150 form items, got ${formPage.items}`)
+  if (formPage.controllers < 40) throw new Error(`form controllers missing: ${formPage.controllers}`)
+
+  const formPanels = page.locator('antdwc-card.demo-panel')
+  const formOutput = panel => panel.locator('pre.form-demo-output').last().textContent()
+  const requiredMark = await formPanels
+    .nth(0)
+    .locator('antdwc-form-item')
+    .first()
+    .evaluate(item => ({
+      required: item.required,
+      label: Boolean(item.shadowRoot?.querySelector('.ant-form-item-required')),
+    }))
+  console.log('form required', JSON.stringify(requiredMark))
+  if (!requiredMark.required || !requiredMark.label) {
+    throw new Error(`required rule did not mark the label: ${JSON.stringify(requiredMark)}`)
+  }
+
+  const formBasic = formPanels.nth(0)
+  await formBasic.getByText('Submit', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const formBasicInvalid = await formOutput(formBasic)
+  if (!formBasicInvalid.includes('invalid') || !formBasicInvalid.includes('Please input your username!')) {
+    throw new Error(`form basic did not reject empty fields: ${formBasicInvalid}`)
+  }
+  await formBasic.locator('antdwc-input input').first().fill('demo')
+  await formBasic.locator('antdwc-input-password input').fill('secret')
+  await page.waitForTimeout(200)
+  await formBasic.getByText('Submit', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const formBasicValid = await formOutput(formBasic)
+  console.log('form basic', JSON.stringify({invalid: formBasicInvalid.includes('Please input'), valid: formBasicValid.includes('"username": "demo"')}))
+  if (!formBasicValid.includes('"username": "demo"') || !formBasicValid.includes('"password": "secret"')) {
+    throw new Error(`form basic did not submit values: ${formBasicValid}`)
+  }
+
+  const formHooks = formPanels.nth(1)
+  await formHooks.getByText('Fill form', {exact: true}).click()
+  await page.waitForTimeout(200)
+  const formHooksNote = await formHooks.locator('antdwc-input input').first().inputValue()
+  await formHooks.getByText('Submit', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const formHooksOutput = await formOutput(formHooks)
+  console.log('form hooks', JSON.stringify({note: formHooksNote, values: formHooksOutput.includes('"gender": "male"')}))
+  if (formHooksNote !== 'Hi, man!') throw new Error(`fill form did not update note: ${formHooksNote}`)
+  if (!formHooksOutput.includes('"gender": "male"')) throw new Error(`fill form did not submit gender: ${formHooksOutput}`)
+
+  const formValidateOnly = formPanels.nth(15)
+  await formValidateOnly.getByText('Validate Only', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const formValidateOnlyOutput = await formOutput(formValidateOnly)
+  const formValidateOnlyError = await formValidateOnly
+    .locator('antdwc-form-item')
+    .first()
+    .evaluate(item => Boolean(item.shadowRoot?.querySelector('.ant-form-item-has-error, .ant-form-item-explain-error')))
+  console.log('form validate-only', JSON.stringify({output: formValidateOnlyOutput, painted: formValidateOnlyError}))
+  if (!formValidateOnlyOutput.includes('Validate only failed') || formValidateOnlyError) {
+    throw new Error(`validateOnly painted errors or missed failure: ${formValidateOnlyOutput}`)
+  }
+
+  const formDynamic = formPanels.nth(19)
+  const formDynamicBefore = await formDynamic.locator('antdwc-form-item').count()
+  await formDynamic.getByText('+ Add field', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const formDynamicAfter = await formDynamic.locator('antdwc-form-item').count()
+  console.log('form dynamic', JSON.stringify({before: formDynamicBefore, after: formDynamicAfter}))
+  if (formDynamicAfter !== formDynamicBefore + 1) throw new Error('dynamic form item did not add a field')
+
+  const formSearch = formPanels.nth(30)
+  const searchBefore = await formSearch.locator('antdwc-form-item').count()
+  await formSearch.getByText('Expand', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const searchExpanded = await formSearch.locator('antdwc-form-item').count()
+  await formSearch.getByText('Collapse', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const searchCollapsed = await formSearch.locator('antdwc-form-item').count()
+  await formSearch.getByText('Search', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const searchOutput = await formOutput(formSearch)
+  console.log('form search', JSON.stringify({before: searchBefore, expanded: searchExpanded, collapsed: searchCollapsed, invalid: searchOutput.includes('invalid')}))
+  if (searchBefore !== 6 || searchExpanded !== 10 || searchCollapsed !== 6) {
+    throw new Error(`advanced search field counts drifted: ${searchBefore}/${searchExpanded}/${searchCollapsed}`)
+  }
+  if (!searchOutput.includes('invalid')) throw new Error(`advanced search accepted empty fields: ${searchOutput}`)
+
+  const formContext = formPanels.nth(26)
+  await formContext.getByText('Add User', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const contextModal = formContext.locator('antdwc-modal')
+  await contextModal.locator('antdwc-input input').fill('Alice')
+  await contextModal.locator('antdwc-input-number input').fill('30')
+  await page.waitForTimeout(200)
+  await contextModal.getByText('Create', {exact: true}).click()
+  await page.waitForTimeout(400)
+  const contextState = {
+    open: await contextModal.evaluate(modal => Boolean(modal.open)),
+    hasUser: (await formContext.innerText()).includes('Alice - 30'),
+  }
+  console.log('form context', JSON.stringify(contextState))
+  if (contextState.open || !contextState.hasUser) {
+    throw new Error(`modal form did not append the user: ${JSON.stringify(contextState)}`)
+  }
+
+  const formDynamicRule = formPanels.nth(35)
+  await formDynamicRule.locator('antdwc-checkbox').click()
+  await page.waitForTimeout(200)
+  await formDynamicRule.getByText('Check', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const formDynamicRuleOutput = await formOutput(formDynamicRule)
+  console.log('form dynamic rule', JSON.stringify({output: formDynamicRuleOutput.slice(0, 80)}))
+  if (!formDynamicRuleOutput.includes('Please input your nickname')) {
+    throw new Error(`dynamic rule did not pick up nickname: ${formDynamicRuleOutput}`)
+  }
+
+  await formPanels.nth(39).getByText('Submit', {exact: true}).click()
+  await page.waitForTimeout(300)
+  const formOtherOutput = await formOutput(formPanels.nth(39))
+  console.log('form other controls', JSON.stringify({invalid: formOtherOutput.includes('Please select your country!')}))
+  if (!formOtherOutput.includes('invalid') || !formOtherOutput.includes('Please select your country!')) {
+    throw new Error(`validate-other did not reject empty select: ${formOtherOutput}`)
+  }
+
+  const formStyleHost = await formPanels.nth(40).locator('antdwc-form').first().evaluate(host => ({
+    className: host.className,
+    border: getComputedStyle(host).borderTopWidth,
+  }))
+  const formSemantic = await formPanels.nth(44).locator('antdwc-form').evaluate(host => ({
+    className: host.className,
+    items: [...host.querySelectorAll('antdwc-form-item')].map(item => item.className),
+  }))
+  console.log('form style', JSON.stringify({style: formStyleHost, semantic: formSemantic.items.length}))
+  if (!formStyleHost.className.includes('form-demo-root')) throw new Error('style-class form host class missing')
+  if (!formSemantic.className.includes('form-semantic-root') || formSemantic.items.length !== 2) {
+    throw new Error(`semantic form classes missing: ${JSON.stringify(formSemantic)}`)
+  }
+
+  await formPanels.nth(0).screenshot({path: 'docs/build/form-basic.png'})
+  await formPanels.nth(9).screenshot({path: 'docs/build/form-required.png'})
+  await formPanels.nth(21).screenshot({path: 'docs/build/form-complex.png'})
+  await formPanels.nth(44).screenshot({path: 'docs/build/form-semantic.png'})
+
   await page.goto(`${base}#/components/typography`, {waitUntil: 'networkidle'})
   await page.waitForTimeout(700)
   const typographies = await page.evaluate(() => {

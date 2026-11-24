@@ -6,7 +6,7 @@ Framework-agnostic **Web Components** built from
 [antdv-next](https://github.com/antdv-next/antdv-next) (Ant Design Vue). No Vue, no framework —
 `<antdwc-button>`, `<antdwc-select>` and friends work in plain DOM, React, Svelte, Kotlin/JS alike.
 
-> Local experiment: 67 of the 70 upstream component directories are covered (65 tag families plus the
+> Local experiment: 68 of the 70 upstream component directories are covered (66 tag families plus the
 > message / notification services); not published to npm yet.
 
 ## Why
@@ -168,7 +168,7 @@ create<K extends keyof HTMLElementTagNameMap>(
 `packages/antdv-next-wc/src/elements/index.ts`, so element instances carry real prop types. There is
 no `el(tag: string, ...)` overload and no pile of small setters; slots use `slot(name, ...children)`.
 
-845 official demos are migrated, and 67 components have complete demo coverage; 68 components are wrapped as custom elements. Per-component counts live in
+890 official demos are migrated, and 68 components have complete demo coverage; 68 components are wrapped as custom elements. Per-component counts live in
 [docs/development/coverage.md](docs/development/coverage.md) (Chinese). Remaining entries stay listed with a
 “not migrated yet” note and a link to their Vue source. See [site/README.md](site/README.md) for the
 migration workflow and directory conventions.
