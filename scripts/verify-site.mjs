@@ -3965,6 +3965,264 @@ try {
   console.log('segmented run', JSON.stringify({errors: segmentedRunErrors}))
   if (segmentedRunErrors.length) throw new Error(`segmented playground failed:\n${segmentedRunErrors.join('\n')}`)
 
+  await page.goto(`${base}#/components/tour`, {waitUntil: 'networkidle'})
+  await page.waitForFunction(() => document.querySelectorAll('antdwc-card.demo-panel').length === 9, null, {timeout: 30000})
+  await page.waitForTimeout(500)
+  const tourPanels = page.locator('antdwc-card.demo-panel')
+  const tourPanelCount = await tourPanels.count()
+  const tourInitial = await page.evaluate(() => ({
+    panels: document.querySelectorAll('antdwc-card.demo-panel').length,
+    hosts: document.querySelectorAll('antdwc-tour').length,
+    open: [...document.querySelectorAll('antdwc-tour')].map(host => host.open),
+    sections: [...document.querySelectorAll('antdwc-tour')].reduce((sum, host) => sum + (host.shadowRoot?.querySelectorAll('.ant-tour').length ?? 0), 0),
+    styles: [...document.querySelectorAll('antdwc-card.demo-panel *')].filter(el => el.style.length > 0).length,
+  }))
+  console.log('tour initial', JSON.stringify(tourInitial))
+  if (tourPanelCount !== 9 || tourInitial.hosts !== 10 || tourInitial.sections !== 0
+    || tourInitial.open.some(open => open !== false) || tourInitial.styles !== 0) {
+    throw new Error(`tour initial state is wrong: ${JSON.stringify({tourPanelCount, ...tourInitial})}`)
+  }
+
+  const tourOpen = (index, text) => page.evaluate(({index, text}) => {
+    const host = document.querySelectorAll('antdwc-tour')[index]
+    const panel = host?.parentElement?.closest('antdwc-card')
+    const buttons = [...(panel?.querySelectorAll('antdwc-button') ?? [])]
+    const button = buttons.find(node => node.textContent?.trim() === text)
+    button?.click()
+    return Boolean(button)
+  }, {index, text})
+  const tourNext = index => page.evaluate(index => {
+    const shadow = document.querySelectorAll('antdwc-tour')[index]?.shadowRoot
+    shadow?.querySelector('.ant-tour-next-btn')?.click()
+  }, index)
+  const tourClose = index => page.evaluate(index => {
+    const shadow = document.querySelectorAll('antdwc-tour')[index]?.shadowRoot
+    shadow?.querySelector('.ant-tour-close')?.click()
+  }, index)
+  const tourState = index => page.evaluate(index => {
+    const host = document.querySelectorAll('antdwc-tour')[index]
+    const shadow = host?.shadowRoot
+    const section = shadow?.querySelector('.ant-tour')
+    const rect = node => node?.getBoundingClientRect().toJSON()
+    return {
+      open: host?.open,
+      current: host?.current,
+      section: rect(section),
+      width: section ? getComputedStyle(section).width : null,
+      text: section?.textContent,
+      root: shadow?.querySelector('.ant-tour')?.className,
+      actions: [...(shadow?.querySelectorAll('.ant-tour-actions button') ?? [])].map(node => node.textContent),
+      indicators: shadow?.querySelector('.ant-tour-indicators')?.textContent,
+      activeIndicators: shadow?.querySelectorAll('.ant-tour-indicator-active').length,
+      cover: rect(shadow?.querySelector('.ant-tour-cover')),
+      maskSvg: shadow?.querySelectorAll('.ant-tour-mask svg').length,
+      maskFill: shadow?.querySelector('.ant-tour-mask svg rect[mask]')?.getAttribute('fill') ?? null,
+    }
+  }, index)
+
+  if (!await tourOpen(0, 'Begin Tour')) throw new Error('tour basic open button missing')
+  await page.waitForTimeout(350)
+  const tourBasic = await tourState(0)
+  console.log('tour basic', JSON.stringify(tourBasic))
+  if (tourBasic.open !== true || tourBasic.width !== '520px' || !tourBasic.cover || tourBasic.cover.width !== 520
+    || !tourBasic.text?.includes('Upload File') || !tourBasic.actions?.includes('Next')) {
+    throw new Error(`tour basic is wrong: ${JSON.stringify(tourBasic)}`)
+  }
+  await page.screenshot({path: 'docs/build/site-tour.png', fullPage: false})
+  await tourNext(0)
+  await page.waitForTimeout(250)
+  const tourBasicStep2 = await tourState(0)
+  console.log('tour basic step2', JSON.stringify(tourBasicStep2))
+  if (!tourBasicStep2.text?.includes('Save') || tourBasicStep2.actions?.join('|') !== 'Previous|Next'
+    || tourBasicStep2.activeIndicators !== 1) {
+    throw new Error(`tour basic step2 is wrong: ${JSON.stringify(tourBasicStep2)}`)
+  }
+  await tourClose(0)
+  await page.waitForTimeout(250)
+  if ((await tourState(0)).open !== false) throw new Error('tour basic did not close')
+
+  if (!await tourOpen(5, 'Begin Tour')) throw new Error('tour actions open button missing')
+  await page.waitForTimeout(300)
+  const tourActions = await tourState(5)
+  console.log('tour actions', JSON.stringify(tourActions))
+  if (tourActions.open !== true || !tourActions.text?.includes('Skip')) {
+    throw new Error(`tour actions render is wrong: ${JSON.stringify(tourActions)}`)
+  }
+  const skipClicked = await page.evaluate(() => {
+    const shadow = document.querySelectorAll('antdwc-tour')[5]?.shadowRoot
+    const skip = shadow?.querySelector('.ant-tour-actions antdwc-button')
+    const button = skip?.shadowRoot?.querySelector('button')
+    button?.click()
+    return Boolean(button)
+  })
+  await page.waitForTimeout(250)
+  if (!skipClicked || (await tourState(5)).open !== false) throw new Error('tour actions Skip did not close')
+  await tourOpen(5, 'Begin Tour')
+  await page.waitForTimeout(250)
+  await page.evaluate(() => { document.querySelectorAll('antdwc-tour')[5].current = 2 })
+  await page.waitForTimeout(300)
+  const tourActionsLast = await tourState(5)
+  console.log('tour actions last', JSON.stringify(tourActionsLast))
+  if (tourActionsLast.text?.includes('Skip') || tourActionsLast.actions?.join('|') !== 'Previous|Finish') {
+    throw new Error(`tour actions last step is wrong: ${JSON.stringify(tourActionsLast)}`)
+  }
+  await tourClose(5)
+
+  if (!await tourOpen(4, 'Begin Tour')) throw new Error('tour indicator open button missing')
+  await page.waitForTimeout(300)
+  const tourIndicator1 = await tourState(4)
+  await tourNext(4)
+  await page.waitForTimeout(250)
+  const tourIndicator2 = await tourState(4)
+  console.log('tour indicator', JSON.stringify({step1: tourIndicator1.indicators, step2: tourIndicator2.indicators}))
+  if (tourIndicator1.indicators?.trim() !== '1 / 3' || tourIndicator2.indicators?.trim() !== '2 / 3') {
+    throw new Error(`tour indicator render is wrong: ${JSON.stringify([tourIndicator1.indicators, tourIndicator2.indicators])}`)
+  }
+  await tourClose(4)
+
+  if (!await tourOpen(3, 'Begin Tour')) throw new Error('tour mask open button missing')
+  await page.waitForTimeout(300)
+  const tourMask1 = await tourState(3)
+  await page.screenshot({path: 'docs/build/tour-mask.png'})
+  await tourNext(3)
+  await page.waitForTimeout(300)
+  const tourMask2 = await tourState(3)
+  await tourNext(3)
+  await page.waitForTimeout(300)
+  const tourMask3 = await tourState(3)
+  console.log('tour mask', JSON.stringify({step1: tourMask1.maskFill, step2: tourMask2.maskFill, step3: tourMask3.maskSvg}))
+  if (!tourMask1.maskFill?.includes('80, 255, 255') || !tourMask2.maskFill?.includes('40, 0, 255') || tourMask3.maskSvg !== 0) {
+    throw new Error(`tour mask styles are wrong: ${JSON.stringify([tourMask1.maskFill, tourMask2.maskFill, tourMask3.maskSvg])}`)
+  }
+  await page.screenshot({path: 'docs/build/tour-mask.png'})
+  await tourClose(3)
+
+  if (!await tourOpen(1, 'Begin non-modal Tour')) throw new Error('tour non-modal open button missing')
+  await page.waitForTimeout(300)
+  const tourNonModal = await tourState(1)
+  console.log('tour non-modal', JSON.stringify({root: tourNonModal.root, maskSvg: tourNonModal.maskSvg}))
+  if (tourNonModal.open !== true || !tourNonModal.root?.includes('ant-tour-primary') || tourNonModal.maskSvg !== 0) {
+    throw new Error(`tour non-modal is wrong: ${JSON.stringify(tourNonModal)}`)
+  }
+  await tourClose(1)
+
+  if (!await tourOpen(2, 'Begin Tour')) throw new Error('tour placement open button missing')
+  await page.waitForTimeout(300)
+  const tourPlacement1 = await tourState(2)
+  await tourNext(2)
+  await page.waitForTimeout(300)
+  const tourPlacement2 = await tourState(2)
+  await tourNext(2)
+  await page.waitForTimeout(300)
+  const tourPlacement3 = await tourState(2)
+  console.log('tour placement', JSON.stringify([tourPlacement1.text, tourPlacement2.text, tourPlacement3.text]))
+  if (!tourPlacement1.text?.includes('Center') || !tourPlacement2.text?.includes('Right') || !tourPlacement3.text?.includes('Top')) {
+    throw new Error(`tour placement is wrong: ${JSON.stringify([tourPlacement1.text, tourPlacement2.text, tourPlacement3.text])}`)
+  }
+  await tourClose(2)
+
+  if (!await tourOpen(6, 'Begin Tour')) throw new Error('tour gap open button missing')
+  await page.waitForTimeout(300)
+  const tourGap = await page.evaluate(() => {
+    const host = document.querySelectorAll('antdwc-tour')[6]
+    const slider = host?.parentElement?.closest('antdwc-card')?.querySelector('antdwc-slider')
+    if (slider) {
+      slider.value = 30
+      slider.dispatchEvent(new CustomEvent('antdwc-update-value', {detail: 30, bubbles: true}))
+    }
+    return {
+      open: host?.open,
+      gap: host?.gap,
+      sliders: host?.parentElement?.closest('antdwc-card')?.querySelectorAll('antdwc-slider').length,
+    }
+  })
+  await page.waitForTimeout(250)
+  console.log('tour gap', JSON.stringify(tourGap))
+  if (tourGap.open !== true || tourGap.sliders !== 4 || tourGap.gap?.radius !== 30 || tourGap.gap?.offset?.join('|') !== '2|2') {
+    throw new Error(`tour gap is wrong: ${JSON.stringify(tourGap)}`)
+  }
+  await tourClose(6)
+
+  if (!await tourOpen(7, 'Begin Tour Object')) throw new Error('tour style object button missing')
+  await page.waitForTimeout(350)
+  const tourStyleObject = await page.evaluate(() => {
+    const shadow = document.querySelectorAll('antdwc-tour')[7]?.shadowRoot
+    const section = shadow?.querySelector('.custom-tour-section')
+    return {
+      open: document.querySelectorAll('antdwc-tour')[7]?.open,
+      root: shadow?.querySelector('.custom-tour-root')?.className,
+      border: section ? getComputedStyle(section).border : null,
+      boxShadow: section ? getComputedStyle(section).boxShadow : null,
+      coverRadius: shadow?.querySelector('.ant-tour-cover') ? getComputedStyle(shadow.querySelector('.ant-tour-cover')).borderRadius : null,
+    }
+  })
+  console.log('tour style object', JSON.stringify(tourStyleObject))
+  if (tourStyleObject.open !== true || !tourStyleObject.root?.includes('custom-tour-root')
+    || !tourStyleObject.border?.includes('2px solid')
+    || !tourStyleObject.boxShadow?.includes('12px') || !tourStyleObject.coverRadius?.startsWith('12px 12px')) {
+    throw new Error(`tour style object is wrong: ${JSON.stringify(tourStyleObject)}`)
+  }
+  await tourClose(7)
+  if (!await tourOpen(8, 'Begin Tour Function')) throw new Error('tour style function button missing')
+  await page.waitForTimeout(350)
+  const tourStyleFunction = await page.evaluate(() => {
+    const host = document.querySelectorAll('antdwc-tour')[8]
+    const shadow = host?.shadowRoot
+    const section = shadow?.querySelector('.custom-tour-section')
+    const next = [...(shadow?.querySelectorAll('.ant-tour-actions button') ?? [])].find(node => node.textContent === 'Next')
+    return {
+      open: host?.open,
+      background: section ? getComputedStyle(section).backgroundColor : null,
+      nextBorder: next ? getComputedStyle(next).border : null,
+    }
+  })
+  console.log('tour style function', JSON.stringify(tourStyleFunction))
+  if (tourStyleFunction.open !== true || !tourStyleFunction.background?.includes('205, 193, 255')
+    || !tourStyleFunction.nextBorder?.includes('205, 193, 255')) {
+    throw new Error(`tour style function is wrong: ${JSON.stringify(tourStyleFunction)}`)
+  }
+  await tourClose(8)
+
+  if (!await tourOpen(9, 'Open Tour')) throw new Error('tour semantic open button missing')
+  await page.waitForTimeout(350)
+  const tourSemantic = await page.evaluate(() => {
+    const shadow = document.querySelectorAll('antdwc-tour')[9]?.shadowRoot
+    const names = ['root', 'cover', 'mask', 'section', 'footer', 'actions', 'indicator', 'indicators', 'header', 'title', 'description', 'close']
+    const section = shadow?.querySelector('.tour-semantic-section')
+    return {
+      open: document.querySelectorAll('antdwc-tour')[9]?.open,
+      classes: Object.fromEntries(names.map(name => [name, shadow?.querySelectorAll(`.tour-semantic-${name}`).length ?? 0])),
+      border: section ? getComputedStyle(section).border : null,
+    }
+  })
+  console.log('tour semantic', JSON.stringify(tourSemantic))
+  if (tourSemantic.open !== true || Object.values(tourSemantic.classes).some(count => count < 1)
+    || !tourSemantic.border?.includes('1px solid')) {
+    throw new Error(`tour semantic classes are wrong: ${JSON.stringify(tourSemantic)}`)
+  }
+  await page.screenshot({path: 'docs/build/tour-semantic.png'})
+  await tourClose(9)
+  await page.waitForTimeout(250)
+  const tourFinal = await page.evaluate(() => ({
+    open: [...document.querySelectorAll('antdwc-tour')].map(host => host.open),
+    sections: [...document.querySelectorAll('antdwc-tour')].reduce((sum, host) => sum + (host.shadowRoot?.querySelectorAll('.ant-tour').length ?? 0), 0),
+  }))
+  if (tourFinal.open.some(open => open !== false) || tourFinal.sections !== 0) {
+    throw new Error(`tour overlays did not close: ${JSON.stringify(tourFinal)}`)
+  }
+
+  const tourRunErrors = []
+  for (let index = 0; index < tourPanelCount; index += 1) {
+    const panel = tourPanels.nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(120)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) tourRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('tour run', JSON.stringify({errors: tourRunErrors}))
+  if (tourRunErrors.length) throw new Error(`tour playground failed:\n${tourRunErrors.join('\n')}`)
+
   await page.goto(`${base}#/components/collapse`, {waitUntil: 'networkidle'})
   await page.waitForSelector('antdwc-card.demo-panel')
   await page.waitForTimeout(500)

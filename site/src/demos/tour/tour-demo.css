@@ -1,0 +1,33 @@
+.tour-demo-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tour-demo-offset {
+  margin-top: 140px;
+  margin-left: 160px;
+}
+
+.tour-demo-gap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tour-demo-gap-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tour-demo-gap-label {
+  width: 120px;
+  flex: none;
+}
+
+.tour-demo-gap-slider {
+  width: 240px;
+  flex: none;
+}

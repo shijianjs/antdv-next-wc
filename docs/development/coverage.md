@@ -32,10 +32,10 @@
 | 组件目录（站点导航） | 72 |
 | 分组 | 7 |
 | 官方 `<demo>` 条目 | 947 |
-| 已迁移为纯 WC demo | 466 |
-| 未迁移 | 481 |
+| 已迁移为纯 WC demo | 475 |
+| 未迁移 | 472 |
 
-已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`auto-complete` 15/15、`badge` 15/15、`border-beam` 10/10、`breadcrumb` 9/9、`button` 15/15、`calendar` 9/9、`carousel` 6/6、`card` 14/14、`checkbox` 9/9、`collapse` 14/14、`descriptions` 10/10、`divider` 9/9、`empty` 7/7、`flex` 5/5、`float-button` 15/15、`grid` 13/13、`input` 24/24、`layout` 10/10、`masonry` 7/7、`pagination` 14/14、`popconfirm` 10/10、`popover` 9/9、`progress` 17/17、`qrcode` 12/12、`radio` 12/12、`rate` 9/9、`result` 10/10、`segmented` 13/13、`skeleton` 8/8、`splitter` 12/12、`spin` 11/11、`steps` 13/13、`statistic` 6/6、`switch` 8/8、`tag` 10/10、`timeline` 14/14、`tooltip` 12/12、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
+已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`auto-complete` 15/15、`badge` 15/15、`border-beam` 10/10、`breadcrumb` 9/9、`button` 15/15、`calendar` 9/9、`carousel` 6/6、`card` 14/14、`checkbox` 9/9、`collapse` 14/14、`descriptions` 10/10、`divider` 9/9、`empty` 7/7、`flex` 5/5、`float-button` 15/15、`grid` 13/13、`input` 24/24、`layout` 10/10、`masonry` 7/7、`pagination` 14/14、`popconfirm` 10/10、`popover` 9/9、`progress` 17/17、`qrcode` 12/12、`radio` 12/12、`rate` 9/9、`result` 10/10、`segmented` 13/13、`skeleton` 8/8、`splitter` 12/12、`spin` 11/11、`steps` 13/13、`statistic` 6/6、`switch` 8/8、`tag` 10/10、`timeline` 14/14、`tooltip` 12/12、`tour` 9/9、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
 ## 已完成（67）
@@ -239,9 +239,11 @@ flowchart LR
   需要自定义渲染时再传 `itemRender` slot。
 - `Affix`：上游 `offsetTop` 与原生只读属性 `HTMLElement.offsetTop` 同名，不能作为元素 prop。
   demo 改用 `offsetBottom`；需要在顶部吸附时，只能等后续给工厂加一个不冲突的别名。
-- `Tour`：`steps` 是 DOM property，`target` 可以直接是页面元素。面板用 `getPopupContainer` 落在宿主
-  shadow 内。dev 下 antd 会报 `trigger element and popup element should in same shadow root`（目标是
-  light DOM、面板在 shadow 内），production 无该输出，面板与文案正常。
+- `Tour`：`steps` 是 DOM property，`target` 可以直接是页面元素。`open` 缺席时上游按默认打开处理，
+  demo 必须显式写 `open = false`。面板的 `getPopupContainer` 落到宿主 shadow 内一个
+  `position: fixed; width: 0; height: 0` 的层，absolute 面板因此使用视口坐标，也不会被 demo 卡片
+  的 `overflow: hidden` 裁掉；`actionsRender` 里需要点击的按钮用 `h()`，DOM 事件不会被复制。
+  production 无警告，遮罩/位置/语义样式正常。
 - `Upload`：默认插槽是触发区；`beforeUpload` 作为 DOM property 传入并返回 `false`，离线演示也能把
   文件加进列表（verify 用 `setInputFiles` 上传 `verify.txt`）。
 

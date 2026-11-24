@@ -343,6 +343,18 @@ flowchart LR
    重新渲染。`labelRender` 里嵌 `antdwc-avatar` 这类自定义元素也能正常挂载；事件监听仍不会被复制。
    尺寸类名是 `ant-segmented-lg` / `ant-segmented-sm`，`block` 是 `ant-segmented-block`，语义类名
    `item` / `label` / `icon` 直接拼在对应节点上。
+7.34 **Tour 的弹层要放到 fixed 零尺寸层，且每个 demo 先显式 `open = false`。** `@v-c/tour` 在
+   `open` 未定义时按 `defaultOpen` 处理，默认是打开；WC 的 `open` 属性缺席就是 `undefined`，所以
+   不先写 `tour.open = false` 的话，所有 demo 会同时铺满遮罩并把页面滚动锁住。`tour.ts` 的
+   `deriveProps` 给每个宿主建一个 `position: fixed; top: 0; left: 0; width: 0; height: 0` 的
+   `data-antdwc-tour-layer`，让 Tour 的 absolute 面板坐标变成视口坐标，同时绕开 demo 卡片的
+   `overflow: hidden`；不要退回普通 `div[data-antdwc-popup]`。`actionsRender` /
+   `indicatorsRender` 仍由 `domToVNode` 适配，但需要点击的自定义按钮必须用 `h('antdwc-button',
+   {onClick}, 'Skip')`，DOM 上的事件监听不会被复制。语义 `styles` / `classes` 的 `section` 落在
+   `.ant-tour-section`（`.custom-tour-section`），不是外层 `.ant-tour`；`classes.root` 落在遮罩节点
+   `.ant-tour-mask`。遮罩颜色在 SVG 的 `rect[mask]` 的 `fill` 上，`mask=false` 时没有 `<svg>`。
+   Tour 卡片 `max-width: fit-content`，无封面步骤会收缩到内容宽度，封面图片需要显式
+   `width: 520px` 才能撑到官方 520 宽。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。

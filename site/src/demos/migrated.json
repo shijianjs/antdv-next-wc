@@ -550,5 +550,16 @@
     "with-name",
     "style-class",
     "_semantic"
+  ],
+  "tour": [
+    "basic",
+    "actions-render",
+    "gap",
+    "indicator",
+    "mask",
+    "non-modal",
+    "placement",
+    "style-class",
+    "_semantic"
   ]
 }
