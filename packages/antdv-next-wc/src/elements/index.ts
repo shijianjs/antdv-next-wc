@@ -8,7 +8,7 @@ export {AntdwcBreadcrumb} from './breadcrumb';
 export {AntdwcButton} from './button';
 export {AntdwcCard, AntdwcCardGrid, AntdwcCardMeta} from './card';
 export {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
-export {AntdwcCollapse} from './collapse';
+export {AntdwcCollapse, AntdwcCollapsePanel} from './collapse';
 export {AntdwcDescriptions} from './descriptions';
 export {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
 export {AntdwcCarousel} from './carousel';
@@ -95,7 +95,7 @@ import {AntdwcBreadcrumb} from './breadcrumb';
 import {AntdwcButton} from './button';
 import {AntdwcCard, AntdwcCardGrid, AntdwcCardMeta} from './card';
 import {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
-import {AntdwcCollapse} from './collapse';
+import {AntdwcCollapse, AntdwcCollapsePanel} from './collapse';
 import {AntdwcDescriptions} from './descriptions';
 import {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
 import {AntdwcCarousel} from './carousel';
@@ -190,6 +190,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-checkable-tag-group': AntdwcCheckableTagGroup,
   'antdwc-col': AntdwcCol,
   'antdwc-collapse': AntdwcCollapse,
+  'antdwc-collapse-panel': AntdwcCollapsePanel,
   'antdwc-color-picker': AntdwcColorPicker,
   'antdwc-date-picker': AntdwcDatePicker,
   'antdwc-descriptions': AntdwcDescriptions,
@@ -298,6 +299,7 @@ declare global {
     'antdwc-checkbox-group': InstanceType<typeof AntdwcCheckboxGroup>;
     'antdwc-col': InstanceType<typeof AntdwcCol>;
     'antdwc-collapse': InstanceType<typeof AntdwcCollapse>;
+    'antdwc-collapse-panel': InstanceType<typeof AntdwcCollapsePanel>;
     'antdwc-color-picker': InstanceType<typeof AntdwcColorPicker>;
     'antdwc-date-picker': InstanceType<typeof AntdwcDatePicker>;
     'antdwc-descriptions': InstanceType<typeof AntdwcDescriptions>;
@@ -400,6 +402,7 @@ declare module 'vue' {
     'antdwc-checkbox-group': typeof AntdwcCheckboxGroup;
     'antdwc-col': typeof AntdwcCol;
     'antdwc-collapse': typeof AntdwcCollapse;
+    'antdwc-collapse-panel': typeof AntdwcCollapsePanel;
     'antdwc-color-picker': typeof AntdwcColorPicker;
     'antdwc-date-picker': typeof AntdwcDatePicker;
     'antdwc-descriptions': typeof AntdwcDescriptions;

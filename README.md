@@ -123,7 +123,7 @@ flowchart LR
 - **复用上游运行时 props**：不手写 props 表，Vue 的 attribute → prop 解析、布尔/数字转换直接沿用。
 - **事件 `antdwc-*`**：`update:value` 归一成 `antdwc-update-value`；`composed` 穿出 shadow。
 - **复合组件用 `items` / `options`**：Tabs / Steps / Menu / Collapse / Descriptions / Timeline /
-  Breadcrumb / Select 不靠子元素收集数据。
+  Breadcrumb / Select 不靠子元素收集数据；Collapse 另支持 <antdwc-collapse-panel>，由 wrapper 克隆成\n  真实面板。
 - **布局型宿主 `display: contents`**：`antdwc-col`、`antdwc-layout-*` 让内部 `.ant-col` /
   `.ant-layout-*` 参与父级 flex 布局。
 
@@ -178,7 +178,7 @@ export const AntdwcSwitch: AntdwcElement<typeof Switch> = element('antdwc-switch
 `Record<string, unknown>` 兜底，显式写 `VueElementConstructor<Record<string, unknown>>` 说明该组件
 确实没有可用 props 类型。
 
-当前已迁移 Affix / Alert / Anchor / Avatar / Badge / BorderBeam / Breadcrumb / Button / Carousel / Card / Checkbox / Descriptions / Divider / Empty / Flex / FloatButton / Grid / Input / Layout / Masonry / Pagination / Popconfirm / Popover / Progress / QRCode / Radio / Rate / Result / Skeleton / Splitter / Spin / Steps / Statistic / Switch / Tag / Timeline / Tooltip / Typography / Watermark 的 415 个官方 demo（这三十九个组件已全量完成），其余在上游清单里带「尚未迁移」
+当前已迁移 Affix / Alert / Anchor / Avatar / Badge / BorderBeam / Breadcrumb / Button / Carousel / Card / Checkbox / Collapse / Descriptions / Divider / Empty / Flex / FloatButton / Grid / Input / Layout / Masonry / Pagination / Popconfirm / Popover / Progress / QRCode / Radio / Rate / Result / Skeleton / Splitter / Spin / Steps / Statistic / Switch / Tag / Timeline / Tooltip / Typography / Watermark 的 429 个官方 demo（这四十个组件已全量完成），其余在上游清单里带「尚未迁移」
 标记并链到 Vue 源码。迁移方式与目录约定见 [site/README.md](site/README.md)。
 
 ## 仓库

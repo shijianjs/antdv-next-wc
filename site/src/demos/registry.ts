@@ -9,6 +9,7 @@ import { breadcrumbDemos } from './breadcrumb'
 import { buttonDemos } from './button'
 import { cardDemos } from './card'
 import { checkboxDemos } from './checkbox'
+import { collapseDemos } from './collapse'
 import { descriptionsDemos } from './descriptions'
 import { dividerDemos } from './divider'
 import { emptyDemos } from './empty'
@@ -52,6 +53,7 @@ const demos = [
   ...cardDemos,
   ...carouselDemos,
   ...checkboxDemos,
+  ...collapseDemos,
   ...descriptionsDemos,
   ...dividerDemos,
   ...emptyDemos,

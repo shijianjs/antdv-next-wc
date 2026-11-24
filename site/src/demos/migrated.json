@@ -491,5 +491,21 @@
     "no-body-debug",
     "button-alignment-debug",
     "_semantic"
+  ],
+  "collapse": [
+    "basic",
+    "size",
+    "accordion",
+    "mix",
+    "borderless",
+    "custom",
+    "icon",
+    "sfc",
+    "noarrow",
+    "extra",
+    "ghost",
+    "collapsible",
+    "style-class",
+    "_semantic"
   ]
 }

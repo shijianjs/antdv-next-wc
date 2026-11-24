@@ -1,0 +1,21 @@
+.collapse-demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.collapse-demo-stage {
+  width: 100%;
+  padding: 20px;
+  border-radius: 8px;
+  background: rgb(245, 245, 245);
+}
+
+.demo-collapse-root {
+  border-radius: 8px;
+}
+
+.collapse-demo-status {
+  color: rgba(0, 0, 0, 0.65);
+}

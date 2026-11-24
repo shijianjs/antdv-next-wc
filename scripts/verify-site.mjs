@@ -3273,6 +3273,124 @@ try {
   await cardPanels.nth(11).screenshot({path: 'docs/build/card-no-body.png'})
   await cardPanels.nth(13).screenshot({path: 'docs/build/card-semantic.png'})
 
+  await page.goto(`${base}#/components/collapse`, {waitUntil: 'networkidle'})
+  await page.waitForSelector('antdwc-card.demo-panel')
+  await page.waitForTimeout(500)
+  const collapsePanels = page.locator('antdwc-card.demo-panel')
+  const collapseCount = await collapsePanels.count()
+  const collapseState = await page.evaluate(() => ({
+    collapses: document.querySelectorAll('.demo-panel antdwc-collapse').length,
+    nestedPanels: document.querySelectorAll('.demo-panel antdwc-collapse-panel').length,
+    styles: document.querySelectorAll('#root [style]').length,
+  }))
+  console.log('collapse', JSON.stringify({panels: collapseCount, ...collapseState}))
+  if (collapseCount !== 14 || collapseState.collapses !== 20 || collapseState.nestedPanels !== 6
+    || collapseState.styles !== 0) {
+    throw new Error(`collapse page state is wrong: ${JSON.stringify({panels: collapseCount, ...collapseState})}`)
+  }
+
+  const collapseBasic = collapsePanels.first().locator('antdwc-collapse')
+  await collapseBasic.locator('.ant-collapse-header').nth(1).click()
+  await page.waitForTimeout(200)
+  const collapseBasicActive = await collapseBasic.locator('.ant-collapse-item-active').count()
+  console.log('collapse basic', JSON.stringify(collapseBasicActive))
+  if (collapseBasicActive !== 2) throw new Error(`collapse basic did not expand a second panel: ${collapseBasicActive}`)
+
+  const collapseAccordion = collapsePanels.nth(2).locator('antdwc-collapse')
+  await collapseAccordion.locator('.ant-collapse-header').nth(1).click()
+  await page.waitForTimeout(200)
+  const collapseAccordionActive = await collapseAccordion.locator('.ant-collapse-item-active').count()
+  console.log('collapse accordion', JSON.stringify(collapseAccordionActive))
+  if (collapseAccordionActive !== 1) throw new Error(`collapse accordion opened more than one panel: ${collapseAccordionActive}`)
+
+  const collapseSfc = collapsePanels.nth(7)
+  await collapseSfc.locator('antdwc-collapse .ant-collapse-header').nth(1).click()
+  await page.waitForTimeout(250)
+  const collapseSfcState = await collapseSfc.evaluate(panel => {
+    const host = panel.querySelector('antdwc-collapse')
+    return {
+      activeKey: host?.activeKey,
+      active: host?.shadowRoot?.querySelectorAll('.ant-collapse-item-active').length,
+    }
+  })
+  console.log('collapse sfc', JSON.stringify(collapseSfcState))
+  if (collapseSfcState.activeKey?.join(',') !== '1,2' || collapseSfcState.active !== 2) {
+    throw new Error(`collapse sfc panel did not write back activeKey: ${JSON.stringify(collapseSfcState)}`)
+  }
+
+  const collapseExtra = collapsePanels.nth(9)
+  await collapseExtra.evaluate(panel => {
+    const select = panel.querySelector('antdwc-select')
+    select?.dispatchEvent(new CustomEvent('antdwc-update-value', {detail: 'end', bubbles: true, composed: true}))
+  })
+  await page.waitForTimeout(200)
+  const collapsePlacement = await collapseExtra.evaluate(panel =>
+    panel.querySelector('antdwc-collapse')?.expandIconPlacement)
+  console.log('collapse extra', JSON.stringify(collapsePlacement))
+  if (collapsePlacement !== 'end') throw new Error(`collapse extra placement did not update: ${collapsePlacement}`)
+
+  const collapseIconOnly = collapsePanels.nth(11).locator('antdwc-collapse').nth(1)
+  await collapseIconOnly.locator('.ant-collapse-title').click()
+  await page.waitForTimeout(150)
+  const collapseTitleClick = await collapseIconOnly.locator('.ant-collapse-item-active').count()
+  await collapseIconOnly.locator('.ant-collapse-expand-icon').click()
+  await page.waitForTimeout(150)
+  const collapseIconClick = await collapseIconOnly.locator('.ant-collapse-item-active').count()
+  const collapseDisabled = collapsePanels.nth(11).locator('antdwc-collapse').nth(2)
+  await collapseDisabled.locator('.ant-collapse-expand-icon').click({force: true})
+  await page.waitForTimeout(150)
+  const collapseDisabledActive = await collapseDisabled.locator('.ant-collapse-item-active').count()
+  console.log('collapse collapsible', JSON.stringify({title: collapseTitleClick, icon: collapseIconClick, disabled: collapseDisabledActive}))
+  if (collapseTitleClick !== 1 || collapseIconClick !== 0 || collapseDisabledActive !== 0) {
+    throw new Error(`collapse collapsible trigger area is wrong: ${JSON.stringify({title: collapseTitleClick, icon: collapseIconClick, disabled: collapseDisabledActive})}`)
+  }
+
+  const collapseSemantic = await collapsePanels.nth(13).evaluate(panel => {
+    const root = panel.querySelector('antdwc-collapse')?.shadowRoot
+    const style = (selector, prop) => {
+      const node = root?.querySelector(selector)
+      return node ? getComputedStyle(node)[prop] : ''
+    }
+    return {
+      root: style('.ant-collapse', 'backgroundColor'),
+      header: style('.ant-collapse-header', 'backgroundColor'),
+      title: style('.ant-collapse-title', 'color'),
+      body: style('.ant-collapse-body', 'backgroundColor'),
+    }
+  })
+  console.log('collapse semantic', JSON.stringify(collapseSemantic))
+  if (!collapseSemantic.root.includes('230, 244, 255') || !collapseSemantic.header.includes('246, 255, 237')
+    || !collapseSemantic.title.includes('167, 170, 225') || !collapseSemantic.body.includes('249, 240, 255')) {
+    throw new Error(`collapse semantic styles are wrong: ${JSON.stringify(collapseSemantic)}`)
+  }
+
+  const collapseErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (collapseErrors.length) throw new Error(`collapse demos do not parse:\n${collapseErrors.join('\n')}`)
+  const collapseRunErrors = []
+  for (let index = 0; index < collapseCount; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) collapseRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('collapse run', JSON.stringify({errors: collapseRunErrors}))
+  if (collapseRunErrors.length) throw new Error(`collapse playground failed:\n${collapseRunErrors.join('\n')}`)
+  await collapsePanels.first().screenshot({path: 'docs/build/collapse-basic.png'})
+  await collapsePanels.nth(5).screenshot({path: 'docs/build/collapse-custom.png'})
+  await collapsePanels.nth(9).screenshot({path: 'docs/build/collapse-extra.png'})
+  await collapsePanels.nth(13).screenshot({path: 'docs/build/collapse-semantic.png'})
+
   await page.goto(`${base}#/components/splitter`, {waitUntil: 'networkidle'})
   await page.waitForSelector('antdwc-card.demo-panel')
   await page.waitForTimeout(400)

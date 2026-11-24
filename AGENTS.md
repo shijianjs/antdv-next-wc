@@ -295,6 +295,14 @@ flowchart LR
    `slot('cover')` 里仍是 light DOM，页面的 `.card-demo-cover {width:100%}` 能限制原始大图；tabs 卡片
    要受控撑满时，卡片宿主所在 flex 容器用 `align-items: stretch`，再给 `styles.root.width='100%'`，
    只设后者时宿主被 shrink-to-fit，标题和 extra 会挤在一起。
+7.30 **Collapse 的 `items` 能走 property，`<antdwc-collapse-panel>` 必须克隆成真实组件。** 面板的展开状态
+   来自 Collapse 的 `provide`，跨自定义元素边界就断，所以 `antdwc-collapse` 开
+   `cloneDefaultChildren` + `cloneChildComponent: CollapsePanel`，并把 `header/extra/showArrow/
+   collapsible/forceRender/classes/styles/key` 放进 `cloneProps`。克隆只保留默认 slot，`header` /
+   `extra` 的节点内容走面板 property（字符串即可），不要指望命名 slot 被复制。嵌套 Collapse 的
+   child 在克隆时只还原成裸标签，因此内层仍会正常 upgrade，但它的 programmatic props 不会跟着
+   复制，演示里让内层以 DOM 属性/默认展开状态自足。语义样式键是 `root/header/icon/title/body`，
+   header 文字节点是 `.ant-collapse-title`（不是 `.ant-collapse-header-title`）。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。
