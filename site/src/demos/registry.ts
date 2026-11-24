@@ -23,6 +23,7 @@ import { emptyDemos } from './empty'
 import { floatButtonDemos } from './float-button'
 import { flexDemos } from './flex'
 import { gridDemos } from './grid'
+import { iconDemos } from './icon'
 import { inputDemos } from './input'
 import { inputNumberDemos } from './input-number'
 import { layoutDemos } from './layout'
@@ -87,6 +88,7 @@ const demos = [
   ...flexDemos,
   ...floatButtonDemos,
   ...gridDemos,
+  ...iconDemos,
   ...inputDemos,
   ...inputNumberDemos,
   ...layoutDemos,

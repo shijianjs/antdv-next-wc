@@ -1,0 +1,57 @@
+.icon-demo-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 28px;
+  line-height: 1;
+  min-height: 36px;
+}
+
+.icon-demo-glyph {
+  align-items: center;
+  color: #1677ff;
+  display: inline-flex;
+  height: 1em;
+  justify-content: center;
+  width: 1em;
+}
+
+.icon-demo-spin {
+  animation: icon-demo-spin 1.2s linear infinite;
+}
+
+.icon-demo-two-tone {
+  background: linear-gradient(
+    135deg,
+    var(--icon-two-tone, #1677ff) 42%,
+    var(--icon-two-tone-secondary, #bae0ff) 58%
+  );
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.icon-demo-custom svg {
+  height: 1em;
+  width: 1em;
+}
+
+.icon-demo-iconfont {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.icon-demo-script {
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 20px;
+  width: auto;
+}
+
+@keyframes icon-demo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -6932,6 +6932,107 @@ try {
   }
   await page.screenshot({path: 'docs/build/site-select.png', fullPage: false})
 
+  await page.goto(`${base}#/components/icon`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(900)
+  const iconPage = await page.evaluate(() => ({
+    demos: Array.from(document.querySelectorAll('.demo-panel')).filter(panel => panel.querySelector('.demo-panel-title')).length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('icon', JSON.stringify(iconPage))
+  if (iconPage.demos !== 5) throw new Error(`expected 5 icon demos, got ${iconPage.demos}`)
+  if (iconPage.migration !== 0) throw new Error(`icon still has ${iconPage.migration} unmigrated block(s)`)
+  if (iconPage.errors.length) throw new Error(`icon demos do not parse:\n${iconPage.errors.join('\n')}`)
+
+  const iconPanels = page.locator('.demo-panel').filter({has: page.locator('.demo-panel-title')})
+  const iconPreview = index => iconPanels.nth(index).locator('.demo-panel-preview')
+  const iconRunErrors = []
+  for (let index = 0; index < iconPage.demos; index += 1) {
+    const panel = iconPanels.nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(120)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) iconRunErrors.push(`#${index + 1}: ${error.trim().slice(0, 500)}`)
+  }
+  console.log('icon run', JSON.stringify({errors: iconRunErrors}))
+  if (iconRunErrors.length) throw new Error(`icon code snippets do not run:\n${iconRunErrors.join('\n')}`)
+
+  const iconBasic = await iconPreview(0).evaluate(element => {
+    const glyphs = [...element.querySelectorAll('.icon-demo-glyph')]
+    return {
+      glyphs: glyphs.length,
+      labels: glyphs.map(glyph => glyph.getAttribute('aria-label')),
+      spin: glyphs.filter(glyph => getComputedStyle(glyph).animationName === 'icon-demo-spin').length,
+      rotated: glyphs.filter(glyph => glyph.style.transform === 'rotate(180deg)').length,
+    }
+  })
+  console.log('icon basic', JSON.stringify(iconBasic))
+  if (iconBasic.glyphs !== 6 || iconBasic.spin !== 1 || iconBasic.rotated !== 1 ||
+    !iconBasic.labels.includes('sync') || !iconBasic.labels.includes('smile rotated')) {
+    throw new Error(`icon basic is wrong: ${JSON.stringify(iconBasic)}`)
+  }
+
+  const iconTwoTone = await iconPreview(1).evaluate(element => ({
+    glyphs: [...element.querySelectorAll('.icon-demo-glyph')].map(glyph => ({
+      label: glyph.getAttribute('aria-label'),
+      primary: glyph.style.getPropertyValue('--icon-two-tone'),
+      background: getComputedStyle(glyph).backgroundImage,
+    })),
+  }))
+  console.log('icon two-tone', JSON.stringify(iconTwoTone))
+  if (iconTwoTone.glyphs.length !== 3 ||
+    iconTwoTone.glyphs[0].primary !== '#1677ff' ||
+    iconTwoTone.glyphs[1].primary !== '#eb2f96' ||
+    !iconTwoTone.glyphs[2].background.includes('linear-gradient')) {
+    throw new Error(`icon two-tone is wrong: ${JSON.stringify(iconTwoTone)}`)
+  }
+
+  const iconCustom = await iconPreview(2).evaluate(element => ({
+    glyphs: element.querySelectorAll('.icon-demo-glyph').length,
+    svgs: [...element.querySelectorAll('svg')].map(svg => ({
+      viewBox: svg.getAttribute('viewBox'),
+      title: svg.querySelector('title')?.textContent ?? '',
+    })),
+  }))
+  console.log('icon custom', JSON.stringify(iconCustom))
+  if (iconCustom.glyphs !== 2 || iconCustom.svgs.length !== 2 ||
+    iconCustom.svgs.some(svg => svg.viewBox !== '0 0 1024 1024') ||
+    !iconCustom.svgs.some(svg => svg.title === 'heart icon') ||
+    !iconCustom.svgs.some(svg => svg.title === 'smile icon')) {
+    throw new Error(`icon custom is wrong: ${JSON.stringify(iconCustom)}`)
+  }
+
+  const iconfont = await iconPreview(3).evaluate(element => ({
+    glyphs: [...element.querySelectorAll('.icon-demo-glyph')].map(glyph => ({
+      label: glyph.getAttribute('aria-label'),
+      color: getComputedStyle(glyph).color,
+      text: glyph.textContent,
+    })),
+  }))
+  console.log('icon iconfont', JSON.stringify(iconfont))
+  if (iconfont.glyphs.length !== 3 ||
+    !iconfont.glyphs.some(glyph => glyph.label === 'facebook' && glyph.color === 'rgb(24, 119, 242)') ||
+    !iconfont.glyphs.some(glyph => glyph.label === 'twitter' && glyph.color === 'rgb(29, 161, 242)')) {
+    throw new Error(`icon iconfont is wrong: ${JSON.stringify(iconfont)}`)
+  }
+
+  const scriptUrl = await iconPreview(4).evaluate(element => ({
+    glyphs: [...element.querySelectorAll('.icon-demo-glyph')].map(glyph => ({
+      label: glyph.getAttribute('aria-label'),
+      text: glyph.textContent,
+      width: glyph.getBoundingClientRect().width,
+    })),
+  }))
+  console.log('icon scriptUrl', JSON.stringify(scriptUrl))
+  if (scriptUrl.glyphs.length !== 4 ||
+    scriptUrl.glyphs[0].label !== 'icon-javascript' ||
+    scriptUrl.glyphs[0].width < 24 ||
+    !scriptUrl.glyphs.some(glyph => glyph.label === 'icon-python')) {
+    throw new Error(`icon scriptUrl is wrong: ${JSON.stringify(scriptUrl)}`)
+  }
+  await page.screenshot({path: 'docs/build/site-icon.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

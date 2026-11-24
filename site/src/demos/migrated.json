@@ -870,5 +870,12 @@
     "maxCount",
     "style-class",
     "_semantic"
-  ]
-}
++  ],
++  "icon": [
++    "basic",
++    "two-tone",
++    "custom",
++    "iconfont",
++    "scriptUrl"
+   ]
+ }
