@@ -3015,6 +3015,119 @@ try {
   await floatPanels.nth(12).screenshot({path: 'docs/build/float-button-style.png'})
   await floatPanels.nth(14).screenshot({path: 'docs/build/float-button-semantic-group.png'})
 
+  await page.goto(`${base}#/components/pagination`, {waitUntil: 'networkidle'})
+  await page.waitForSelector('antdwc-card.demo-panel')
+  await page.waitForTimeout(500)
+  const paginationPanels = page.locator('antdwc-card.demo-panel')
+  const paginationCount = await paginationPanels.count()
+  const paginationState = {
+    panels: paginationCount,
+    hosts: await page.locator('antdwc-pagination').count(),
+    styles: await page.evaluate(() => document.querySelectorAll('#root [style]').length),
+  }
+  console.log('pagination', JSON.stringify(paginationState))
+  if (paginationState.panels !== 14 || paginationState.hosts !== 25 || paginationState.styles !== 0) {
+    throw new Error(`pagination page state is wrong: ${JSON.stringify(paginationState)}`)
+  }
+
+  const paginationBasic = paginationPanels.first().locator('antdwc-pagination')
+  await paginationBasic.locator('.ant-pagination-item-2').click()
+  await page.waitForTimeout(200)
+  const paginationActive = await paginationBasic.evaluate(host =>
+    host.shadowRoot?.querySelector('.ant-pagination-item-active')?.textContent?.trim(),
+  )
+  console.log('pagination basic', JSON.stringify(paginationActive))
+  if (paginationActive !== '2') throw new Error(`pagination basic did not switch page: ${paginationActive}`)
+
+  const paginationControlled = paginationPanels.nth(7)
+  await paginationControlled.locator('.ant-pagination-item-4').click()
+  await page.waitForTimeout(200)
+  const paginationControlledState = await paginationControlled.evaluate(panel => ({
+    current: panel.querySelector('antdwc-pagination')?.current,
+    label: panel.querySelector('.pagination-status')?.textContent?.trim(),
+  }))
+  console.log('pagination controlled', JSON.stringify(paginationControlledState))
+  if (String(paginationControlledState.current) !== '4' || paginationControlledState.label !== 'current: 4') {
+    throw new Error(`pagination controlled write-back is wrong: ${JSON.stringify(paginationControlledState)}`)
+  }
+
+  const paginationJump = paginationPanels.nth(4)
+  const jumpInput = paginationJump.locator('antdwc-pagination').first().locator('.ant-pagination-options-quick-jumper input')
+  await jumpInput.fill('5')
+  await jumpInput.press('Enter')
+  await page.waitForTimeout(250)
+  const paginationJumpLabel = await paginationJump.locator('.pagination-status').textContent()
+  console.log('pagination jump', JSON.stringify(paginationJumpLabel))
+  if (!paginationJumpLabel?.includes('change: [5')) {
+    throw new Error(`pagination quick jumper did not emit change: ${paginationJumpLabel}`)
+  }
+
+  const paginationCustom = paginationPanels.nth(11)
+  const paginationCustomState = await paginationCustom.locator('antdwc-pagination').evaluate(host => ({
+    sizeChanger: host.shadowRoot?.querySelector('.ant-pagination-options-size-changer')?.innerHTML ?? '',
+    inputNumber: Boolean(host.shadowRoot?.querySelector('antdwc-input-number')),
+  }))
+  console.log('pagination components', JSON.stringify({inputNumber: paginationCustomState.inputNumber}))
+  if (!paginationCustomState.inputNumber) throw new Error('pagination components.sizeChanger did not render a WC tag')
+
+  const paginationStyles = await paginationPanels.nth(12).evaluate(panel => {
+    const hosts = Array.from(panel.querySelectorAll('antdwc-pagination'))
+    const item = (host, index) => host?.shadowRoot?.querySelector(`.ant-pagination-item-${index}`)
+    return {
+      round: item(hosts[0], 1) ? getComputedStyle(item(hosts[0], 1)).borderRadius : '',
+      gray: item(hosts[1], 1) ? getComputedStyle(item(hosts[1], 1)).backgroundColor : '',
+      margin: item(hosts[1], 1) ? getComputedStyle(item(hosts[1], 1)).marginInlineEnd : '',
+    }
+  })
+  console.log('pagination styles', JSON.stringify(paginationStyles))
+  if (paginationStyles.round !== '999px' || !paginationStyles.gray.includes('200, 200, 200')
+    || paginationStyles.margin !== '4px') {
+    throw new Error(`pagination object/function styles are wrong: ${JSON.stringify(paginationStyles)}`)
+  }
+
+  const paginationSemantic = await paginationPanels.nth(13).evaluate(panel => {
+    const host = panel.querySelector('antdwc-pagination')
+    const root = host?.shadowRoot?.querySelector('.pagination-semantic-root')
+    const item = host?.shadowRoot?.querySelector('.pagination-semantic-item')
+    return {
+      root: root ? getComputedStyle(root).backgroundColor : '',
+      border: root ? getComputedStyle(root).border : '',
+      item: item ? getComputedStyle(item).backgroundColor : '',
+    }
+  })
+  console.log('pagination semantic', JSON.stringify(paginationSemantic))
+  if (!paginationSemantic.root.includes('230, 244, 255') || !paginationSemantic.border.includes('dashed')
+    || !paginationSemantic.item.includes('246, 255, 237')) {
+    throw new Error(`pagination semantic styles are wrong: ${JSON.stringify(paginationSemantic)}`)
+  }
+
+  const paginationErrors = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.demo-code-editor')).flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  )
+  if (paginationErrors.length) throw new Error(`pagination demos do not parse:\n${paginationErrors.join('\n')}`)
+  const paginationRunErrors = []
+  for (let index = 0; index < paginationCount; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(100)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) paginationRunErrors.push(`#${index + 1}: ${error.trim()}`)
+  }
+  console.log('pagination run', JSON.stringify({errors: paginationRunErrors}))
+  if (paginationRunErrors.length) throw new Error(`pagination playground failed:\n${paginationRunErrors.join('\n')}`)
+  await paginationPanels.first().screenshot({path: 'docs/build/pagination-basic.png'})
+  await paginationPanels.nth(4).screenshot({path: 'docs/build/pagination-jump.png'})
+  await paginationPanels.nth(9).screenshot({path: 'docs/build/pagination-all.png'})
+  await paginationPanels.nth(13).screenshot({path: 'docs/build/pagination-semantic.png'})
+
   await page.goto(`${base}#/components/splitter`, {waitUntil: 'networkidle'})
   await page.waitForSelector('antdwc-card.demo-panel')
   await page.waitForTimeout(400)

@@ -17,6 +17,7 @@ import { gridDemos } from './grid'
 import { inputDemos } from './input'
 import { layoutDemos } from './layout'
 import { popoverDemos } from './popover'
+import { paginationDemos } from './pagination'
 import { popconfirmDemos } from './popconfirm'
 import { progressDemos } from './progress'
 import { qrCodeDemos } from './qr-code'
@@ -57,6 +58,7 @@ const demos = [
   ...gridDemos,
   ...inputDemos,
   ...layoutDemos,
+  ...paginationDemos,
   ...popconfirmDemos,
   ...popoverDemos,
   ...progressDemos,

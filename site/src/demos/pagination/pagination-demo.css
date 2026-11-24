@@ -1,0 +1,24 @@
+.pagination-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.pagination-status {
+  color: var(--docs-text-secondary);
+  font-size: 13px;
+}
+
+.pagination-align-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.pagination-style-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

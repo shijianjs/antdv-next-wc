@@ -301,6 +301,22 @@
     "style-class",
     "_semantic"
   ],
+  "pagination": [
+    "basic",
+    "align",
+    "more",
+    "changer",
+    "jump",
+    "mini",
+    "simple",
+    "controlled",
+    "total",
+    "all",
+    "itemRender",
+    "components",
+    "style-class",
+    "_semantic"
+  ],
   "popconfirm": [
     "basic",
     "locale",

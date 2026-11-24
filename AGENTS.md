@@ -273,6 +273,17 @@ flowchart LR
    本身 click。`open` 是受控 prop，`antdwc-update-open` 要写回；Switch 同理必须写回 `checked`，
    只改状态变量不写回的话第二次点击会一直 emit `false`。BackTop 的 `target` 指向舞台时，把 BackTop
    放在滚动容器外层 shell、`styles.root` 用 absolute，滚动内容就不会把按钮一起滚走。
+7.28 **Pagination 的宽控件默认不会折行，440px 卡片会裁掉右半截。** `size changer` / `quick jumper` /
+   `showTotal` 都在 `.ant-pagination` 的同一行，`total > 50` 时上游还会自动挂出 size changer；演示卡片
+   只有半栏宽，直接渲染会把下拉和 "Go to / Page" 切在卡片外。带这些控件的 demo 统一给
+   `styles.root = {width: '100%', flexWrap: 'wrap', rowGap: '8px'}`，让控件落到第二行；`all` / `total`
+   这类本来就展示全部能力的 demo 必须保留全部控件并用折行验收到「零裁切」。如果 demo 主题不是
+   size changer（`more` / `itemRender` / `style-class` 的对象 styles 条），显式 `showSizeChanger = false`
+   收窄宽度，不要靠裁切掩盖。`components.sizeChanger` 可以传裸 tag 字符串（`'antdwc-input-number' as never`），
+   Vue 会把它渲染成对应自定义元素，但 light DOM 无法给这个 Vue 组件实例传 props，只能拿默认外观。
+   `change` 的 detail 是 `[page, pageSize]`（不是三参数），`showSizeChange` 的 detail 是 `[current, size]`，
+   事件名大小写原样保留，写 `antdwc-showSizeChange` 而不是 kebab。`itemRender` 在站点里必须写成
+   `(page: number, type: string, originalElement: any): any`，上游 `VueNode` 从 `vue` 包拿不到。
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
    有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。
