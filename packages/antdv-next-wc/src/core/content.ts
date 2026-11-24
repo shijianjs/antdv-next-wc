@@ -13,6 +13,12 @@ import {
 export interface ChildrenModel {
   /** Build the children vnodes for the current host state. */
   render(): VNode[];
+  /**
+   * Optional props derived from the same object model. Collapse is driven by
+   * `items` rather than default children, so its adapter has to hand the
+   * upstream component an item array instead of vnodes.
+   */
+  propsFor?(): Record<string, unknown>;
   /** Release watchers and detach content when the host goes away. */
   dispose(): void;
 }

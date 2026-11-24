@@ -14,8 +14,8 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 
 ### 当前待办
 
-- [ ] 多子项容器迁移：`AvatarGroup` / `FloatButtonGroup` / `Collapse` / `Carousel` /
-      `AutoComplete` / `BorderBeam`（`Splitter` 已完成样板）
+- [x] 多子项容器迁移：`AvatarGroup` / `FloatButtonGroup` / `Collapse` / `Carousel` /
+      `AutoComplete` / `BorderBeam`（`Splitter` 样板 + 6 个容器全部完成）
 - [x] 弹层类：`tooltip` / `popover` / `popconfirm` / `dropdown`
 - [x] 遮罩类：`modal` / `drawer` / `tour`
 - [x] 数据展示：`table` / `calendar` / `image` / `watermark` / `tree` / `tree-select` / `listy` / `masonry` / `border-beam` / `carousel` / `splitter`
@@ -33,7 +33,7 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [x] Divider 全量：9/9（补完 `_semantic`）
 - [x] Button 全量：15/15（图标用 CSS 绘制代替图标包）
 - [x] Flex 全量：5/5（对齐方式、嵌套组合）
-- [x] AutoComplete 全量：15/15（自定义输入克隆、过滤断言按可见候选）
+- [x] AutoComplete 全量：15/15（自定义输入对象模型、过滤断言按可见候选）
 - [x] Calendar 全量：9/9（render prop 的 DOM→VNode 适配、农历/自定义头部）
 - [x] Segmented 全量：13/13（labelRender / iconRender 的 DOM→VNode、options 图标）
 - [x] Tour 全量：9/9（render prop 适配、fixed 弹层容器、遮罩/位置/语义样式）
@@ -44,8 +44,8 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 ### 多子项容器迁移
 
 - 总计：7
-- 已完成：1（Splitter）
-- 待完成：6（AvatarGroup / FloatButtonGroup / Collapse / Carousel / AutoComplete / BorderBeam）
+- 已完成：7（Splitter / AvatarGroup / Collapse / Carousel / AutoComplete / FloatButtonGroup / BorderBeam）
+- 待完成：0
 - 明确不做：0
 - 详细规则、对象模型、迁移顺序与验收标准：
   [multi-child-containers.md](docs/development/multi-child-containers.md)
@@ -64,7 +64,6 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - `message` / `notification` 已完成，交付形态是 `antdwcMessage` / `antdwcNotification`，不是标签。
 - 排除项理由必须具体（`config-provider` / `app` / `space`）。
 - 本地验证优先：`pnpm test` + `pnpm typecheck` + `node scripts/verify-demo.mjs`；生产再跑 preview。
-- Splitter 已迁移为 `panels` 对象字段 + `Content` 内容通道，不再克隆 DOM；其他多子项容器仍暂用
-  `cloneDefaultChildren`，按同一模式逐步替换。
+- 7 个多子项容器均已迁移为对象字段 + `Content` 内容通道；`cloneDefaultChildren` / `cloneNode` 已从工厂删除。
 - 不 push；提交按项目约定（当前为本地试验阶段）。
 

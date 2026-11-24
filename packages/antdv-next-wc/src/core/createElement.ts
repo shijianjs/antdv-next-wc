@@ -49,42 +49,6 @@ export interface AntdwcElementOptions {
    */
   wrapDefaultSlot?: boolean;
   /**
-   * Legacy adapter for multi-child containers: render light-DOM children as
-   * Vue vnodes by copying tag, attributes and text. Carousel / AvatarGroup /
-   * FloatButtonGroup / Collapse / AutoComplete still use it because their
-   * children are index-addressed or get rewritten internally. New containers
-   * should use `childrenModel` instead: it keeps node identity and never copies
-   * the subtree.
-   */
-  cloneDefaultChildren?: boolean;
-  /**
-   * With `cloneDefaultChildren`, leave out light-DOM children that carry a
-   * `slot` attribute. AutoComplete needs this because named slots such as
-   * `prefix` and its single custom input share the same light DOM; cloning a
-   * slotted child would turn a prefix label into the custom input.
-   */
-  cloneDefaultChildrenSkipSlots?: boolean;
-  /**
-   * With `cloneDefaultChildren`, wrap each cloned child in this component.
-   * Older multi-child wrappers used this to turn light-DOM children into child
-   * component vnodes; `childrenModel` no longer needs it.
-   */
-  cloneChildComponent?: Component;
-  /**
-   * Per-tag override for `cloneChildComponent`. A group may hold more than one
-   * child component type (FloatButton plus FloatButton.BackTop); the tag name
-   * selects the Vue component used for that child.
-   */
-  cloneChildComponents?: Record<string, Component>;
-  /**
-   * Props copied from each light-DOM child when `cloneDefaultChildren` is on.
-   * Attributes already survive cloning; programmatic props such as an antd
-   * component's `styles` object do not, because cloneNode only reads attrs.
-   * List only props the child owns — events and component semantics are still
-   * not cloned.
-   */
-  cloneProps?: string[];
-  /**
    * Whether a component's `getContainer` prop means "portal target". It does for
    * Modal / Drawer, but Anchor's `getContainer` is the scroll container it
    * tracks. Leave that one to the caller instead of rewriting it to the shadow
@@ -111,9 +75,8 @@ export interface AntdwcElementOptions {
   localProps?: Record<string, PropType<unknown> | null>;
   /**
    * Adapter that builds the wrapped component's default children from the host
-   * object model. Replaces `cloneDefaultChildren` for multi-child containers:
-   * the adapter can read real objects, keep node identity, and choose slot vs
-   * container attachment per content object.
+   * object model. The adapter can read real objects, keep node identity, and
+   * choose slot vs container attachment per content object.
    */
   childrenModel?: (host: HTMLElement) => ChildrenModel;
   /**
@@ -400,55 +363,6 @@ function slotContent(host: HTMLElement): Map<string, boolean> {
   return slots;
 }
 
-/**
- * CSS in an HTML attribute is a string; Vue props want `style` as an object
- * here because upstream code spreads `node.props.style` when building items.
- */
-function parseStyleAttr(text: string): Record<string, string> {
-  const style: Record<string, string> = {};
-  for (const declaration of text.split(';')) {
-    const colon = declaration.indexOf(':');
-    if (colon < 1) continue;
-    const name = declaration.slice(0, colon).trim();
-    const value = declaration.slice(colon + 1).trim();
-    if (name && value) style[name] = value;
-  }
-  return style;
-}
-
-/**
- * Turn a light-DOM child node into a Vue vnode. Only presentational structure
- * is copied: tag, attributes and text. Used by `cloneDefaultChildren`.
- */
-function cloneNode(
-  node: ChildNode,
-  wrapper?: Component,
-  cloneProps?: string[],
-  components?: Record<string, Component>,
-): VNode | string | null {
-  if (node.nodeType === Node.TEXT_NODE) {
-    return node.textContent?.trim() ? node.textContent : null;
-  }
-  if (node.nodeType !== Node.ELEMENT_NODE) return null;
-  const el = node as Element;
-  const props: Record<string, unknown> = {};
-  for (const attr of Array.from(el.attributes)) {
-    props[attr.name] = attr.name === 'style' ? parseStyleAttr(attr.value) : attr.value;
-  }
-  for (const name of cloneProps ?? []) {
-    const value = (el as unknown as Record<string, unknown>)[name];
-    if (value !== undefined) props[name] = value;
-  }
-  const children = Array.from(el.childNodes)
-    .map(child => cloneNode(child, undefined, cloneProps, components))
-    .filter((child): child is VNode | string => child !== null);
-  const component = components?.[el.tagName.toLowerCase()] ?? wrapper;
-  if (component) {
-    return h(component, props, {default: () => children});
-  }
-  return h(el.tagName.toLowerCase(), props, children);
-}
-
 function dispatch(host: HTMLElement, name: string, args: unknown[]): void {
   const detail = args.length <= 1 ? args[0] : args;
   host.dispatchEvent(new CustomEvent(name, {detail, bubbles: true, composed: true}));
@@ -567,17 +481,6 @@ export function defineAntdwcElement<C extends Component>(
             continue;
           }
           if (!available.get(name)) continue;
-          if (name === 'default' && options.cloneDefaultChildren) {
-            slotArgs[name] = () =>
-              Array.from(host.childNodes as ChildNode[])
-                .filter(node =>
-                  !options.cloneDefaultChildrenSkipSlots
-                  || !(node.nodeType === Node.ELEMENT_NODE && (node as Element).hasAttribute('slot')),
-                )
-                .map(node => cloneNode(node, options.cloneChildComponent, options.cloneProps, options.cloneChildComponents))
-                .filter((child): child is VNode | string => child !== null);
-            continue;
-          }
           const outlet = h('slot', name === 'default' ? null : {name}) as VNode;
           slotArgs[name] =
             name === 'default' && options.wrapDefaultSlot
@@ -597,6 +500,7 @@ export function defineAntdwcElement<C extends Component>(
         const merged = mergeProps(
           coerceNumbers(forwardedProps, declared),
           options.deriveProps?.(host) ?? {},
+          childModel?.propsFor?.() ?? {},
           filterAttrs(attrs as Record<string, unknown>),
           forwarded,
         );

@@ -174,10 +174,12 @@ flowchart LR
    “不显示水印”的弹层就完全不挂。水印本身不建 canvas 元素，而是在 shadow 里写一张
    `data:image/png;base64` 背景图；`image` 水印则写外链 `background-image`，验收判“有背景图”而不是
    只认 data URL。`content` 数组、`font` 对象、`gap` / `offset` 数组都只能走元素属性。
-7.13 **Carousel 的幻灯片在 shadow 里，页面 CSS 管不到。** `cloneDefaultChildren` 把 light DOM 子元素
-   克隆进 Carousel 自己的 shadow root，它们即使带 `carousel-slide` 之类的宿主 class，组件目录 CSS 也
-   跨不过边界。demo 的幻灯片改用自带的 SVG `img`（颜色、160px 高、数字都写进 data URL），这样不依赖
-   任何外层样式；不要在 slide 上写宿主的 `style`，`#root [style]=0` 会失败。
+7.13 **Carousel 的每个 slide 是对象模型，原始节点通过 slot 投影。** `CarouselSlideModel` 持有 `Content`
+   和稳定 key，shadow 里每个 slide 是一个 `.antdwc-carousel-slide` 盒子，盒子里的 `<slot>` 投影原始
+   light DOM 节点；页面 CSS 与事件监听因此保留，不再要求 demo 把样式编码进 data URL。文本 slide 没有
+   `slot` 属性，适配层先包一个 `display:contents` 的 `.antdwc-carousel-slide-source` 再投影。
+   Slick 按 vnode 数量建索引，所以不要退回单个 `<slot>` 出口；`slides` 字段可显式传入，不设时按直接
+   子节点派生。`#root [style]=0` 仍要求幻灯片样式写在页面 class 或 data URL 里，不要写宿主内联样式。
 7.14 **RadioGroup 的事件是 `antdwc-change`，不是 `antdwc-update-value`。** 它只声明
    `onUpdate:value` prop，不产生 `update:value` emit；真正冒泡的 detail 是
    `{target: {value}}`（`RadioChangeEvent`）。写成 `antdwc-update-value` 会让单选组点了没反应。
@@ -211,13 +213,13 @@ flowchart LR
    `antdwc-confirm` / `antdwc-cancel`。异步关闭既要 `open=false`，也要把 `okButtonProps` 换成一个
    新对象（`{loading:true}` → `{loading:false}`），原地改旧对象不触发重渲染。弹层里的插槽文字
    不在 Popconfirm shadow 的 `textContent` 里，验收读宿主 light DOM 或 Playwright 的 visible text。
-7.20 **BorderBeam 必须 `cloneDefaultChildren: true`，否则流光层落在一个 0×0 的宿主上。** 它把
-   `.ant-border-beam` 插进子节点内部，普通插槽留在 light DOM 时插不进去；克隆后子节点才在 shadow
-   里。克隆只复制属性，所以 `cloneProps` 要显式带上子组件用 property 设置的 `title` / `styles` /
-   `variant` / `color` / `type` / `strong`，否则卡片标题、卡片 styles、Tag 颜色都会丢。宿主
-   `antdwc-border-beam` 自身在 `antdwc.css` 里是 `display:block; position:relative`，等于替子容器
-   提供定位上下文；页面 CSS 进不了 shadow，不要再给子容器写 `position:relative` 期望生效。
-   `count` 会生成多条 `.ant-border-beam`，验收时 `.ant-border-beam` 数不等于宿主数。
+7.20 **BorderBeam 用“投影内容 + Vue overlay 外壳”，不再克隆子节点。** 上游把 `.ant-border-beam`
+   放进一个带 ref 的 child vnode 内部；裸 `<slot>` 没有盒子，所以适配层渲染一个
+   `.antdwc-border-beam-frame`，frame 里的 `<slot>` 投影原始子节点。BorderBeam 对 frame 的 ref 就是
+   Teleport 目标，子节点仍是 light DOM 原实例，页面 CSS、事件和嵌套组件都不会丢。frame 的
+   `position: relative` 由 `antdwc.css` 提供；圆角在模型里从子元素（或其 shadow root 的首元素）的
+   computed style 读出后写到 frame 上，保证流光沿卡片圆角走。`count` 仍会生成多条
+   `.ant-border-beam`，验收时 `.ant-border-beam` 数不等于宿主数。
 7.21 **RadioGroup 的组状态只在 `options` 路径上可靠。** 直接把 `antdwc-radio` / `antdwc-radio-button`
    写在 `antdwc-radio-group` 下，每个子元素是独立的 Vue 应用，拿不到 RadioGroup 通过 provide 注入的
    组上下文，checked、disabled、name 都不会联动；需要组语义时一律把选项交给 `options` 并由
@@ -269,18 +271,19 @@ flowchart LR
    的 `root` / `container` / `arrow` 三段都落在 shadow，Playwright 断言必须递归遍历 shadowRoot，
    `document.querySelector('.ant-tooltip')` 找不到气泡。`arrow` 接收 `true` / `false` /
    `{pointAtCenter: true}`，Segmented 切换时直接改 prop，不能写 attribute。
-7.27 **FloatButtonGroup 的子项必须变成 Vue 组件，不能是嵌套自定义元素。** FloatButton 的根是
+7.27 **FloatButtonGroup 的子项由对象模型渲染成 Vue 组件，不是嵌套自定义元素。** FloatButton 的根是
    `position: fixed`，组上下文（shape / item styles / 列表布局）只走 Vue provide；如果 child 仍是
    `<antdwc-float-button>`，它会在自己的 shadow 里独立实例化，拿不到组上下文，宿主盒 0×0、按钮全部
-   贴到视口右下角。组配置 `cloneChildComponent: FloatButton` 把 child 直接渲染成组件；组内混有
-   BackTop 时用 `cloneChildComponents: {'antdwc-float-button-back-top': BackTop}` 按 tag 选组件。
-   变成组件后 child 的 `icon` 必须用 property（`button.icon = '?'`），写 `slot('icon')` 会落到
-   default slot 而不是图标插槽；`cloneProps` 要点名 `icon/type/shape/content/badge/tooltip/classes/styles/
-   visibilityHeight/target/showProgress`，否则 property 在克隆时丢失。组和 BackTop 的宿主仍是 0×0，
-   Playwright 要进 shadowRoot 取 `.ant-float-btn`，点击/悬停也走 `getByRole('button')`，不要对宿主
-   本身 click。`open` 是受控 prop，`antdwc-update-open` 要写回；Switch 同理必须写回 `checked`，
-   只改状态变量不写回的话第二次点击会一直 emit `false`。BackTop 的 `target` 指向舞台时，把 BackTop
-   放在滚动容器外层 shell、`styles.root` 用 absolute，滚动内容就不会把按钮一起滚走。
+   贴到视口右下角。`FloatButtonModel` 从 light DOM 描述元素读 props / `icon` / `tooltip` / 正文，
+   渲染真实 `FloatButton` 或 `BackTop` 组件；组字段是 `items?: FloatButtonModel[]`，不设时按直接子项
+   派生，另有 `addItem` / `removeItem` / `clearItems` / `getItems`。`icon` 既可以用 property，也可以
+   用 `slot('icon')`；不要复制子树。描述元素由 `antdwc.css` 的
+   `antdwc-float-button-group > antdwc-float-button|...` 规则隐藏，避免 light DOM 再画一份。组和
+   BackTop 的宿主仍是 0×0，Playwright 要进 shadowRoot 取 `.ant-float-btn`，点击/悬停也走
+   `getByRole('button')`，不要对宿主本身 click。`open` 是受控 prop，`antdwc-update-open` 要写回；
+   Switch 同理必须写回 `checked`，只改状态变量不写回的话第二次点击会一直 emit `false`。BackTop 的
+   `target` 指向舞台时，把 BackTop 放在滚动容器外层 shell、`styles.root` 用 absolute，滚动内容就不会
+   把按钮一起滚走。
 7.28 **Pagination 的宽控件默认不会折行，440px 卡片会裁掉右半截。** `size changer` / `quick jumper` /
    `showTotal` 都在 `.ant-pagination` 的同一行，`total > 50` 时上游还会自动挂出 size changer；演示卡片
    只有半栏宽，直接渲染会把下拉和 "Go to / Page" 切在卡片外。带这些控件的 demo 统一给
@@ -303,31 +306,32 @@ flowchart LR
    `slot('cover')` 里仍是 light DOM，页面的 `.card-demo-cover {width:100%}` 能限制原始大图；tabs 卡片
    要受控撑满时，卡片宿主所在 flex 容器用 `align-items: stretch`，再给 `styles.root.width='100%'`，
    只设后者时宿主被 shrink-to-fit，标题和 extra 会挤在一起。
-7.30 **Collapse 的 `items` 能走 property，`<antdwc-collapse-panel>` 必须克隆成真实组件。** 面板的展开状态
-   来自 Collapse 的 `provide`，跨自定义元素边界就断，所以 `antdwc-collapse` 开
-   `cloneDefaultChildren` + `cloneChildComponent: CollapsePanel`，并把 `header/extra/showArrow/
-   collapsible/forceRender/classes/styles/key` 放进 `cloneProps`。克隆只保留默认 slot，`header` /
-   `extra` 的节点内容走面板 property（字符串即可），不要指望命名 slot 被复制。嵌套 Collapse 的
-   child 在克隆时只还原成裸标签，因此内层仍会正常 upgrade，但它的 programmatic props 不会跟着
-   复制，演示里让内层以 DOM 属性/默认展开状态自足。语义样式键是 `root/header/icon/title/body`，
-   header 文字节点是 `.ant-collapse-title`（不是 `.ant-collapse-header-title`）。
-7.31 **AutoComplete 的自定义输入必须克隆成真实 Vue 输入组件，命名 slot 不能当输入。** 上游
+7.30 **Collapse 的面板是 `items` 对象模型，`<antdwc-collapse-panel>` 只是描述元素。** 面板展开状态由
+   Collapse 统一管理，描述元素本身的 shadow 不参与展开；适配层把每个直接子面板的
+   `header/extra/showArrow/collapsible/forceRender/classes/styles` 和正文 `Content` 变成 item，
+   通过 `childrenModel.propsFor()` 交给上游 `items`。`items` 由用户显式设置时优先，不再派生。
+   `header` / `extra` 既可用 property 字符串，也可用命名 slot 节点；正文原始节点通过 `<slot>` 投影。
+   描述元素由 `antdwc.css` 的 `antdwc-collapse > antdwc-collapse-panel` 规则隐藏。嵌套 Collapse 在
+   面板正文里是普通投影节点，内层自己 upgrade、自己管状态。语义样式键是
+   `root/header/icon/title/body`，header 文字节点是 `.ant-collapse-title`（不是
+   `.ant-collapse-header-title`）。
+7.31 **AutoComplete 的自定义输入由 `input` 对象模型渲染真实 Vue 组件，命名 slot 不能当输入。** 上游
    `getInputElement` 要的是真实 Input / TextArea 来接管 value、input 与搜索；嵌套 `antdwc-*` 的事件
-   被 shadow 边界挡住，所以 `antdwc-auto-complete` 开 `cloneDefaultChildren`，用
-   `cloneChildComponents` 把 `antdwc-input` / `antdwc-input-search` / `antdwc-textarea` 映射到
-   `Input` / `InputSearch` / `TextArea`，并 `cloneProps` 复制
-   `value/defaultValue/placeholder/disabled/variant/size/styles/enterButton`。源宿主仍留在 light DOM
-   并会画自己的 shadow，`antdwc.css` 用
+   被 shadow 边界挡住，所以 `AutoCompleteInputModel` 把 `antdwc-input` / `antdwc-input-search` /
+   `antdwc-textarea` 描述元素映射到 `Input` / `InputSearch` / `TextArea` 组件，读
+   `value/defaultValue/placeholder/disabled/variant/size/styles/enterButton` 等 props，并用
+   `SlotContent` 投影 `prefix/suffix/addonBefore/addonAfter/clearIcon`。
+   `input` 对象字段可显式赋值；不设时按第一个不带 `slot` 属性的已知输入描述元素派生。
+   源宿主仍留在 light DOM 并会画自己的 shadow，`antdwc.css` 用
    `antdwc-auto-complete > antdwc-input|textarea|input-search {display:none}` 隐藏它。
-   `prefix` 等命名 slot 与自定义输入共享 light DOM，克隆默认子节点时要开
-   `cloneDefaultChildrenSkipSlots`（只过滤带 `slot` 属性的直接子元素）；不要把过滤写成无条件，
-   FloatButtonGroup 的第 1 组按钮会从 4 掉到 3。验证输入用 `input[role="combobox"]` /
-   `textarea[role="combobox"]`，不要 `host.locator('input')`（会同时匹配源宿主和真实输入）。
-   `filterOption` 只作用于渲染层：`host.options` 仍是完整数组，可见候选数看
-   `.ant-select-item-option-content`。`styles` 的列表背景落到 `.ant-select-dropdown-list`，清空图标
-   用 `.ant-select-clear`。FormBridge 没有 `variant/disabled`，demo 在子组件上显式设置；禁用态断言
-   `ant-select-disabled` 与背景 `rgba(0,0,0,0.04)`，不要期望文字色 0.25（当前 antd CSS 的
-   `--ant-select-color` 解析成 0.88）。
+   不要退回“克隆默认子节点 + 跳过带 slot 子元素”的旧写法；命名 slot 与自定义输入共享 light DOM，
+   角色必须由描述元素 tag 决定。
+   验证输入用 `input[role="combobox"]` / `textarea[role="combobox"]`，不要 `host.locator('input')`
+   （会同时匹配源宿主和真实输入）。`filterOption` 只作用于渲染层：`host.options` 仍是完整数组，
+   可见候选数看 `.ant-select-item-option-content`。`styles` 的列表背景落到
+   `.ant-select-dropdown-list`，清空图标用 `.ant-select-clear`。FormBridge 没有 `variant/disabled`，
+   demo 在子组件上显式设置；禁用态断言 `ant-select-disabled` 与背景 `rgba(0,0,0,0.04)`，不要期望
+   文字色 0.25（当前 antd CSS 的 `--ant-select-color` 解析成 0.88）。
 7.32 **Calendar 的 render prop 直接收 DOM，工厂转成 VNode；交互头部用 `h`。** Calendar 的
    `cellRender` / `fullCellRender` / `headerRender` 类型是 VueNode，直接把 `HTMLElement` 返回给
    Vue 会渲染成 `[object HTMLDivElement]`。`display.ts` 用 `deriveProps` + `domToVNode` 把
@@ -369,26 +373,24 @@ flowchart LR
 9. **弹层触发器要真实节点。** Tooltip / Popover / Popconfirm / Dropdown 会从 default slot 里挑 child 当 trigger；
    裸 `<slot>` 不行，这四个标签必须设 `wrapDefaultSlot: true`，让 slot 出口包一层 `span.antdwc-slot-trigger`。
    验收用 Playwright 真实鼠标点击（先滚进视口），不要用 `page.evaluate` 里的 `.click()`。
-9.1 **多子项容器用对象字段 / `Content`，不要递归克隆。** Splitter 已迁移到 `panels` + `Content`
-   对象模型（见 7.23），原始节点通过原生 slot 投影，节点 identity、事件监听和页面 CSS 都保留。
-   对象字段是上层接口，slot / light-DOM 载体 / `MountedContent` 只是内容通道的实现；不能反过来让
-   slot 出口的形状限制 host API。`Content` 必须自己承担所有权：`attach` 投影、`detach` 只摘 slot、
-   `dispose` 在载体仍属于 host 且节点未被调用方移走时才恢复原位；外部节点只脱离、不强行回填。
-   `.antdwc-content` 载体是透明的，派生时继续向下遍历，不能把载体当新子项，否则
+9.1 **多子项容器用对象字段 / `Content`，禁止递归克隆。** 7 个多子项容器已全部迁移：Splitter
+   `panels`、AvatarGroup `avatars`、Collapse `items`、Carousel `slides`、AutoComplete `input`、
+   FloatButtonGroup `items`、BorderBeam 单个 frame。原始节点通过原生 slot 投影，节点 identity、
+   事件监听和页面 CSS 都保留；`cloneDefaultChildren` / `cloneChildComponent` / `cloneProps` 与
+   `cloneNode` 已从工厂删除，不再作为回退方案。对象字段是上层接口，slot / light-DOM 载体 /
+   `MountedContent` 只是内容通道的实现；不能反过来让 slot 出口的形状限制 host API。`Content` 必须
+   自己承担所有权：`attach` 投影、`detach` 只摘 slot、`dispose` 在载体仍属于 host 且节点未被调用方
+   移走时才恢复原位；外部节点只脱离、不强行回填。`.antdwc-content` 载体是透明的；派生时跳过载体或
+   继续向下遍历的具体规则由各容器决定，不能把载体当新子项，否则
    `attach → MutationObserver → derive` 会自激。嵌套 host 是不透明节点，内层自己管自己的字段。
-   迁移顺序固定为 **AvatarGroup → Collapse → Carousel → AutoComplete → FloatButtonGroup → BorderBeam**；
-   每项验收通过才删对应的 `cloneDefaultChildren` / `cloneChildComponent` / `cloneProps` 配置。
-   完整规则、各组件约束与完成标准见
+   Collapse 这类 item 驱动组件用 `childrenModel.propsFor()` 交 `items`，不要伪造子 vnode。
+   完整规则、各组件对象模型与验收标准见
    [docs/development/multi-child-containers.md](docs/development/multi-child-containers.md)。
-   Carousel / AvatarGroup / FloatButtonGroup / Collapse / AutoComplete / BorderBeam 仍暂用旧的
-   `cloneDefaultChildren` 分支：它们要么需要真实 Vue 子组件上下文，要么需要往子节点内部插层。
-   这是待迁移的 legacy 例外，不是新容器的通用方案；新增多子项容器先按 Splitter 的 `childrenModel` +
-   `Content` 模式实现。克隆分支只复制 tag / 属性 / 文本，不复制事件监听和组件语义，programmatic props
-   还要 `cloneProps` 点名（AvatarGroup 复制 `styles` / `size` / `shape`）。Vue provide 不能跨自定义
-   元素边界，组级 `size` / `shape` 不会自动作用到组内头像，demo 需要按组属性给每个头像重复赋值。
-9.1.1 **Avatar 的 `styles` 是工厂补的。** 上游 Avatar 没有 `styles` prop；wrapper 通过 `extraProps+deriveProps`
-   把 `styles.root` 变成根节点的 `style`，不要在 light DOM 上写内联样式。AvatarGroup 内的克隆靠
-   `cloneProps` 把这个属性带过去。
+9.1.1 **Avatar 的 `styles` 是工厂补的，组内 AvatarModel 也读同一个字段。** 上游 Avatar 没有 `styles`
+   prop；`antdwc-avatar` 通过 `extraProps+deriveProps` 把 `styles.root` 变成根节点的 `style`。
+   AvatarGroup 的 `AvatarModel` 直接读描述元素的 `styles.root` 并按 `style` 传给上游 Avatar 组件；
+   不要指望 Vue provide 跨两个 WC shadow，但组内渲染的是真实 Avatar 组件，group 的 `size` / `shape`
+   provide 正常生效。
 9.2 **表单不靠上下文继承。** `antdwc-form` 只持有 `controller`（可选空壳），`antdwc-form-item` 自包含并
    通过 `item.controller = form.controller` 显式注册。不要用 `provides`、`closest('antdwc-form')`，也
    不要把「字段必须在 form 的 light DOM 里」当契约。字段值从 `antdwc-update-value` /

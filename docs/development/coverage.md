@@ -146,13 +146,13 @@ Carousel / Splitter / AvatarGroup 会按真实 child 数量建索引 / 生成面
 早期的 `cloneDefaultChildren` 解法已证明不可组合：`cloneNode` 递归复制子树，嵌套 Splitter 的克隆会在
 shadow 中再次 upgrade 并再次克隆，代价随深度放大；事件监听、组件状态、页面 CSS 也会一起丢失。
 
-Splitter 已迁移为 `panels` 对象模型 + `Content` 内容通道，原始节点通过原生 slot 或
-`.antdwc-content` 载体投影；其余容器按同样规则逐步替换。完整规则、迁移顺序、各组件约束与
-验收标准见 [multi-child-containers.md](./multi-child-containers.md)。
+7 个多子项容器已全部迁移为对象模型（`panels` / `avatars` / `items` / `slides` / `input` / BorderBeam
+frame）+ `Content` 内容通道，原始节点通过原生 slot 或 `.antdwc-content` 载体投影。完整规则、各组件对象
+模型与验收标准见 [multi-child-containers.md](./multi-child-containers.md)。
 
-工厂用 `localProps` 声明只属于宿主、不转发给上游的对象字段（如 `panels`），用 `childrenModel` 从宿主对象模型
-生成 default children。旧的 `cloneDefaultChildren` 仍被 Carousel / AvatarGroup / FloatButtonGroup / Collapse /
-AutoComplete / BorderBeam 使用，是待迁移的 legacy 分支，不应再作为新多子项容器的方案。
+工厂用 `localProps` 声明只属于宿主、不转发给上游的对象字段，用 `childrenModel` 从宿主对象模型生成
+default children；item 驱动组件（Collapse）再用 `propsFor()` 返回 `items`。`cloneDefaultChildren` /
+`cloneNode` 已从工厂删除，不再作为回退方案。
 
 ### 复用上游运行时 props 表
 
@@ -249,7 +249,7 @@ flowchart LR
 | 命令 | 结果 |
 |---|---|
 | `pnpm typecheck` | lib + demo 均通过 |
-| `pnpm test` | 6 个测试文件、125 个用例通过（jsdom；断言查 shadow root，含 Splitter 对象模型 / Content 载体 / 嵌套 / 动态面板） |
+| `pnpm test` | 7 个测试文件、131 个用例通过（jsdom；断言查 shadow root，含多子项容器的对象模型 / Content 载体 / 嵌套 / 动态子项） |
 | `pnpm build` | Vite lib ESM + `preserveModules`，`dist/antdwc.css`，声明齐全 |
 | `pnpm demo:build` | demo 产物写入 `docs/build/demo` |
 | `node scripts/verify-demo.mjs`（dev） | 80 种宿主标签、80 个 shadow root、shared style 生效（Primary 按钮 `rgb(22,119,255)`）；弹层 / Modal / Drawer / 日期面板 / 输入浮层 / Upload / Tour / Carousel / Splitter / Form 均在 shadow 内命中 |

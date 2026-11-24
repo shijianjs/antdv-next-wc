@@ -27,6 +27,41 @@ antdwc-badge-ribbon {
   display: block;
 }
 
+/*
+ * A text-only Carousel slide needs a real element to carry the `slot`
+ * attribute; this box is transparent to layout so the projected text behaves
+ * like the original direct child.
+ */
+.antdwc-carousel-slide-source {
+  display: contents;
+}
+
+/*
+ * BorderBeam needs a real element as its Teleport target. The frame is that
+ * box; the original child is projected into it through the slot inside.
+ */
+.antdwc-border-beam-frame {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+/*
+ * Multi-child containers treat their light-DOM children as descriptors:
+ * the container renders real upstream components inside its shadow, and is
+ * the only place those children are meant to appear. Hiding the descriptor
+ * host prevents a second copy from rendering itself in the light DOM.
+ */
+antdwc-avatar-group > antdwc-avatar,
+antdwc-collapse > antdwc-collapse-panel,
+antdwc-auto-complete > antdwc-input,
+antdwc-auto-complete > antdwc-input-search,
+antdwc-auto-complete > antdwc-textarea,
+antdwc-float-button-group > antdwc-float-button,
+antdwc-float-button-group > antdwc-float-button-back-top {
+  display: none;
+}
+
 antdwc-flex,
 antdwc-row,
 antdwc-card,

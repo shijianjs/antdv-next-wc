@@ -2170,12 +2170,13 @@ try {
   const borderBeams = await page.locator('.ant-border-beam').count()
   const beamBasic = await page.locator('antdwc-border-beam').first().evaluate(element => {
     const beam = element.shadowRoot?.querySelector('.ant-border-beam')
-    const card = element.shadowRoot?.querySelector('antdwc-card')
+    const card = element.querySelector('antdwc-card')
     const box = beam?.getBoundingClientRect()
     return {
       width: box?.width,
       height: box?.height,
-      insideCard: beam?.parentElement?.tagName,
+      insideFrame: beam?.parentElement?.classList.contains('antdwc-border-beam-frame') ?? false,
+      cardHost: card?.tagName,
       title: card?.title,
     }
   })
@@ -2192,8 +2193,8 @@ try {
   if (borderBeamPanels !== 10 || borderBeamHosts !== 16 || borderBeams !== 19) {
     throw new Error(`unexpected border-beam counts: ${borderBeamPanels}/${borderBeamHosts}/${borderBeams}`)
   }
-  if (!beamBasic.width || !beamBasic.height || beamBasic.insideCard !== 'ANTDWC-CARD' || beamBasic.title !== 'Workspace overview') {
-    throw new Error(`border-beam layer is not inside the cloned card: ${JSON.stringify(beamBasic)}`)
+  if (!beamBasic.width || !beamBasic.height || !beamBasic.insideFrame || beamBasic.cardHost !== 'ANTDWC-CARD' || beamBasic.title !== 'Workspace overview') {
+    throw new Error(`border-beam layer is not inside its frame with the projected card: ${JSON.stringify(beamBasic)}`)
   }
   if (beamProps[1].lineWidth !== 0 || beamProps[2].count !== 3 || beamProps[3].items !== 2) {
     throw new Error(`border-beam count props are wrong: ${JSON.stringify(beamProps.slice(1, 4))}`)
@@ -2253,7 +2254,7 @@ try {
   if (colorAfter.colors !== 3 || colorAfter.tags !== 4) throw new Error('border-beam color tags did not refresh')
 
   const radiusCard = await page.locator('antdwc-border-beam').nth(13).evaluate(element => {
-    const card = element.shadowRoot?.querySelector('antdwc-card')
+    const card = element.querySelector('antdwc-card')
     const root = card?.shadowRoot?.querySelector('.ant-card')
     return root?.getAttribute('style')
   })
@@ -2892,7 +2893,7 @@ try {
     buttons: group.shadowRoot?.querySelectorAll('.ant-float-btn').length ?? 0,
   }))
   console.log('float-button menu', JSON.stringify({menuClick, menuHover}))
-  if (!menuClick[0]?.list || menuClick[0]?.buttons !== 4 || menuClick[1]?.list || !menuHover.list) {
+  if (!menuClick[0]?.list || menuClick[0]?.buttons !== 3 || menuClick[1]?.list || !menuHover.list) {
     throw new Error(`float-button group menu trigger is wrong: ${JSON.stringify({menuClick, menuHover})}`)
   }
   await page.mouse.move(0, 0)
