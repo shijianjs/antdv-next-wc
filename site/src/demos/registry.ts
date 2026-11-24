@@ -27,6 +27,7 @@ import { iconDemos } from './icon'
 import { inputDemos } from './input'
 import { inputNumberDemos } from './input-number'
 import { layoutDemos } from './layout'
+import { listyDemos } from './listy'
 import { popoverDemos } from './popover'
 import { paginationDemos } from './pagination'
 import { popconfirmDemos } from './popconfirm'
@@ -93,6 +94,7 @@ const demos = [
   ...inputDemos,
   ...inputNumberDemos,
   ...layoutDemos,
+  ...listyDemos,
   ...paginationDemos,
   ...popconfirmDemos,
   ...popoverDemos,

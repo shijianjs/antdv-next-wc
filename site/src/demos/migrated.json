@@ -895,5 +895,18 @@
     "multiple-line",
     "style-class",
     "_semantic"
+  ],
+  "listy": [
+    "basic",
+    "row-hoverable-debug",
+    "virtual",
+    "horizontal",
+    "group",
+    "scroll-to",
+    "rich",
+    "drag-sorting",
+    "infinite",
+    "style-class",
+    "_semantic"
   ]
 }

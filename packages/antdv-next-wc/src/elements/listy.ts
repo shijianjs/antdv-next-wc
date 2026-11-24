@@ -3,15 +3,11 @@ import Listy from 'antdv-next/dist/listy/index';
 import {element, type AntdwcElement} from './_define';
 
 /**
- * Listy is driven by `items`. `itemRender` is exposed as a scoped slot.
- * Upstream also requires `rowKey` and `itemRender` functions; scoped slot
- * content cannot supply functions across the CE boundary, so plain `items`
- * get identity functions here. Pass an `itemRender` slot to override rendering.
+ * Listy is driven by `items` and a host-side `itemRender` function. A scoped
+ * slot cannot carry the per-item function across the CE boundary, so callers
+ * assign `itemRender` as a property; `scrollTo` is mirrored on the host.
  */
 export const AntdwcListy: AntdwcElement<typeof Listy> = element('antdwc-listy', Listy, {
   slots: ['itemRender'],
-  deriveProps: () => ({
-    rowKey: (item: unknown) => item,
-    itemRender: (item: unknown) => String(item),
-  }),
+  expose: ['scrollTo'],
 });

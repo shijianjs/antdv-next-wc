@@ -7215,6 +7215,160 @@ try {
   await page.screenshot({path: 'docs/build/site-tree.png', fullPage: false})
   }
 
+  await page.goto(`${base}#/components/listy`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(1000)
+  const listyPage = await page.evaluate(() => ({
+    demos: Array.from(document.querySelectorAll('.demo-panel')).filter(panel => panel.querySelector('.demo-panel-title')).length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('listy', JSON.stringify(listyPage))
+  if (listyPage.demos !== 11) throw new Error(`expected 11 listy demos, got ${listyPage.demos}`)
+  if (listyPage.migration !== 0) throw new Error(`listy still has ${listyPage.migration} unmigrated block(s)`)
+  if (listyPage.errors.length) throw new Error(`listy demos do not parse:\n${listyPage.errors.join('\n')}`)
+
+  {
+  const listyPanels = page.locator('.demo-panel').filter({has: page.locator('.demo-panel-title')})
+  const listyPreview = index => listyPanels.nth(index).locator('.demo-panel-preview')
+  const listyState = async index => listyPreview(index).locator('antdwc-listy').evaluateAll(hosts =>
+    hosts.map(host => {
+      const root = host.shadowRoot
+      return {
+        rows: root.querySelectorAll('.ant-listy-item').length,
+        headers: root.querySelectorAll('.ant-listy-group-header').length,
+        items: host.items?.length,
+        text: [...root.querySelectorAll('.ant-listy-item, .ant-listy-group-header')].map(node => node.textContent).join(' ').replace(/\s+/g, ' ').trim().slice(0, 220),
+        height: host.getAttribute('height'),
+        scrollWidth: host.getAttribute('scroll-width'),
+        hoverable: host.rowHoverable,
+        virtual: host.virtual,
+      }
+    }))
+
+  const listyRunErrors = []
+  for (let index = 0; index < listyPage.demos; index += 1) {
+    const panel = listyPanels.nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(120)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) listyRunErrors.push(`#${index + 1}: ${error.trim().slice(0, 400)}`)
+    await panel.getByText('重置', {exact: true}).click()
+    await page.waitForTimeout(80)
+  }
+  console.log('listy run', JSON.stringify({errors: listyRunErrors}))
+  if (listyRunErrors.length) throw new Error(`listy code snippets do not run:\n${listyRunErrors.join('\n')}`)
+
+  const basic = await listyState(0)
+  console.log('listy basic', JSON.stringify(basic))
+  if (basic[0]?.rows !== 20 || basic[0]?.height !== '400' || !basic[0]?.text.includes('Item 19')) {
+    throw new Error(`listy basic is wrong: ${JSON.stringify(basic)}`)
+  }
+
+  const hoverable = await listyState(1)
+  console.log('listy row-hoverable', JSON.stringify(hoverable))
+  if (hoverable.length !== 2 || hoverable[0]?.rows !== 4 || hoverable[1]?.rows !== 4 || hoverable[0]?.hoverable !== true || hoverable[1]?.hoverable !== false) {
+    throw new Error(`listy row-hoverable is wrong: ${JSON.stringify(hoverable)}`)
+  }
+
+  const virtual = await listyState(2)
+  console.log('listy virtual', JSON.stringify(virtual))
+  if (virtual[0]?.items !== 10000 || !virtual[0]?.virtual || virtual[0]?.rows < 5 || virtual[0]?.rows > 40) {
+    throw new Error(`listy virtual is wrong: ${JSON.stringify(virtual)}`)
+  }
+
+  const horizontal = await listyState(3)
+  console.log('listy horizontal', JSON.stringify(horizontal))
+  if (horizontal[0]?.items !== 1000 || horizontal[0]?.scrollWidth !== '1000' || horizontal[0]?.headers < 1 ||
+    !horizontal[0]?.text.includes('No. 0 Zhongshan Road')) {
+    throw new Error(`listy horizontal is wrong: ${JSON.stringify(horizontal)}`)
+  }
+
+  const grouped = await listyState(4)
+  console.log('listy group', JSON.stringify(grouped))
+  if (grouped[0]?.rows !== 20 || grouped[0]?.headers !== 10 || !grouped[0]?.text.includes('Aaron Baker')) {
+    throw new Error(`listy group is wrong: ${JSON.stringify(grouped)}`)
+  }
+
+  const scrollPanel = listyPanels.nth(5)
+  const scrollButtons = scrollPanel.locator('.demo-panel-preview antdwc-button')
+  await scrollButtons.nth(0).click()
+  await page.waitForTimeout(400)
+  const scrolled = await scrollPanel.locator('.listy-demo-state').textContent()
+  console.log('listy scroll-to', JSON.stringify({scrolled}))
+  if (!/scrollTop: \d+px/.test(scrolled ?? '') || Number((scrolled ?? '').match(/\d+/)?.[0]) <= 0) {
+    throw new Error(`listy scrollTo item did not move: ${scrolled}`)
+  }
+  await scrollButtons.nth(2).click()
+  await page.waitForTimeout(300)
+  const backTop = await scrollPanel.locator('.listy-demo-state').textContent()
+  console.log('listy back-to-top', JSON.stringify({backTop}))
+  if (backTop?.trim() !== 'scrollTop: 0px') throw new Error(`listy scrollTo(0) failed: ${backTop}`)
+
+  const rich = await listyState(6)
+  console.log('listy rich', JSON.stringify(rich))
+  if (rich[0]?.rows !== 12 || !rich[0]?.text.includes('Olivia') || !rich[0]?.text.includes('merge request')) {
+    throw new Error(`listy rich is wrong: ${JSON.stringify(rich)}`)
+  }
+
+  const drag = await listyPreview(7).locator('antdwc-listy').evaluate(host => ({
+    rows: host.shadowRoot.querySelectorAll('.ant-listy-item').length,
+    draggable: [...host.shadowRoot.querySelectorAll('.ant-listy-item')].filter(row => row.firstElementChild?.draggable).length,
+  }))
+  console.log('listy drag', JSON.stringify(drag))
+  if (drag.rows !== 20 || drag.draggable !== 20) throw new Error(`listy drag rows are not draggable: ${JSON.stringify(drag)}`)
+
+  const infinitePanel = listyPanels.nth(8)
+  const beforeInfinite = await infinitePanel.locator('.listy-demo-state').textContent()
+  await infinitePanel.locator('antdwc-listy').evaluate(host => {
+    const root = host.shadowRoot
+    const scrollable = [...root.querySelectorAll('*')].find(element => element.scrollHeight > element.clientHeight + 10)
+    if (scrollable) scrollable.scrollTop = scrollable.scrollHeight
+  })
+  await page.waitForTimeout(900)
+  const afterInfinite = await infinitePanel.locator('.listy-demo-state').textContent()
+  const infiniteRows = await infinitePanel.locator('antdwc-listy').evaluate(host => host.shadowRoot.querySelectorAll('.ant-listy-item').length)
+  console.log('listy infinite', JSON.stringify({beforeInfinite, afterInfinite, rows: infiniteRows}))
+  if (beforeInfinite?.trim() !== '50 items loaded' || afterInfinite?.trim() !== '100 items loaded' || infiniteRows > 40) {
+    throw new Error(`listy infinite load is wrong: ${JSON.stringify({beforeInfinite, afterInfinite, rows: infiniteRows})}`)
+  }
+
+  const styleClass = await listyPreview(9).locator('antdwc-listy').evaluate(host => {
+    const root = host.shadowRoot
+    const list = root.querySelector('.ant-listy')
+    const item = root.querySelector('.ant-listy-item')
+    return {
+      rows: root.querySelectorAll('.ant-listy-item').length,
+      headers: root.querySelectorAll('.ant-listy-group-header').length,
+      border: list ? getComputedStyle(list).borderColor : '',
+      fontStyle: item ? getComputedStyle(item).fontStyle : '',
+    }
+  })
+  console.log('listy style-class', JSON.stringify(styleClass))
+  if (styleClass.rows !== 8 || styleClass.headers !== 3 || styleClass.border !== 'rgb(145, 202, 255)' || styleClass.fontStyle !== 'italic') {
+    throw new Error(`listy style-class is wrong: ${JSON.stringify(styleClass)}`)
+  }
+
+  const semantic = await listyPreview(10).locator('antdwc-listy').evaluate(host => {
+    const root = host.shadowRoot
+    const list = root.querySelector('.ant-listy')
+    const item = root.querySelector('.ant-listy-item')
+    const header = root.querySelector('.ant-listy-group-header')
+    return {
+      rows: root.querySelectorAll('.ant-listy-item').length,
+      border: list ? getComputedStyle(list).borderColor : '',
+      itemBackground: item ? getComputedStyle(item).backgroundColor : '',
+      headerBackground: header ? getComputedStyle(header).backgroundColor : '',
+    }
+  })
+  console.log('listy semantic', JSON.stringify(semantic))
+  if (semantic.rows !== 8 || semantic.border !== 'rgb(22, 119, 255)' ||
+    semantic.itemBackground !== 'rgb(246, 255, 237)' || semantic.headerBackground !== 'rgb(230, 244, 255)') {
+    throw new Error(`listy semantic styles are wrong: ${JSON.stringify(semantic)}`)
+  }
+  await page.screenshot({path: 'docs/build/site-listy.png', fullPage: false})
+  }
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

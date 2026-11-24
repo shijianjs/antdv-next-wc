@@ -1,0 +1,57 @@
+.listy-demo {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.listy-demo-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.listy-demo-control {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+}
+
+.listy-demo-control > span {
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+}
+
+.listy-demo-state {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 13px;
+}
+
+.listy-demo-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.listy-demo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.listy-demo-section h5 {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.listy-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.listy-demo-legend span {
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 12px;
+}
