@@ -10,7 +10,7 @@ export {AntdwcCard, AntdwcCardGrid, AntdwcCardMeta} from './card';
 export {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
 export {AntdwcCollapse, AntdwcCollapsePanel, CollapseItemModel} from './collapse';
 export {AntdwcDescriptions} from './descriptions';
-export {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
+export {AntdwcCalendar, AntdwcImage, AntdwcImagePreviewGroup, AntdwcWatermark} from './display';
 export {AntdwcCarousel, CarouselSlideModel} from './carousel';
 export {AntdwcBorderBeam, AntdwcMasonry} from './effects';
 export {AntdwcListy} from './listy';
@@ -98,7 +98,7 @@ import {AntdwcCard, AntdwcCardGrid, AntdwcCardMeta} from './card';
 import {AntdwcCheckbox, AntdwcCheckboxGroup} from './checkbox';
 import {AntdwcCollapse, AntdwcCollapsePanel} from './collapse';
 import {AntdwcDescriptions} from './descriptions';
-import {AntdwcCalendar, AntdwcImage, AntdwcWatermark} from './display';
+import {AntdwcCalendar, AntdwcImage, AntdwcImagePreviewGroup, AntdwcWatermark} from './display';
 import {AntdwcCarousel} from './carousel';
 import {AntdwcDivider} from './divider';
 import {AntdwcBorderBeam, AntdwcMasonry} from './effects';
@@ -207,6 +207,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-form': AntdwcForm,
   'antdwc-form-item': AntdwcFormItem,
   'antdwc-image': AntdwcImage,
+  'antdwc-image-preview-group': AntdwcImagePreviewGroup,
   'antdwc-input': AntdwcInput,
   'antdwc-input-otp': AntdwcInputOtp,
   'antdwc-input-number': AntdwcInputNumber,
@@ -317,6 +318,7 @@ declare global {
     'antdwc-form': InstanceType<typeof AntdwcForm>;
     'antdwc-form-item': InstanceType<typeof AntdwcFormItem>;
     'antdwc-image': InstanceType<typeof AntdwcImage>;
+    'antdwc-image-preview-group': InstanceType<typeof AntdwcImagePreviewGroup>;
     'antdwc-input': InstanceType<typeof AntdwcInput>;
     'antdwc-input-otp': InstanceType<typeof AntdwcInputOtp>;
     'antdwc-input-number': InstanceType<typeof AntdwcInputNumber>;
@@ -421,6 +423,7 @@ declare module 'vue' {
     'antdwc-form': typeof AntdwcForm;
     'antdwc-form-item': typeof AntdwcFormItem;
     'antdwc-image': typeof AntdwcImage;
+    'antdwc-image-preview-group': typeof AntdwcImagePreviewGroup;
     'antdwc-input': typeof AntdwcInput;
     'antdwc-input-otp': typeof AntdwcInputOtp;
     'antdwc-input-number': typeof AntdwcInputNumber;

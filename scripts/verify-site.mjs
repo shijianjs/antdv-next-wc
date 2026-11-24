@@ -7215,6 +7215,252 @@ try {
   await page.screenshot({path: 'docs/build/site-tree.png', fullPage: false})
   }
 
+  await page.goto(`${base}#/components/image`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(1000)
+  const imagePage = await page.evaluate(() => ({
+    demos: Array.from(document.querySelectorAll('.demo-panel')).filter(panel => panel.querySelector('.demo-panel-title')).length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('image', JSON.stringify(imagePage))
+  if (imagePage.demos !== 13) throw new Error(`expected 13 image demos, got ${imagePage.demos}`)
+  if (imagePage.migration !== 0) throw new Error(`image still has ${imagePage.migration} unmigrated block(s)`)
+  if (imagePage.errors.length) throw new Error(`image demos do not parse:\n${imagePage.errors.join('\n')}`)
+
+  {
+  const imagePanels = page.locator('.demo-panel').filter({has: page.locator('.demo-panel-title')})
+  const imagePreview = index => imagePanels.nth(index).locator('.demo-panel-preview')
+  const closeImagePreview = async () => {
+    const close = page.locator('.ant-image-preview .ant-image-preview-close').last()
+    if (await close.count()) await close.click()
+    else await page.keyboard.press('Escape')
+    await page.waitForTimeout(350)
+  }
+
+  const imageRunErrors = []
+  for (let index = 0; index < imagePage.demos; index += 1) {
+    const panel = imagePanels.nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(140)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) imageRunErrors.push(`#${index + 1}: ${error.trim().slice(0, 400)}`)
+    await panel.getByText('重置', {exact: true}).click()
+    await page.waitForTimeout(100)
+  }
+  console.log('image run', JSON.stringify({errors: imageRunErrors}))
+  if (imageRunErrors.length) throw new Error(`image code snippets do not run:\n${imageRunErrors.join('\n')}`)
+
+  const basic = await imagePreview(0).locator('antdwc-image').evaluate(host => {
+    const img = host.shadowRoot.querySelector('img')
+    return {src: img?.getAttribute('src')?.slice(0, 30), complete: img?.complete, naturalWidth: img?.naturalWidth, width: host.width}
+  })
+  console.log('image basic', JSON.stringify(basic))
+  if (!basic.complete || basic.naturalWidth !== 640 || basic.width !== 200) {
+    throw new Error(`image basic did not load: ${JSON.stringify(basic)}`)
+  }
+  await imagePreview(0).locator('antdwc-image').click()
+  await page.waitForTimeout(400)
+  const basicPreview = await page.evaluate(() => {
+    const previews = Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none')
+    return {previews: previews.length, imgs: previews.flatMap(preview => Array.from(preview.querySelectorAll('img'))).length}
+  })
+  console.log('image preview', JSON.stringify(basicPreview))
+  if (basicPreview.previews < 1 || basicPreview.imgs < 1) throw new Error(`image basic preview did not open: ${JSON.stringify(basicPreview)}`)
+  await closeImagePreview()
+
+  const fallback = await imagePreview(1).locator('antdwc-image').evaluate(host => {
+    const img = host.shadowRoot.querySelector('img')
+    return {src: img?.getAttribute('src')?.slice(0, 30), complete: img?.complete, naturalWidth: img?.naturalWidth}
+  })
+  console.log('image fallback', JSON.stringify(fallback))
+  if (!fallback.complete || fallback.naturalWidth !== 640) throw new Error(`image fallback did not load: ${JSON.stringify(fallback)}`)
+
+  const placeholder = await imagePreview(2).evaluate(panel => {
+    const outer = panel.querySelector('antdwc-image')
+    const inner = outer?.querySelector('[slot="placeholder"]')
+    return {
+      images: panel.querySelectorAll('antdwc-image').length,
+      slot: inner?.getAttribute('slot'),
+      width: inner?.width,
+      preview: inner?.preview,
+    }
+  })
+  console.log('image placeholder', JSON.stringify(placeholder))
+  if (placeholder.images !== 2 || placeholder.slot !== 'placeholder' || placeholder.width !== 200 || placeholder.preview !== false) {
+    throw new Error(`image placeholder is wrong: ${JSON.stringify(placeholder)}`)
+  }
+
+  const group = await imagePreview(3).evaluate(panel => ({
+    groups: panel.querySelectorAll('antdwc-image-preview-group').length,
+    images: panel.querySelectorAll('antdwc-image').length,
+  }))
+  console.log('image preview-group', JSON.stringify(group))
+  if (group.groups !== 1 || group.images !== 2) throw new Error(`image preview-group is wrong: ${JSON.stringify(group)}`)
+  await imagePreview(3).locator('antdwc-image').first().click()
+  await page.waitForTimeout(400)
+  const groupPreview = await page.evaluate(() => {
+    const previews = Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none')
+    return {
+      previews: previews.length,
+      text: previews[0]?.textContent?.replace(/s+/g, ' ').slice(0, 20),
+      imgs: previews.flatMap(preview => Array.from(preview.querySelectorAll('img'))).length,
+    }
+  })
+  console.log('image preview-group open', JSON.stringify(groupPreview))
+  if (groupPreview.previews !== 1 || !groupPreview.text.includes('1 / 2') || groupPreview.imgs < 1) {
+    throw new Error(`image preview-group did not open: ${JSON.stringify(groupPreview)}`)
+  }
+  await closeImagePreview()
+
+  await imagePreview(4).locator('antdwc-image').click()
+  await page.waitForTimeout(400)
+  const album = await page.evaluate(() => {
+    const previews = Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none')
+    return {
+      text: previews[0]?.textContent?.replace(/s+/g, ' ').slice(0, 20),
+      imgs: previews.flatMap(preview => Array.from(preview.querySelectorAll('img'))).length,
+    }
+  })
+  console.log('image album', JSON.stringify(album))
+  if (!album.text.includes('1 / 3') || album.imgs < 1) throw new Error(`image album is wrong: ${JSON.stringify(album)}`)
+  await closeImagePreview()
+
+  await imagePreview(5).locator('antdwc-image').click()
+  await page.waitForTimeout(400)
+  const previewSrcState = await page.evaluate(() => {
+    const previews = Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none')
+    return {srcs: previews.flatMap(preview => Array.from(preview.querySelectorAll('img'))).map(img => decodeURIComponent(img.getAttribute('src') ?? ''))}
+  })
+  console.log('image previewSrc', JSON.stringify(previewSrcState))
+  if (!previewSrcState.srcs.some(src => src.includes('Preview HD'))) {
+    throw new Error(`image previewSrc did not switch the preview image: ${JSON.stringify(previewSrcState)}`)
+  }
+  await closeImagePreview()
+
+  await imagePreview(6).locator('antdwc-button').first().click()
+  await page.waitForTimeout(400)
+  const controlled = await page.evaluate(() => ({
+    previews: Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none').length,
+    state: Array.from(document.querySelectorAll('.image-demo-state')).map(node => node.textContent).find(text => text?.includes('preview:')),
+  }))
+  console.log('image controlled', JSON.stringify(controlled))
+  if (controlled.previews < 1 || !controlled.state?.includes('preview: open')) {
+    throw new Error(`image controlled preview did not open: ${JSON.stringify(controlled)}`)
+  }
+  await closeImagePreview()
+
+  await imagePreview(7).locator('antdwc-image').click()
+  await page.waitForTimeout(400)
+  const toolbar = await page.evaluate(() => {
+    const previews = Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none')
+    return {toolbar: previews[0]?.querySelector('[aria-label="custom toolbar"]')?.textContent, text: previews[0]?.textContent?.slice(0, 80)}
+  })
+  console.log('image toolbar', JSON.stringify(toolbar))
+  if (!toolbar.toolbar?.includes('1')) throw new Error(`image toolbar is missing: ${JSON.stringify(toolbar)}`)
+  await closeImagePreview()
+
+  await imagePreview(8).locator('antdwc-image').click()
+  await page.waitForTimeout(400)
+  const customRender = await page.evaluate(() => {
+    const previews = Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none')
+    return {
+      text: previews[0]?.textContent?.slice(0, 80),
+      imgs: previews.flatMap(preview => Array.from(preview.querySelectorAll('img'))).length,
+    }
+  })
+  console.log('image imageRender', JSON.stringify(customRender))
+  if (!customRender.text?.includes('VIDEO PREVIEW')) throw new Error(`image imageRender is wrong: ${JSON.stringify(customRender)}`)
+  await closeImagePreview()
+
+  const mask = await imagePreview(9).evaluate(panel => ({
+    images: panel.querySelectorAll('antdwc-image').length,
+    covers: [...panel.querySelectorAll('antdwc-image')].map(host => host.querySelector('[slot="cover"]')?.textContent),
+    masks: [...panel.querySelectorAll('antdwc-image')].map(host => JSON.stringify(host.preview)),
+  }))
+  console.log('image mask', JSON.stringify(mask))
+  if (mask.images !== 3 || mask.covers.join('|') !== 'Default blur|Dimmed mask|No mask' || !mask.masks[0].includes('mask') || !mask.masks[2].includes('false')) {
+    throw new Error(`image mask is wrong: ${JSON.stringify(mask)}`)
+  }
+
+  const style = await imagePreview(10).locator('antdwc-image').evaluateAll(hosts => hosts.map(host => {
+    const root = host.shadowRoot.querySelector('.ant-image')
+    const img = host.shadowRoot.querySelector('img')
+    return {
+      border: root ? getComputedStyle(root).borderColor : '',
+      padding: root ? getComputedStyle(root).padding : '',
+      filter: img ? getComputedStyle(img).filter : '',
+      width: host.width,
+    }
+  }))
+  console.log('image style-class', JSON.stringify(style))
+  if (style.length !== 2 || style[0]?.padding !== '4px' || style[1]?.border !== 'rgb(165, 148, 249)' || style[1]?.filter !== 'grayscale(0.5)') {
+    throw new Error(`image style-class is wrong: ${JSON.stringify(style)}`)
+  }
+
+  const nestedPanel = imagePanels.nth(11)
+  await nestedPanel.locator('.demo-panel-preview antdwc-button').first().click()
+  await page.waitForTimeout(400)
+  const nestedFirst = await nestedPanel.evaluate(panel => {
+    const modal = panel.querySelectorAll('antdwc-modal')[0]
+    return {open: modal?.open, titles: [...(modal?.shadowRoot.querySelectorAll('.ant-modal-title') ?? [])].map(node => node.textContent)}
+  })
+  console.log('image nested 1', JSON.stringify(nestedFirst))
+  if (!nestedFirst.open || nestedFirst.titles[0] !== 'test1') throw new Error(`image nested level 1 failed: ${JSON.stringify(nestedFirst)}`)
+  await nestedPanel.locator('antdwc-modal').nth(0).locator('.ant-modal-footer antdwc-button').click()
+  await page.waitForTimeout(400)
+  const nestedSecond = await nestedPanel.evaluate(panel => {
+    const modal = panel.querySelectorAll('antdwc-modal')[1]
+    return {open: modal?.open, titles: [...(modal?.shadowRoot.querySelectorAll('.ant-modal-title') ?? [])].map(node => node.textContent)}
+  })
+  console.log('image nested 2', JSON.stringify(nestedSecond))
+  if (!nestedSecond.open || nestedSecond.titles[0] !== 'test2') throw new Error(`image nested level 2 failed: ${JSON.stringify(nestedSecond)}`)
+  await nestedPanel.locator('antdwc-modal').nth(1).locator('.ant-modal-footer antdwc-button').click()
+  await page.waitForTimeout(450)
+  const nestedThird = await nestedPanel.evaluate(panel => {
+    const modal = panel.querySelectorAll('antdwc-modal')[2]
+    return {
+      open: modal?.open,
+      titles: [...(modal?.shadowRoot.querySelectorAll('.ant-modal-title') ?? [])].map(node => node.textContent),
+      images: modal?.shadowRoot.querySelectorAll('antdwc-image').length,
+    }
+  })
+  console.log('image nested 3', JSON.stringify(nestedThird))
+  if (!nestedThird.open || nestedThird.titles[0] !== 'test3' || nestedThird.images !== 2) {
+    throw new Error(`image nested level 3 failed: ${JSON.stringify(nestedThird)}`)
+  }
+  await nestedPanel.evaluate(panel => {
+    for (const modal of panel.querySelectorAll('antdwc-modal')) modal.open = false
+  })
+  await page.waitForTimeout(300)
+
+  const semanticPanel = imagePanels.nth(12)
+  const semanticBefore = await semanticPanel.evaluate(panel => ({
+    overlay: document.querySelectorAll('.image-semantic-popup-root').length,
+    trigger: panel.querySelector('.demo-panel-preview antdwc-button')?.textContent,
+  }))
+  console.log('image semantic before', JSON.stringify(semanticBefore))
+  if (semanticBefore.overlay !== 0 || semanticBefore.trigger !== 'show grouped preview') {
+    throw new Error(`image semantic did not start closed: ${JSON.stringify(semanticBefore)}`)
+  }
+  await semanticPanel.locator('.demo-panel-preview antdwc-button').first().click()
+  await page.waitForTimeout(450)
+  const semantic = await semanticPanel.evaluate(panel => ({
+    overlay: panel.querySelectorAll('.image-semantic-popup-root').length,
+    border: getComputedStyle(panel.querySelector('antdwc-image').shadowRoot.querySelector('.ant-image')).borderColor,
+    text: panel.querySelector('.image-semantic-popup-root')?.textContent?.replace(/s+/g, ' ').slice(0, 20),
+  }))
+  console.log('image semantic', JSON.stringify(semantic))
+  if (semantic.overlay !== 1 || semantic.border !== 'rgb(22, 119, 255)' || !semantic.text?.includes('1 / 2')) {
+    throw new Error(`image semantic is wrong: ${JSON.stringify(semantic)}`)
+  }
+  await semanticPanel.locator('antdwc-image-preview-group').evaluate(host => {
+    host.preview = {...host.preview, open: false}
+  })
+  await page.waitForTimeout(250)
+  await page.screenshot({path: 'docs/build/site-image.png', fullPage: false})
+  }
+
   await page.goto(`${base}#/components/listy`, {waitUntil: 'networkidle'})
   await page.waitForTimeout(1000)
   const listyPage = await page.evaluate(() => ({

@@ -908,5 +908,20 @@
     "infinite",
     "style-class",
     "_semantic"
+  ],
+  "image": [
+    "basic",
+    "fallback",
+    "placeholder",
+    "preview-group",
+    "preview-group-visible",
+    "previewSrc",
+    "controlled-preview",
+    "toolbarRender",
+    "imageRender",
+    "mask",
+    "style-class",
+    "nested",
+    "_semantic"
   ]
 }

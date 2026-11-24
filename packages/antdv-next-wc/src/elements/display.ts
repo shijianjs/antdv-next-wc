@@ -3,7 +3,7 @@ import type {Dayjs} from 'dayjs';
 import type {VNodeChild, VueElementConstructor} from 'vue';
 
 import Calendar from 'antdv-next/dist/calendar/index';
-import Image from 'antdv-next/dist/image/index';
+import Image, {ImagePreviewGroup} from 'antdv-next/dist/image/index';
 import Watermark from 'antdv-next/dist/watermark/index';
 
 import {element, type AntdwcElement} from './_define';
@@ -75,6 +75,11 @@ export const AntdwcCalendar = element('antdwc-calendar', Calendar, {
 /** Image's preview overlay is a portal, so it goes through `getPopupContainer`. */
 export const AntdwcImage: AntdwcElement<typeof Image> = element('antdwc-image', Image, {
   slots: ['fallback', 'placeholder', 'imageRender', 'cover', 'actionsRender'],
+});
+
+/** PreviewGroup owns the gallery overlay and forwards `items` / `preview`. */
+export const AntdwcImagePreviewGroup: AntdwcElement<typeof ImagePreviewGroup> = element('antdwc-image-preview-group', ImagePreviewGroup, {
+  slots: ['countRender', 'actionsRender'],
 });
 
 /** Watermark paints its canvas over the default slot content. */
