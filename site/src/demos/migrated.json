@@ -668,6 +668,22 @@
     "style-class",
     "_semantic"
   ],
+  "menu": [
+    "horizontal",
+    "inline",
+    "inline-collapsed",
+    "tooltip",
+    "sider-current",
+    "vertical",
+    "theme",
+    "submenu-theme",
+    "switch-mode",
+    "sfc",
+    "slot-render",
+    "style-class",
+    "custom-popup-render",
+    "_semantic"
+  ],
   "message": [
     "hooks",
     "other",

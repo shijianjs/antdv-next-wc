@@ -6165,6 +6165,218 @@ try {
   }
   await page.screenshot({path: 'docs/build/site-modal.png', fullPage: false})
 
+  await page.goto(`${base}#/components/menu`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(900)
+  const menuPage = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('menu', JSON.stringify(menuPage))
+  if (menuPage.demos !== 14) throw new Error(`expected 14 menu demos, got ${menuPage.demos}`)
+  if (menuPage.migration !== 0) throw new Error(`menu still has ${menuPage.migration} unmigrated block(s)`)
+  if (menuPage.errors.length) throw new Error(`menu demos do not parse:\n${menuPage.errors.join('\n')}`)
+  const menuRunErrors = []
+  for (let index = 0; index < menuPage.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(120)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) menuRunErrors.push(`#${index + 1}: ${error.trim().slice(0, 500)}`)
+  }
+  console.log('menu run', JSON.stringify({errors: menuRunErrors}))
+  if (menuRunErrors.length) throw new Error(`menu playground failed:\n${menuRunErrors.join('\n')}`)
+
+  const menuDemoPanel = index => page.locator('.demo-panel').nth(index).locator('.demo-panel-preview')
+  const menuWidth = index => menuDemoPanel(index).evaluate(root => {
+    const host = root.querySelector('antdwc-menu')
+    const menu = host?.shadowRoot?.querySelector('.ant-menu')
+    return {
+      width: menu ? Math.round(menu.getBoundingClientRect().width) : 0,
+      classes: menu?.className ?? '',
+      inlineCollapsed: host?.inlineCollapsed,
+    }
+  })
+
+  const collapsedInitial = await menuWidth(2)
+  await menuDemoPanel(2).locator('antdwc-button').click()
+  await page.waitForTimeout(350)
+  const collapsed = await menuWidth(2)
+  console.log('menu inline collapsed', JSON.stringify({collapsedInitial, collapsed}))
+  if (collapsedInitial.width !== 256) throw new Error(`menu inline width should start at 256, got ${collapsedInitial.width}`)
+  if (collapsed.width !== 80 || !collapsed.classes.includes('ant-menu-inline-collapsed') || !collapsed.inlineCollapsed) {
+    throw new Error(`menu inline collapsed is wrong: ${JSON.stringify(collapsed)}`)
+  }
+  await menuDemoPanel(2).locator('antdwc-button').click()
+  await page.waitForTimeout(250)
+
+  await menuDemoPanel(3).locator('antdwc-button').click()
+  await page.waitForTimeout(350)
+  const tooltipWidth = await menuWidth(3)
+  await menuDemoPanel(3).scrollIntoViewIfNeeded()
+  const tooltipPoint = await menuDemoPanel(3).evaluate(root => {
+    const item = root.querySelector('antdwc-menu')?.shadowRoot?.querySelector('.ant-menu-item')
+    const box = item?.getBoundingClientRect()
+    return box ? {x: box.x + box.width / 2, y: box.y + box.height / 2} : null
+  })
+  if (!tooltipPoint) throw new Error('menu tooltip item is missing')
+  await page.mouse.move(tooltipPoint.x, tooltipPoint.y)
+  await page.waitForTimeout(700)
+  const tooltipText = await page.evaluate(() => [...document.querySelectorAll('.ant-tooltip')]
+    .filter(node => node.getClientRects().length)
+    .map(node => node.textContent?.trim())
+    .filter(Boolean))
+  console.log('menu tooltip', JSON.stringify({width: tooltipWidth.width, tooltipText}))
+  if (tooltipWidth.width !== 80 || !tooltipText.some(text => text.includes('Option 1'))) {
+    throw new Error(`menu collapsed tooltip is wrong: ${JSON.stringify({tooltipWidth, tooltipText})}`)
+  }
+
+  await menuDemoPanel(9).scrollIntoViewIfNeeded()
+  const sfcState = () => menuDemoPanel(9).evaluate(root => {
+    const host = root.querySelector('antdwc-menu')
+    const menu = host?.shadowRoot?.querySelector('.ant-menu')
+    return {
+      openKeys: host?.openKeys,
+      collapsed: host?.inlineCollapsed,
+      mode: host?.mode,
+      width: menu ? Math.round(menu.getBoundingClientRect().width) : 0,
+      switches: [...root.querySelectorAll('antdwc-switch')].map(node => ({checked: node.checked, disabled: node.disabled})),
+    }
+  })
+  const sfcInitial = await sfcState()
+  await menuDemoPanel(9).locator('antdwc-switch').nth(1).click()
+  await page.waitForTimeout(350)
+  const sfcCollapsed = await sfcState()
+  await menuDemoPanel(9).locator('antdwc-switch').nth(1).click()
+  await page.waitForTimeout(350)
+  const sfcExpanded = await sfcState()
+  await menuDemoPanel(9).locator('antdwc-switch').nth(2).click()
+  await page.waitForTimeout(350)
+  const sfcClosedAll = await sfcState()
+  await menuDemoPanel(9).locator('antdwc-switch').nth(2).click()
+  await page.waitForTimeout(350)
+  const sfcOpenAll = await sfcState()
+  await menuDemoPanel(9).locator('antdwc-switch').nth(0).click()
+  await page.waitForTimeout(350)
+  const sfcVertical = await sfcState()
+  console.log('menu sfc', JSON.stringify({sfcInitial, sfcCollapsed, sfcExpanded, sfcClosedAll, sfcOpenAll, sfcVertical}))
+  if (!sfcInitial.openKeys?.includes('sub1') || !sfcInitial.switches[2]?.checked) {
+    throw new Error(`menu sfc initial state is wrong: ${JSON.stringify(sfcInitial)}`)
+  }
+  if (sfcCollapsed.collapsed !== true || sfcCollapsed.width !== 80 || sfcCollapsed.openKeys?.length) {
+    throw new Error(`menu sfc collapse is wrong: ${JSON.stringify(sfcCollapsed)}`)
+  }
+  if (sfcExpanded.collapsed !== false || sfcExpanded.width !== 256 || !sfcExpanded.openKeys?.includes('sub1') || !sfcExpanded.switches[2]?.checked) {
+    throw new Error(`menu sfc expand is wrong: ${JSON.stringify(sfcExpanded)}`)
+  }
+  if (sfcClosedAll.switches[2]?.checked || sfcClosedAll.openKeys?.length) {
+    throw new Error(`menu sfc expand switch did not close: ${JSON.stringify(sfcClosedAll)}`)
+  }
+  if (!sfcOpenAll.switches[2]?.checked || !['sub1', 'sub1-2', 'sub2'].every(key => sfcOpenAll.openKeys?.includes(key))) {
+    throw new Error(`menu sfc expand all is wrong: ${JSON.stringify(sfcOpenAll)}`)
+  }
+  if (sfcVertical.mode !== 'vertical' || sfcVertical.width !== 256 || sfcVertical.collapsed) {
+    throw new Error(`menu sfc vertical mode is wrong: ${JSON.stringify(sfcVertical)}`)
+  }
+
+  const slotRender = await menuDemoPanel(10).evaluate(root => {
+    const shadow = root.querySelector('antdwc-menu')?.shadowRoot
+    const labels = [...(shadow?.querySelectorAll('.ant-menu-title-content') ?? [])].slice(0, 3).map(node => ({
+      text: node.textContent?.trim(),
+      weight: getComputedStyle(node.querySelector('.ant-menu-item-label span')).fontWeight,
+      extra: node.querySelector('.ant-menu-item-extra span')?.textContent,
+    }))
+    return {icons: shadow?.querySelectorAll('.ant-menu-item-icon').length ?? 0, labels}
+  })
+  console.log('menu slot render', JSON.stringify(slotRender))
+  if (slotRender.icons !== 9 || !slotRender.labels.every(label => label.weight === '500' && label.extra?.startsWith('#'))) {
+    throw new Error(`menu slot render is wrong: ${JSON.stringify(slotRender)}`)
+  }
+
+  await menuDemoPanel(11).scrollIntoViewIfNeeded()
+  await menuDemoPanel(11).locator('[data-menu-id$="SubMenu"]').first().hover()
+  await page.waitForTimeout(650)
+  const styleClass = await menuDemoPanel(11).evaluate(root => {
+    const menus = [...root.querySelectorAll('antdwc-menu')].map(host => {
+      const shadow = host.shadowRoot
+      const menu = shadow.querySelector('.ant-menu')
+      const item = shadow.querySelector('.ant-menu-item')
+      return {
+        rootClass: menu?.className,
+        itemClass: item?.className,
+        background: menu ? getComputedStyle(menu).backgroundColor : null,
+        itemColor: item ? getComputedStyle(item).color : null,
+      }
+    })
+    const popup = root.querySelectorAll('antdwc-menu')[0].shadowRoot.querySelector('.ant-menu-submenu-popup')
+    const subItem = popup?.querySelector('.ant-menu-item')
+    return {
+      menus,
+      subItem: subItem ? {className: subItem.className, color: getComputedStyle(subItem).color} : null,
+    }
+  })
+  console.log('menu style class', JSON.stringify(styleClass))
+  if (!styleClass.menus[0].rootClass?.includes('menu-style-root') ||
+    !styleClass.menus[0].itemClass?.includes('menu-style-item') ||
+    styleClass.menus[0].itemColor !== 'rgb(22, 119, 255)' ||
+    styleClass.menus[1].background !== 'rgba(240, 249, 255, 0.6)' ||
+    !styleClass.subItem?.className.includes('menu-style-sub-item') ||
+    styleClass.subItem.color !== 'rgb(250, 84, 28)') {
+    throw new Error(`menu style class is wrong: ${JSON.stringify(styleClass)}`)
+  }
+
+  await menuDemoPanel(12).locator('[data-menu-id$="features"]').hover()
+  await page.waitForTimeout(450)
+  const customPopup = await menuDemoPanel(12).evaluate(root => {
+    const popup = root.querySelector('antdwc-menu')?.shadowRoot?.querySelector('[data-antdwc-popup]')
+    return popup ? {
+      text: popup.textContent?.replace(/\s+/g, ' ').trim(),
+      width: popup.querySelector('div')?.getBoundingClientRect().width,
+    } : null
+  })
+  console.log('menu custom popup', JSON.stringify(customPopup))
+  if (!customPopup?.text.includes('Getting Started') || customPopup.width !== 480) {
+    throw new Error(`menu custom popup is wrong: ${JSON.stringify(customPopup)}`)
+  }
+
+  await menuDemoPanel(13).evaluate(async root => {
+    const segmented = root.querySelector('antdwc-segmented')
+    segmented.value = 'vertical'
+    segmented.dispatchEvent(new CustomEvent('antdwc-update-value', {detail: 'vertical'}))
+    await new Promise(resolve => setTimeout(resolve, 400))
+  })
+  const menuSemantic = await menuDemoPanel(13).evaluate(root => {
+    const shadow = root.querySelector('antdwc-menu')?.shadowRoot
+    const popup = shadow?.querySelector('.ant-menu-submenu-popup')
+    const pick = selector => {
+      const node = shadow?.querySelector(selector)
+      return node ? {className: node.className, color: getComputedStyle(node).color, background: getComputedStyle(node).backgroundColor} : null
+    }
+    return {
+      root: pick('.ant-menu.menu-semantic-root'),
+      item: pick('.ant-menu-item.menu-semantic-item'),
+      icon: pick('.ant-menu-item-icon.menu-semantic-item-icon'),
+      subList: popup ? (() => {
+        const node = popup.querySelector('.ant-menu-item-group-list.menu-semantic-sub-list')
+        return node ? {className: node.className, background: getComputedStyle(node).backgroundColor} : null
+      })() : null,
+      popup: popup ? {className: popup.className, background: getComputedStyle(popup).backgroundColor} : null,
+      width: shadow?.querySelector('.ant-menu.menu-semantic-root')?.getBoundingClientRect().width,
+    }
+  })
+  console.log('menu semantic', JSON.stringify(menuSemantic))
+  if (!menuSemantic.root?.className.includes('menu-semantic-root') ||
+    menuSemantic.root.background !== 'rgb(255, 255, 255)' ||
+    menuSemantic.item?.background !== 'rgb(230, 244, 255)' ||
+    menuSemantic.icon?.color !== 'rgb(250, 84, 28)' ||
+    menuSemantic.subList?.background !== 'rgb(246, 255, 237)' ||
+    !menuSemantic.popup?.className.includes('menu-semantic-popup') ||
+    menuSemantic.width !== 230) {
+    throw new Error(`menu semantic classes are wrong: ${JSON.stringify(menuSemantic)}`)
+  }
+  await page.screenshot({path: 'docs/build/site-menu.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length

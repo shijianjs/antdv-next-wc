@@ -1,0 +1,63 @@
+.menu-demo-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.menu-demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: #595959;
+  font-size: 13px;
+}
+
+.menu-demo-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.menu-demo-state {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(22, 119, 255, 0.06);
+  color: #0958d9;
+  font: 12px/20px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.menu-demo-width {
+  width: 256px;
+  max-width: 100%;
+}
+
+.menu-demo-semantic-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-height: 380px;
+  padding: 12px;
+  border: 1px dashed #bfbfbf;
+  border-radius: 8px;
+  background: #fafafa;
+  overflow: hidden;
+}
+
+.menu-demo-popup-title {
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+  font-weight: 600;
+}
+
+.menu-demo-card-title {
+  font-weight: 600;
+}
+
+.menu-demo-card-desc {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+}

@@ -184,8 +184,9 @@ export const AntdwcSwitch: AntdwcElement<typeof Switch> = element('antdwc-switch
 `Record<string, unknown>` 兜底，显式写 `VueElementConstructor<Record<string, unknown>>` 说明该组件
 确实没有可用 props 类型。
 
-当前已迁移 Affix / Alert / Anchor / Avatar / AutoComplete / Badge / BorderBeam / Breadcrumb / Button / Calendar / Carousel / Card / Checkbox / Collapse / Descriptions / Divider / Empty / Flex / FloatButton / Grid / Input / Layout / Masonry / Pagination / Popconfirm / Popover / Progress / QRCode / Radio / Rate / Result / Segmented / Skeleton / Splitter / Spin / Steps / Statistic / Switch / Tag / Timeline / Tooltip / Tour / Typography / Watermark 的 475 个官方 demo（这四十四个组件已全量完成），其余在上游清单里带「尚未迁移」
-标记并链到 Vue 源码。迁移方式与目录约定见 [site/README.md](site/README.md)。
+当前已迁移 675 个官方 demo，覆盖 67 个已完成组件的全部条目；逐组件计数见
+[docs/development/coverage.md](docs/development/coverage.md)。其余在上游清单里带「尚未迁移」标记并链到
+Vue 源码。迁移方式与目录约定见 [site/README.md](site/README.md)。
 
 ## 仓库
 

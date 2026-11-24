@@ -121,56 +121,10 @@ props，并 `Omit` 掉 `HTMLElement` 同名成员，避免 `VueElementConstructo
 
 ## 当前迁移进度
 
-上游 72 个组件、947 条 `<demo>`。已登记 **475** 条：
+上游 72 个组件、947 条 `<demo>`。已迁移 **675** 条，覆盖 67 个已完成组件；逐组件清单、
+排除项与统计口径以 [coverage.md](../docs/development/coverage.md) 为准，这里不再维护重复表。
 
-| 组件 | 已迁移 | 上游总数 |
-| --- | --- | --- |
-| Affix | 3 | 3 |
-| Alert | 14 | 14 |
-| Anchor | 10 | 10 |
-| Avatar | 7 | 7 |
-| AutoComplete | 15 | 15 |
-| Badge | 15 | 15 |
-| BorderBeam | 10 | 10 |
-| Breadcrumb | 9 | 9 |
-| Button | 15 | 15 |
-| Calendar | 9 | 9 |
-| Carousel | 6 | 6 |
-| Card | 14 | 14 |
-| Checkbox | 9 | 9 |
-| Collapse | 14 | 14 |
-| Descriptions | 10 | 10 |
-| Divider | 9 | 9 |
-| Empty | 7 | 7 |
-| Flex | 5 | 5 |
-| FloatButton | 15 | 15 |
-| Grid | 13 | 13 |
-| Input | 24 | 24 |
-| Layout | 10 | 10 |
-| Masonry | 7 | 7 |
-| Pagination | 14 | 14 |
-| Popconfirm | 10 | 10 |
-| Popover | 9 | 9 |
-| Progress | 17 | 17 |
-| QRCode | 12 | 12 |
-| Radio | 12 | 12 |
-| Rate | 9 | 9 |
-| Result | 10 | 10 |
-| Segmented | 13 | 13 |
-| Skeleton | 8 | 8 |
-| Splitter | 12 | 12 |
-| Spin | 11 | 11 |
-| Steps | 13 | 13 |
-| Statistic | 6 | 6 |
-| Switch | 8 | 8 |
-| Tag | 10 | 10 |
-| Timeline | 14 | 14 |
-| Tooltip | 12 | 12 |
-| Tour | 9 | 9 |
-| Typography | 11 | 11 |
-| Watermark | 5 | 5 |
-
-剩余 472 条按组件批次推进：每批先补 `<demo>` 的 `render` + `code`，再更新 `migrated.json`，
+剩余 272 条按组件批次推进：每批先补 `<demo>` 的 `render` + `code`，再更新 `migrated.json`，
 最后跑 `typecheck` / `build` / `verify-site`。完整清单在 `src/docs/catalog.json`。
 
 ## 命令

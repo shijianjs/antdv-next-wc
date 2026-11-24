@@ -49,7 +49,8 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [x] TimePicker 全量：17/17（dayjs/字符串值、`renderExtraFooter` 插槽、12 小时制、受控 `open`、语义样式）
 - [x] Tabs 全量：18/18（items、editable-card、`renderTabBar` 双层插槽、`more.popupRender` 搜索、语义样式）
 - [x] Modal 全量：18/18（静态 `antdwcModal` 服务、footer 渲染函数、`modalRender`、语义样式、响应式 width）
-- [ ] 其余 286 个官方 demo 分批迁移为纯 WC 实现
+- [x] Menu 全量：14/14（items 对象模型、`openChange` camelCase 事件桥接、折叠宽度、subMenu 语义样式、popupRender）
+- [ ] 其余 272 个官方 demo 分批迁移为纯 WC 实现
 - [ ] 非组件文档页（`/docs/vue/...`）接入站点
 - [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做
 
@@ -67,14 +68,15 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - 上游 `docs/src/pages`：1301 个文件已复制到 `site/reference/upstream/pages`
 - 组件目录：72 个（7 个分组）
 - `<demo>` 条目：947 个
-- 已迁移：661 个（Affix 3 / Alert 14 / Anchor 10 / Avatar 7 / AutoComplete 15 / Badge 15 / BorderBeam 10 / Breadcrumb 9 / Button 15 / Calendar 9 / Carousel 6 / Card 14 / Checkbox 9 / Collapse 14 / ColorPicker 16 / Descriptions 10 / Divider 9 / Drawer 14 / Dropdown 17 / Empty 7 / Flex 5 / FloatButton 15 / Grid 13 / Input 24 / InputNumber 17 / Layout 10 / Masonry 7 / Mentions 15 / Message 11 / Modal 18 / Notification 14 / Pagination 14 / Popconfirm 10 / Popover 9 / Progress 17 / QRCode 12 / Radio 12 / Rate 9 / Result 10 / Segmented 13 / Skeleton 8 / Slider 15 / Splitter 12 / Spin 11 / Steps 13 / Statistic 6 / Switch 8 / Tabs 18 / Tag 10 / TimePicker 17 / Timeline 14 / Tooltip 12 / Tour 9 / TreeSelect 14 / Typography 11 / Watermark 5）
-- 未迁移：286 个，页面里折叠列出并链接到上游 `.vue` 源码
+- 已迁移：675 个（Affix 3 / Alert 14 / Anchor 10 / Avatar 7 / AutoComplete 15 / Badge 15 / BorderBeam 10 / Breadcrumb 9 / Button 15 / Calendar 9 / Carousel 6 / Card 14 / Checkbox 9 / Collapse 14 / ColorPicker 16 / Descriptions 10 / Divider 9 / Drawer 14 / Dropdown 17 / Empty 7 / Flex 5 / FloatButton 15 / Grid 13 / Input 24 / InputNumber 17 / Layout 10 / Masonry 7 / Menu 14 / Mentions 15 / Message 11 / Modal 18 / Notification 14 / Pagination 14 / Popconfirm 10 / Popover 9 / Progress 17 / QRCode 12 / Radio 12 / Rate 9 / Result 10 / Segmented 13 / Skeleton 8 / Slider 15 / Splitter 12 / Spin 11 / Steps 13 / Statistic 6 / Switch 8 / Tabs 18 / Tag 10 / TimePicker 17 / Timeline 14 / Tooltip 12 / Tour 9 / TreeSelect 14 / Typography 11 / Watermark 5）
+- 未迁移：272 个，页面里折叠列出并链接到上游 `.vue` 源码
 
 ### 注意事项
 
 - 统计单位是上游**组件目录**；子组件缺口单列，不重复计数。
 - `message` / `notification` 已完成，交付形态是 `antdwcMessage` / `antdwcNotification`，不是标签；11 + 14 个官方 demo 已迁移，hooks 用静态服务近似。
 - `modal` 同时有 `antdwc-modal` 标签与 `antdwcModal` 静态服务；confirm / manual / confirm-router 等静态 demo 直接走服务，挂在 `document.body`。
+- `menu` 的事件名保留上游 camelCase：`antdwc-openChange`、`antdwc-update-openKeys`、`antdwc-update-selectedKeys`；Switch 监听要用 `antdwc-update-checked`（detail 为 boolean），`antdwc-change` 的 detail 是 `[value, event]`。
 - 排除项理由必须具体（`config-provider` / `app` / `space`）。
 - 本地验证优先：`pnpm test` + `pnpm typecheck` + `node scripts/verify-demo.mjs`；生产再跑 preview。
 - 7 个多子项容器均已迁移为对象字段 + `Content` 内容通道；`cloneDefaultChildren` / `cloneNode` 已从工厂删除。

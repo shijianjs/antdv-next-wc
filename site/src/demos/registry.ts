@@ -36,6 +36,7 @@ import { segmentedDemos } from './segmented'
 import { statisticDemos } from './statistic'
 import { masonryDemos } from './masonry'
 import { mentionsDemos } from './mentions'
+import { menuDemos } from './menu'
 import { messageDemos } from './message'
 import { modalDemos } from './modal'
 import { notificationDemos } from './notification'
@@ -96,6 +97,7 @@ const demos = [
   ...statisticDemos,
   ...masonryDemos,
   ...mentionsDemos,
+  ...menuDemos,
   ...messageDemos,
   ...modalDemos,
   ...notificationDemos,
