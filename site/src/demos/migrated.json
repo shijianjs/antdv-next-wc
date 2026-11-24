@@ -751,5 +751,25 @@
     "custom-tab-bar-node",
     "style-class",
     "_semantic"
+  ],
+  "modal": [
+    "basic",
+    "async",
+    "footer",
+    "mask",
+    "loading",
+    "footer-render",
+    "hooks",
+    "locale",
+    "manual",
+    "position",
+    "button-props",
+    "modal-render",
+    "width",
+    "static-info",
+    "confirm",
+    "confirm-router",
+    "style-class",
+    "_semantic"
   ]
 }

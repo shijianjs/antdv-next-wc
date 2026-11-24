@@ -7,4 +7,5 @@ export type {AntdwcComponentProps, AntdwcElementOptions} from './core/createElem
 export type {AntdwcElement} from './elements/_define';
 export * from './elements';
 export {antdwcMessage} from './services/message';
+export {antdwcModal} from './services/modal';
 export {antdwcNotification} from './services/notification';

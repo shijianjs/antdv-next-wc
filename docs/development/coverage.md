@@ -21,7 +21,8 @@
 | 待完成 | 0 |
 
 `67 + 3 + 0 = 70`。其中 `message` / `notification` 没有标签，交付形态是全局服务
-`antdwcMessage` / `antdwcNotification`。
+`antdwcMessage` / `antdwcNotification`；`modal` 既有 `antdwc-modal` 标签，也导出
+`antdwcModal` 静态服务。
 
 ## 文档站 demo 迁移
 
@@ -32,10 +33,10 @@
 | 组件目录（站点导航） | 72 |
 | 分组 | 7 |
 | 官方 `<demo>` 条目 | 947 |
-| 已迁移为纯 WC demo | 643 |
-| 未迁移 | 304 |
+| 已迁移为纯 WC demo | 661 |
+| 未迁移 | 286 |
 
-已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`auto-complete` 15/15、`badge` 15/15、`border-beam` 10/10、`breadcrumb` 9/9、`button` 15/15、`calendar` 9/9、`carousel` 6/6、`card` 14/14、`checkbox` 9/9、`collapse` 14/14、`color-picker` 16/16、`descriptions` 10/10、`divider` 9/9、`drawer` 14/14、`dropdown` 17/17、`empty` 7/7、`flex` 5/5、`float-button` 15/15、`grid` 13/13、`input` 24/24、`input-number` 17/17、`layout` 10/10、`masonry` 7/7、`mentions` 15/15、`message` 11/11、`notification` 14/14、`pagination` 14/14、`popconfirm` 10/10、`popover` 9/9、`progress` 17/17、`qrcode` 12/12、`radio` 12/12、`rate` 9/9、`result` 10/10、`segmented` 13/13、`skeleton` 8/8、`slider` 15/15、`splitter` 12/12、`spin` 11/11、`steps` 13/13、`statistic` 6/6、`switch` 8/8、`tabs` 18/18、`tag` 10/10、`time-picker` 17/17、`timeline` 14/14、`tooltip` 12/12、`tour` 9/9、`tree-select` 14/14、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
+已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`auto-complete` 15/15、`badge` 15/15、`border-beam` 10/10、`breadcrumb` 9/9、`button` 15/15、`calendar` 9/9、`carousel` 6/6、`card` 14/14、`checkbox` 9/9、`collapse` 14/14、`color-picker` 16/16、`descriptions` 10/10、`divider` 9/9、`drawer` 14/14、`dropdown` 17/17、`empty` 7/7、`flex` 5/5、`float-button` 15/15、`grid` 13/13、`input` 24/24、`input-number` 17/17、`layout` 10/10、`masonry` 7/7、`mentions` 15/15、`message` 11/11、`modal` 18/18、`notification` 14/14、`pagination` 14/14、`popconfirm` 10/10、`popover` 9/9、`progress` 17/17、`qrcode` 12/12、`radio` 12/12、`rate` 9/9、`result` 10/10、`segmented` 13/13、`skeleton` 8/8、`slider` 15/15、`splitter` 12/12、`spin` 11/11、`steps` 13/13、`statistic` 6/6、`switch` 8/8、`tabs` 18/18、`tag` 10/10、`time-picker` 17/17、`timeline` 14/14、`tooltip` 12/12、`tour` 9/9、`tree-select` 14/14、`typography` 11/11、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
 ## 已完成（67）
@@ -55,6 +56,8 @@
 
 `message` → `antdwcMessage.open/success/info/warning/error/loading/destroy/config`；
 `notification` → `antdwcNotification.open/success/info/warning/error/destroy/config`。
+`modal` 同时提供标签与静态服务：`antdwcModal.confirm/info/success/error/warning/destroyAll`，
+静态对话框挂在 `document.body`，不需要 Vue 上下文。
 holder 由 antdv-next 自己挂到 `document.body`，非 Vue 页面可直接调用。
 
 ## 明确不做（3）

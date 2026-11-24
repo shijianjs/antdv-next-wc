@@ -89,16 +89,22 @@ Named slots stay in the host light DOM with a `slot` attribute and are projected
 
 ## Imperative services (no Vue required)
 
-`message` / `notification` are global services rather than tags; the holder mounts on `document.body`:
+`message` / `notification` are global services rather than tags; the holder mounts on `document.body`.
+`modal` ships both a tag and a static service, so confirmation dialogs can use the same imperative API:
 
 ```js
-import {antdwcMessage, antdwcNotification} from 'antdv-next-wc'
+import {antdwcMessage, antdwcModal, antdwcNotification} from 'antdv-next-wc'
 
 antdwcMessage.success('Saved')
 antdwcNotification.open({
   title: 'Sync finished',
   description: '3 files updated',
   placement: 'topRight',
+})
+antdwcModal.confirm({
+  title: 'Delete this item?',
+  content: 'This action cannot be undone',
+  onOk: () => {},
 })
 ```
 

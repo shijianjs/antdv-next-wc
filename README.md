@@ -94,16 +94,22 @@ tabs.items = [
 
 ## 命令式服务（非 Vue 也能用）
 
-`message` / `notification` 不是标签，而是全局服务；holder 自动挂到 `document.body`：
+`message` / `notification` 不是标签，而是全局服务；holder 自动挂到 `document.body`。
+`modal` 同时提供标签与静态服务，确认框也可以用同一套命令式 API：
 
 ```js
-import {antdwcMessage, antdwcNotification} from 'antdv-next-wc'
+import {antdwcMessage, antdwcModal, antdwcNotification} from 'antdv-next-wc'
 
 antdwcMessage.success('保存成功')
 antdwcNotification.open({
   title: '同步完成',
   description: '3 个文件已更新',
   placement: 'topRight',
+})
+antdwcModal.confirm({
+  title: '确认删除？',
+  content: '删除后不可恢复',
+  onOk: () => {},
 })
 ```
 

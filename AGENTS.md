@@ -407,7 +407,8 @@ flowchart LR
 11. **数字属性要自己转。** 属性永远是字符串，Vue 只对 `type: Number` 精确匹配做转换；
     `gutter` / `column` / slider `value` 通过 `coerceNumbers` 在 setup 转。
 12. **全局配置不新增状态。** `configureAntdwc()` 记录配置，并在每个 shadow 内用 `ConfigProvider`
-    应用（`theme.zeroRuntime` 强制 true）；命令式服务直接导出 `antdwcMessage` / `antdwcNotification`。
+    应用（`theme.zeroRuntime` 强制 true）；命令式服务直接导出 `antdwcMessage` / `antdwcNotification` /
+    `antdwcModal`。
 12. **不扩展任务范围。** 组件纳入/排除以 `docs/development/coverage.md` 为准，变更要先改文档。
 
 ## 目录
@@ -420,6 +421,7 @@ packages/antdv-next-wc/src/
 ├── elements/*.ts           # 每个组件家庭一个文件，一个文件可出多个标签
 ├── elements/index.ts       # 全量导出 + antdwcElements + registerAntdwc()
 ├── services/message.ts     # antdwcMessage（非 Vue 可用）
+├── services/modal.ts       # antdwcModal.confirm/info/success/error/warning/destroyAll
 ├── services/notification.ts# antdwcNotification
 ├── antdwc.css              # 宿主 display 默认值，不含组件样式
 ├── env.d.ts                # `?raw` 模块声明

@@ -37,6 +37,7 @@ import { statisticDemos } from './statistic'
 import { masonryDemos } from './masonry'
 import { mentionsDemos } from './mentions'
 import { messageDemos } from './message'
+import { modalDemos } from './modal'
 import { notificationDemos } from './notification'
 import { tabsDemos } from './tabs'
 import { timePickerDemos } from './time-picker'
@@ -96,6 +97,7 @@ const demos = [
   ...masonryDemos,
   ...mentionsDemos,
   ...messageDemos,
+  ...modalDemos,
   ...notificationDemos,
   ...tabsDemos,
   ...timePickerDemos,

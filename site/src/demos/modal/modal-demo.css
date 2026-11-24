@@ -1,0 +1,68 @@
+.modal-demo-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.modal-demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.modal-demo-state {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(22, 119, 255, 0.06);
+  color: #0958d9;
+  font: 12px/20px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.modal-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #595959;
+  font-size: 12px;
+}
+
+.modal-demo-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.modal-demo-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 2px;
+}
+
+.modal-demo-warn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #faad14;
+  color: #fff;
+  font-weight: 700;
+}
+
+.modal-demo-frame {
+  position: relative;
+  width: 440px;
+  max-width: 100%;
+  min-height: 340px;
+  border: 1px dashed #bfbfbf;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.modal-demo-semantic-frame {
+  background: #fafafa;
+}

@@ -5759,6 +5759,412 @@ try {
   await page.locator('.demo-panel').nth(17).scrollIntoViewIfNeeded()
   await page.screenshot({path: 'docs/build/site-tabs.png', fullPage: false})
 
+  await page.goto(`${base}#/components/modal`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(900)
+  const modalPage = await page.evaluate(() => ({
+    demos: document.querySelectorAll('.demo-panel').length,
+    migration: document.querySelectorAll('.demo-migration').length,
+    errors: Array.from(document.querySelectorAll('.demo-code-error')).map(element => element.textContent?.trim()).filter(Boolean),
+  }))
+  console.log('modal', JSON.stringify(modalPage))
+  if (modalPage.demos !== 18) throw new Error(`expected 18 modal demos, got ${modalPage.demos}`)
+  if (modalPage.migration !== 0) throw new Error(`modal still has ${modalPage.migration} unmigrated block(s)`)
+  if (modalPage.errors.length) throw new Error(`modal demos do not parse:\n${modalPage.errors.join('\n')}`)
+  const modalRunErrors = []
+  for (let index = 0; index < modalPage.demos; index += 1) {
+    const panel = page.locator('.demo-panel').nth(index)
+    await panel.getByText('编辑', {exact: true}).click()
+    await panel.getByText('运行', {exact: true}).click()
+    await page.waitForTimeout(120)
+    const error = await panel.locator('.demo-code-error').textContent()
+    if (error?.trim()) modalRunErrors.push(`#${index + 1}: ${error.trim().slice(0, 500)}`)
+  }
+  console.log('modal run', JSON.stringify({errors: modalRunErrors}))
+  if (modalRunErrors.length) throw new Error(`modal playground failed:\n${modalRunErrors.join('\n')}`)
+
+  const openModal = async (index, hostIndex = 0, buttonIndex = 0) => {
+    await page.evaluate(({index, hostIndex, buttonIndex}) => {
+      const panel = document.querySelectorAll('.demo-panel')[index]
+      const button = panel.querySelectorAll('antdwc-button')[buttonIndex]
+      button?.click()
+      const host = panel.querySelectorAll('antdwc-modal')[hostIndex]
+      if (host) host.open = true
+    }, {index, hostIndex, buttonIndex})
+    await page.waitForTimeout(300)
+  }
+  const closeModal = async (index, hostIndex = 0) => {
+    await page.evaluate(({index, hostIndex}) => {
+      const host = document.querySelectorAll('.demo-panel')[index].querySelectorAll('antdwc-modal')[hostIndex]
+      host?.shadowRoot?.querySelector('.ant-modal-close')?.click()
+      if (host) host.open = false
+    }, {index, hostIndex})
+    await page.waitForTimeout(300)
+  }
+  const modalState = index => page.evaluate(index => {
+    const panel = document.querySelectorAll('.demo-panel')[index]
+    return panel.querySelector('.modal-demo-state')?.textContent
+  }, index)
+
+  await openModal(0)
+  const modalBasic = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[0].querySelector('antdwc-modal')
+    const shadow = host.shadowRoot
+    const slotText = selector => shadow.querySelector(selector)?.assignedNodes().map(node => node.textContent).join('') ?? ''
+    const modal = shadow.querySelector('.ant-modal')
+    return {
+      title: slotText('.ant-modal-title slot'),
+      body: slotText('.ant-modal-body slot:not([name])'),
+      footer: shadow.querySelector('.ant-modal-footer')?.textContent,
+      width: getComputedStyle(modal).width,
+    }
+  })
+  console.log('modal basic', JSON.stringify(modalBasic))
+  if (modalBasic.title !== 'Basic Modal' || !modalBasic.body.includes('Some contents') || modalBasic.footer !== 'CancelOK' || modalBasic.width !== '520px') {
+    throw new Error(`modal basic is wrong: ${JSON.stringify(modalBasic)}`)
+  }
+  await closeModal(0)
+  if (await modalState(0) !== 'open=false') throw new Error(`modal basic state did not close: ${await modalState(0)}`)
+
+  await openModal(1)
+  await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[1].querySelector('antdwc-modal')
+    host.shadowRoot.querySelector('.ant-modal-footer .ant-btn-primary').click()
+  })
+  await page.waitForTimeout(350)
+  const modalAsyncLoading = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[1].querySelector('antdwc-modal')
+    return {
+      loading: host.confirmLoading,
+      open: host.open,
+      text: host.shadowRoot.querySelector('.ant-modal-body slot')?.assignedNodes().map(node => node.textContent).join(''),
+    }
+  })
+  console.log('modal async', JSON.stringify(modalAsyncLoading))
+  if (!modalAsyncLoading.loading || !modalAsyncLoading.open) throw new Error(`modal async did not enter loading: ${JSON.stringify(modalAsyncLoading)}`)
+  await page.waitForTimeout(2100)
+  if (await modalState(1) !== 'closed after async confirm') throw new Error(`modal async did not close: ${await modalState(1)}`)
+
+  await openModal(2)
+  const modalFooter = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[2].querySelector('antdwc-modal')
+    const slot = host.shadowRoot.querySelector('.ant-modal-footer slot[name="footer"]')
+    return slot?.assignedNodes().map(node => node.textContent).join('')
+  })
+  console.log('modal footer', JSON.stringify(modalFooter))
+  if (modalFooter !== 'ReturnSubmitSearch on Google') throw new Error(`modal footer slot is wrong: ${modalFooter}`)
+  await closeModal(2)
+
+  await openModal(3, 0, 0)
+  const modalMaskBlur = await page.evaluate(() => {
+    const panel = document.querySelectorAll('.demo-panel')[3]
+    const mask = panel.querySelector('antdwc-modal').shadowRoot.querySelector('.ant-modal-mask')
+    return {className: mask.className, filter: getComputedStyle(mask).backdropFilter}
+  })
+  console.log('modal mask blur', JSON.stringify(modalMaskBlur))
+  if (!modalMaskBlur.className.includes('ant-modal-mask-blur') || !modalMaskBlur.filter.includes('blur')) {
+    throw new Error(`modal blur mask is wrong: ${JSON.stringify(modalMaskBlur)}`)
+  }
+  await closeModal(3)
+  await openModal(3, 0, 1)
+  const modalMaskDim = await page.evaluate(() => {
+    const panel = document.querySelectorAll('.demo-panel')[3]
+    const mask = panel.querySelector('antdwc-modal').shadowRoot.querySelector('.ant-modal-mask')
+    return {className: mask.className, filter: getComputedStyle(mask).backdropFilter}
+  })
+  console.log('modal mask dim', JSON.stringify(modalMaskDim))
+  if (modalMaskDim.className.includes('ant-modal-mask-blur') || modalMaskDim.filter !== 'none') {
+    throw new Error(`modal dim mask is wrong: ${JSON.stringify(modalMaskDim)}`)
+  }
+  await closeModal(3)
+  await openModal(3, 0, 2)
+  const modalMaskNone = await page.evaluate(() => Boolean(document.querySelectorAll('.demo-panel')[3].querySelector('antdwc-modal').shadowRoot.querySelector('.ant-modal-mask')))
+  console.log('modal mask none', modalMaskNone)
+  if (modalMaskNone) throw new Error('modal no-mask still renders a mask')
+  await closeModal(3)
+
+  await openModal(4)
+  const modalLoading = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[4].querySelector('antdwc-modal')
+    return {
+      loading: host.loading,
+      skeleton: host.shadowRoot.querySelectorAll('.ant-skeleton').length,
+      open: host.open,
+    }
+  })
+  console.log('modal loading', JSON.stringify(modalLoading))
+  if (!modalLoading.loading || !modalLoading.open || modalLoading.skeleton < 1) throw new Error(`modal loading skeleton is wrong: ${JSON.stringify(modalLoading)}`)
+  await page.waitForTimeout(2100)
+  const modalLoadingDone = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[4].querySelector('antdwc-modal')
+    return {
+      loading: host.loading,
+      body: host.shadowRoot.querySelector('.ant-modal-body slot')?.assignedNodes().map(node => node.textContent).join(''),
+      footer: host.shadowRoot.querySelector('.ant-modal-footer slot')?.assignedNodes().map(node => node.textContent).join(''),
+    }
+  })
+  console.log('modal loading done', JSON.stringify(modalLoadingDone))
+  if (modalLoadingDone.loading || !modalLoadingDone.body.includes('Some contents') || modalLoadingDone.footer !== 'Reload') {
+    throw new Error(`modal loading did not finish: ${JSON.stringify(modalLoadingDone)}`)
+  }
+  await closeModal(4)
+
+  await openModal(5)
+  const modalFooterRender = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[5].querySelector('antdwc-modal')
+    const footer = host.shadowRoot.querySelector('.ant-modal-footer')
+    const custom = footer.querySelector('antdwc-button')
+    return {
+      text: footer.textContent,
+      customShadow: Boolean(custom?.shadowRoot),
+      customText: custom?.textContent,
+    }
+  })
+  console.log('modal footer render', JSON.stringify(modalFooterRender))
+  if (!modalFooterRender.text.includes('Custom Button') || !modalFooterRender.text.includes('CancelOK') || !modalFooterRender.customShadow || modalFooterRender.customText !== 'Custom Button') {
+    throw new Error(`modal footer render is wrong: ${JSON.stringify(modalFooterRender)}`)
+  }
+  await closeModal(5)
+
+  await openModal(7)
+  const modalLocale = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[7].querySelector('antdwc-modal')
+    const footer = host.shadowRoot.querySelector('.ant-modal-footer')
+    return {
+      ok: footer.querySelector('slot[name="okText"]')?.assignedNodes().map(node => node.textContent).join(''),
+      cancel: footer.querySelector('slot[name="cancelText"]')?.assignedNodes().map(node => node.textContent).join(''),
+    }
+  })
+  console.log('modal locale', JSON.stringify(modalLocale))
+  if (modalLocale.ok !== '确定' || modalLocale.cancel !== '取消') throw new Error(`modal locale slots are wrong: ${JSON.stringify(modalLocale)}`)
+  await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[7].querySelector('antdwc-modal')
+    host.shadowRoot.querySelector('.ant-modal-footer .ant-btn-default').click()
+  })
+  await page.waitForTimeout(300)
+  if (await modalState(7) !== 'closed by cancelText') throw new Error(`modal locale cancel did not update state: ${await modalState(7)}`)
+
+  await page.evaluate(() => {
+    document.querySelectorAll('.demo-panel')[8].querySelector('antdwc-button').click()
+  })
+  await page.waitForTimeout(1200)
+  const modalManualMid = await page.evaluate(() => ({
+    state: document.querySelectorAll('.demo-panel')[8].querySelector('.modal-demo-state')?.textContent,
+    count: document.querySelectorAll('.ant-modal-confirm').length,
+  }))
+  console.log('modal manual mid', JSON.stringify(modalManualMid))
+  if (!modalManualMid.state?.startsWith('destroy after') || modalManualMid.count !== 1) throw new Error(`modal manual update is wrong: ${JSON.stringify(modalManualMid)}`)
+  await page.waitForTimeout(4300)
+  const modalManualEnd = await page.evaluate(() => ({
+    state: document.querySelectorAll('.demo-panel')[8].querySelector('.modal-demo-state')?.textContent,
+    count: document.querySelectorAll('.ant-modal-confirm').length,
+  }))
+  console.log('modal manual end', JSON.stringify(modalManualEnd))
+  if (modalManualEnd.state !== 'destroyed' || modalManualEnd.count !== 0) throw new Error(`modal manual destroy is wrong: ${JSON.stringify(modalManualEnd)}`)
+
+  await openModal(9, 0, 0)
+  const modalPositionTop = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[9].querySelectorAll('antdwc-modal')[0]
+    const container = host.shadowRoot.querySelector('.ant-modal-container')
+    return {y: Math.round(container.getBoundingClientRect().y), marginTop: getComputedStyle(container).marginTop}
+  })
+  console.log('modal position top', JSON.stringify(modalPositionTop))
+  if (modalPositionTop.y < 10 || modalPositionTop.y > 40) throw new Error(`modal top position is wrong: ${JSON.stringify(modalPositionTop)}`)
+  await closeModal(9, 0)
+  await openModal(9, 1, 1)
+  const modalPositionCenter = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[9].querySelectorAll('antdwc-modal')[1]
+    const modal = host.shadowRoot.querySelector('.ant-modal')
+    return {top: getComputedStyle(modal).top, class: modal.className}
+  })
+  console.log('modal position center', JSON.stringify(modalPositionCenter))
+  if (modalPositionCenter.top !== '0px') throw new Error(`modal centered position is wrong: ${JSON.stringify(modalPositionCenter)}`)
+  await closeModal(9, 1)
+
+  await openModal(10)
+  const modalButtonProps = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[10].querySelector('antdwc-modal')
+    return Array.from(host.shadowRoot.querySelectorAll('.ant-modal-footer button')).map(button => button.disabled)
+  })
+  console.log('modal button props', JSON.stringify(modalButtonProps))
+  if (JSON.stringify(modalButtonProps) !== JSON.stringify([true, true])) throw new Error(`modal footer button props are wrong: ${JSON.stringify(modalButtonProps)}`)
+  await closeModal(10)
+
+  await openModal(11)
+  const modalRender = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[11].querySelector('antdwc-modal')
+    const wrapper = host.shadowRoot.querySelector('.ant-modal-render > div')
+    return {padding: getComputedStyle(wrapper).padding, background: getComputedStyle(wrapper).backgroundColor}
+  })
+  console.log('modal render', JSON.stringify(modalRender))
+  if (modalRender.padding !== '8px' || modalRender.background !== 'rgba(245, 245, 245, 0.7)') {
+    throw new Error(`modal modalRender wrapper is wrong: ${JSON.stringify(modalRender)}`)
+  }
+  await closeModal(11)
+
+  await openModal(12)
+  const modalWidth1000 = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[12].querySelectorAll('antdwc-modal')[0]
+    return getComputedStyle(host.shadowRoot.querySelector('.ant-modal')).width
+  })
+  console.log('modal width 1000', modalWidth1000)
+  if (modalWidth1000 !== '1000px') throw new Error(`modal fixed width is wrong: ${modalWidth1000}`)
+  await closeModal(12, 0)
+  await openModal(12, 1, 1)
+  const modalWidthResponsive = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[12].querySelectorAll('antdwc-modal')[1]
+    return parseFloat(getComputedStyle(host.shadowRoot.querySelector('.ant-modal')).width)
+  })
+  console.log('modal width responsive', modalWidthResponsive)
+  if (modalWidthResponsive < 500 || modalWidthResponsive >= 1000) throw new Error(`modal responsive width is wrong: ${modalWidthResponsive}`)
+  await closeModal(12, 1)
+
+  await page.evaluate(() => document.querySelectorAll('.demo-panel')[13].querySelector('antdwc-button').click())
+  await page.waitForTimeout(300)
+  const modalStaticInfo = await page.evaluate(() => ({
+    className: document.querySelector('.ant-modal-confirm')?.className,
+    text: document.querySelector('.ant-modal-confirm')?.textContent,
+  }))
+  console.log('modal static info', JSON.stringify(modalStaticInfo))
+  if (!modalStaticInfo.className?.includes('ant-modal-confirm-info') || !modalStaticInfo.text?.includes('This is a notification message')) {
+    throw new Error(`modal static info is wrong: ${JSON.stringify(modalStaticInfo)}`)
+  }
+  await page.evaluate(() => window.antdwcModal.destroyAll())
+  await page.waitForTimeout(400)
+
+  await page.evaluate(() => document.querySelectorAll('.demo-panel')[14].querySelector('antdwc-button').click())
+  await page.waitForTimeout(300)
+  const modalConfirm = await page.evaluate(() => ({
+    text: document.querySelector('.ant-modal-confirm')?.textContent,
+    icon: document.querySelector('.modal-demo-warn-icon')?.className,
+  }))
+  console.log('modal confirm', JSON.stringify(modalConfirm))
+  if (!modalConfirm.text?.includes('Do you want to delete these items?') || modalConfirm.icon !== 'modal-demo-warn-icon') {
+    throw new Error(`modal confirm is wrong: ${JSON.stringify(modalConfirm)}`)
+  }
+  await page.evaluate(() => window.antdwcModal.destroyAll())
+  await page.waitForTimeout(400)
+  await page.evaluate(() => document.querySelectorAll('.demo-panel')[14].querySelectorAll('antdwc-button')[3].click())
+  await page.waitForTimeout(300)
+  const modalConfirmDisabled = await page.evaluate(() => Array.from(document.querySelectorAll('.ant-modal-confirm-btns button')).map(button => button.disabled))
+  console.log('modal confirm disabled', JSON.stringify(modalConfirmDisabled))
+  if (JSON.stringify(modalConfirmDisabled) !== JSON.stringify([false, true])) throw new Error(`modal confirm disabled OK is wrong: ${JSON.stringify(modalConfirmDisabled)}`)
+  await page.evaluate(() => window.antdwcModal.destroyAll())
+  await page.waitForTimeout(400)
+
+  await page.evaluate(() => document.querySelectorAll('.demo-panel')[15].querySelector('antdwc-button').click())
+  await page.waitForTimeout(1400)
+  const modalRouterOpen = await page.evaluate(() => ({
+    count: document.querySelectorAll('.ant-modal-confirm').length,
+    state: document.querySelectorAll('.demo-panel')[15].querySelector('.modal-demo-state')?.textContent,
+  }))
+  console.log('modal router', JSON.stringify(modalRouterOpen))
+  if (modalRouterOpen.count !== 3 || modalRouterOpen.state !== 'opened 3') throw new Error(`modal destroyAll demo did not open 3 dialogs: ${JSON.stringify(modalRouterOpen)}`)
+  await page.evaluate(() => {
+    const button = Array.from(document.querySelectorAll('.ant-modal-confirm')).flatMap(node => Array.from(node.querySelectorAll('antdwc-button'))).find(item => item.textContent === 'Click to destroy All')
+    button?.click()
+  })
+  await page.waitForTimeout(500)
+  const modalRouterClosed = await page.evaluate(() => ({
+    count: document.querySelectorAll('.ant-modal-confirm').length,
+    state: document.querySelectorAll('.demo-panel')[15].querySelector('.modal-demo-state')?.textContent,
+  }))
+  console.log('modal router closed', JSON.stringify(modalRouterClosed))
+  if (modalRouterClosed.count !== 0 || modalRouterClosed.state !== 'destroyed all after 3') {
+    throw new Error(`modal destroyAll did not close all dialogs: ${JSON.stringify(modalRouterClosed)}`)
+  }
+  await page.evaluate(() => window.antdwcModal.destroyAll())
+
+  await openModal(16, 0, 0)
+  const modalStyleObject = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[16].querySelectorAll('antdwc-modal')[0]
+    const shadow = host.shadowRoot
+    const container = shadow.querySelector('.ant-modal-container')
+    const mask = shadow.querySelector('.ant-modal-mask')
+    return {
+      className: container.className,
+      radius: getComputedStyle(container).borderRadius,
+      padding: getComputedStyle(container).padding,
+      footer: Boolean(shadow.querySelector('.ant-modal-footer')),
+      mask: getComputedStyle(mask).backgroundImage,
+    }
+  })
+  console.log('modal style object', JSON.stringify(modalStyleObject))
+  if (!modalStyleObject.className.includes('modal-demo-custom-container') || modalStyleObject.radius !== '10px' || modalStyleObject.padding !== '10px' || modalStyleObject.footer || !modalStyleObject.mask.includes('linear-gradient')) {
+    throw new Error(`modal object styles are wrong: ${JSON.stringify(modalStyleObject)}`)
+  }
+  await closeModal(16, 0)
+
+  await openModal(16, 1, 1)
+  const modalStyleFunction = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[16].querySelectorAll('antdwc-modal')[1]
+    const shadow = host.shadowRoot
+    const container = shadow.querySelector('.ant-modal-container')
+    const footer = shadow.querySelector('.ant-modal-footer')
+    const mask = shadow.querySelector('.ant-modal-mask')
+    return {
+      radius: getComputedStyle(container).borderRadius,
+      borderColor: getComputedStyle(container).borderColor,
+      footerBackground: getComputedStyle(footer).backgroundColor,
+      footerPadding: getComputedStyle(footer).padding,
+      maskFilter: getComputedStyle(mask).backdropFilter,
+    }
+  })
+  console.log('modal style function', JSON.stringify(modalStyleFunction))
+  if (modalStyleFunction.radius !== '14px' || modalStyleFunction.borderColor !== 'rgb(204, 204, 204)' || modalStyleFunction.footerBackground !== 'rgb(250, 250, 250)' || modalStyleFunction.footerPadding !== '16px 10px' || !modalStyleFunction.maskFilter.includes('blur')) {
+    throw new Error(`modal function styles are wrong: ${JSON.stringify(modalStyleFunction)}`)
+  }
+  await closeModal(16, 1)
+
+  await page.locator('.demo-panel').nth(17).scrollIntoViewIfNeeded()
+  await page.waitForTimeout(300)
+  const modalSemantic = await page.evaluate(() => {
+    const host = document.querySelectorAll('.demo-panel')[17].querySelector('antdwc-modal')
+    const shadow = host.shadowRoot
+    const pick = selector => {
+      const node = shadow.querySelector(selector)
+      return node ? {
+        className: node.className,
+        background: getComputedStyle(node).backgroundColor,
+        color: getComputedStyle(node).color,
+        width: getComputedStyle(node).width,
+      } : null
+    }
+    return {
+      root: pick('.modal-semantic-root'),
+      mask: pick('.modal-semantic-mask'),
+      container: pick('.modal-semantic-container'),
+      wrapper: pick('.modal-semantic-wrapper'),
+      header: pick('.modal-semantic-header'),
+      title: pick('.modal-semantic-title'),
+      body: pick('.modal-semantic-body'),
+      footer: pick('.modal-semantic-footer'),
+      close: pick('.modal-semantic-close'),
+    }
+  })
+  console.log('modal semantic', JSON.stringify(modalSemantic))
+  if (
+    !modalSemantic.root?.className.includes('modal-semantic-root') ||
+    !modalSemantic.mask?.className.includes('modal-semantic-mask') ||
+    !modalSemantic.container?.className.includes('modal-semantic-container') ||
+    !modalSemantic.wrapper?.className.includes('modal-semantic-wrapper') ||
+    !modalSemantic.header?.className.includes('modal-semantic-header') ||
+    !modalSemantic.title?.className.includes('modal-semantic-title') ||
+    !modalSemantic.body?.className.includes('modal-semantic-body') ||
+    !modalSemantic.footer?.className.includes('modal-semantic-footer') ||
+    !modalSemantic.close?.className.includes('modal-semantic-close') ||
+    modalSemantic.root.background !== 'rgb(250, 250, 250)' ||
+    modalSemantic.mask.background !== 'rgba(22, 119, 255, 0.08)' ||
+    modalSemantic.header.background !== 'rgb(255, 251, 230)' ||
+    modalSemantic.title.color !== 'rgb(9, 88, 217)' ||
+    modalSemantic.body.background !== 'rgb(246, 255, 237)' ||
+    modalSemantic.footer.background !== 'rgb(255, 240, 246)' ||
+    modalSemantic.close.color !== 'rgb(207, 19, 34)' ||
+    modalSemantic.container.width !== '300px'
+  ) {
+    throw new Error(`modal semantic slots are wrong: ${JSON.stringify(modalSemantic)}`)
+  }
+  await page.screenshot({path: 'docs/build/site-modal.png', fullPage: false})
+
   await page.locator('antdwc-input-search input').first().fill('table')
   await page.waitForTimeout(300)
   const filtered = await page.evaluate(() => document.querySelectorAll('.docs-sidebar antdwc-menu').length
