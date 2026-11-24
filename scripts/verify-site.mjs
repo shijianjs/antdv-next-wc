@@ -853,6 +853,208 @@ try {
   }
   await gridPlayground.screenshot({path: 'docs/build/grid-playground.png'})
 
+  await page.goto(`${base}#/components/upload`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(700)
+  const uploadPage = await page.evaluate(() => ({
+    demos: document.querySelectorAll('antdwc-card.demo-panel').length,
+    uploads: document.querySelectorAll('antdwc-upload').length,
+    draggers: document.querySelectorAll('antdwc-upload-dragger').length,
+    styles: document.querySelectorAll('#root [style]').length,
+    errors: [...document.querySelectorAll('.demo-code-editor')].flatMap(editor => {
+      try {
+        new Function('create', 'slot', editor.value)
+        return []
+      } catch (error) {
+        return [String(error)]
+      }
+    }),
+  }))
+  console.log('upload', JSON.stringify(uploadPage))
+  await page.screenshot({path: 'docs/build/site-upload.png', fullPage: false})
+  if (uploadPage.demos !== 24) throw new Error(`expected 24 upload demos, got ${uploadPage.demos}`)
+  if (uploadPage.styles) throw new Error(`upload demos leave light-DOM inline styles: ${uploadPage.styles}`)
+  if (uploadPage.errors.length) throw new Error(`upload demos do not parse:\n${uploadPage.errors.join('\n')}`)
+  if (uploadPage.uploads < 20) throw new Error(`expected at least 20 upload hosts, got ${uploadPage.uploads}`)
+  if (uploadPage.draggers !== 1) throw new Error(`expected 1 upload dragger, got ${uploadPage.draggers}`)
+
+  const uploadPanels = page.locator('antdwc-card.demo-panel')
+  const uploadPng = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  )
+  const uploadState = panel => panel.locator('.upload-demo-state').first().textContent()
+  const uploadItems = panel => panel.locator('antdwc-upload .ant-upload-list-item, antdwc-upload-dragger .ant-upload-list-item').count()
+
+  await uploadPanels.nth(0).locator('antdwc-upload input[type=file]').setInputFiles({
+    name: 'demo.png',
+    mimeType: 'image/png',
+    buffer: uploadPng,
+  })
+  await page.waitForTimeout(400)
+  const uploadBasic = {state: await uploadState(uploadPanels.nth(0)), items: await uploadItems(uploadPanels.nth(0))}
+  console.log('upload basic', JSON.stringify(uploadBasic))
+  if (!uploadBasic.state.includes('files: 1 (demo.png)') || uploadBasic.items !== 1) {
+    throw new Error(`upload basic did not keep the selected file: ${JSON.stringify(uploadBasic)}`)
+  }
+
+  await uploadPanels.nth(1).locator('antdwc-upload input[type=file]').setInputFiles({
+    name: 'avatar.png',
+    mimeType: 'image/png',
+    buffer: uploadPng,
+  })
+  await page.waitForTimeout(400)
+  const uploadAvatar = await uploadPanels.nth(1).locator('.upload-demo-avatar').evaluate(image => ({
+    hidden: image.classList.contains('upload-demo-avatar-hidden'),
+    src: image.src.slice(0, 22),
+    state: image.closest('.demo-panel-preview')?.querySelector('.upload-demo-state')?.textContent,
+  }))
+  console.log('upload avatar', JSON.stringify(uploadAvatar))
+  if (uploadAvatar.hidden || !uploadAvatar.src.startsWith('data:image/png')) {
+    throw new Error(`upload avatar did not preview the selected image: ${JSON.stringify(uploadAvatar)}`)
+  }
+
+  await uploadPanels.nth(6).locator('antdwc-upload-dragger').evaluate(host => {
+    const dataTransfer = new DataTransfer()
+    dataTransfer.items.add(new File([new Uint8Array([1, 2, 3])], 'drop.png', {type: 'image/png'}))
+    const target = host.shadowRoot.querySelector('.ant-upload-drag-container')
+    for (const type of ['dragenter', 'dragover', 'drop']) {
+      target.dispatchEvent(new DragEvent(type, {bubbles: true, cancelable: true, dataTransfer}))
+    }
+  })
+  await page.waitForTimeout(500)
+  const uploadDrop = {state: await uploadState(uploadPanels.nth(6)), items: await uploadItems(uploadPanels.nth(6))}
+  console.log('upload drop', JSON.stringify(uploadDrop))
+  if (uploadDrop.items !== 1) throw new Error(`upload dragger did not accept the dropped file: ${JSON.stringify(uploadDrop)}`)
+
+  await page.evaluate(() => {
+    const dataTransfer = new DataTransfer()
+    dataTransfer.items.add(new File([new Uint8Array([1, 2, 3])], 'pasted.png', {type: 'image/png'}))
+    const event = new Event('paste', {bubbles: true, cancelable: true})
+    Object.defineProperty(event, 'clipboardData', {value: dataTransfer})
+    document.body.dispatchEvent(event)
+  })
+  await page.waitForTimeout(500)
+  const uploadPaste = {state: await uploadState(uploadPanels.nth(7)), items: await uploadItems(uploadPanels.nth(7))}
+  console.log('upload paste', JSON.stringify(uploadPaste))
+  if (!uploadPaste.state.includes('pasted.png') || uploadPaste.items !== 1) {
+    throw new Error(`upload paste did not add the clipboard file: ${JSON.stringify(uploadPaste)}`)
+  }
+
+  await uploadPanels.nth(10).locator('antdwc-upload input[type=file]').setInputFiles({
+    name: 'note.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('hello'),
+  })
+  await page.waitForTimeout(300)
+  const uploadPngReject = {state: await uploadState(uploadPanels.nth(10)), items: await uploadItems(uploadPanels.nth(10))}
+  console.log('upload png reject', JSON.stringify(uploadPngReject))
+  if (uploadPngReject.items !== 0 || !uploadPngReject.state.includes('note.txt is not a png file')) {
+    throw new Error(`upload png-only kept a non-png file: ${JSON.stringify(uploadPngReject)}`)
+  }
+  await uploadPanels.nth(10).locator('antdwc-upload input[type=file]').setInputFiles({
+    name: 'pic.png',
+    mimeType: 'image/png',
+    buffer: uploadPng,
+  })
+  await page.waitForTimeout(300)
+  const uploadPngAccept = {state: await uploadState(uploadPanels.nth(10)), items: await uploadItems(uploadPanels.nth(10))}
+  console.log('upload png accept', JSON.stringify(uploadPngAccept))
+  if (uploadPngAccept.items !== 1) throw new Error(`upload png-only rejected a png: ${JSON.stringify(uploadPngAccept)}`)
+
+  await uploadPanels.nth(9).locator('antdwc-upload input[type=file]').setInputFiles({
+    name: 'manual.png',
+    mimeType: 'image/png',
+    buffer: uploadPng,
+  })
+  await page.waitForTimeout(300)
+  const uploadManualStart = uploadPanels.nth(9).locator('antdwc-button').filter({hasText: 'Start Upload'})
+  if (await uploadManualStart.evaluate(button => button.disabled)) {
+    throw new Error('upload manual Start Upload stayed disabled after a selection')
+  }
+  await uploadManualStart.click()
+  await page.waitForTimeout(300)
+  const uploadManual = await uploadState(uploadPanels.nth(9))
+  console.log('upload manual', JSON.stringify({state: uploadManual}))
+  if (!uploadManual.includes('uploaded: 1 file(s)')) {
+    throw new Error(`upload manual did not finish locally: ${uploadManual}`)
+  }
+
+  await uploadPanels.nth(13).locator('antdwc-upload').nth(0).locator('input[type=file]').setInputFiles({
+    name: 'one.png',
+    mimeType: 'image/png',
+    buffer: uploadPng,
+  })
+  await page.waitForTimeout(250)
+  await uploadPanels.nth(13).locator('antdwc-upload').nth(0).locator('input[type=file]').setInputFiles({
+    name: 'two.png',
+    mimeType: 'image/png',
+    buffer: uploadPng,
+  })
+  await page.waitForTimeout(350)
+  const uploadMax = {
+    one: await uploadState(uploadPanels.nth(13)),
+    items: await uploadItems(uploadPanels.nth(13)),
+  }
+  console.log('upload max', JSON.stringify(uploadMax))
+  if (!uploadMax.one.includes('files: 1 (two.png)')) {
+    throw new Error(`upload maxCount=1 did not replace the file: ${uploadMax.one}`)
+  }
+
+  await uploadPanels.nth(14).locator('antdwc-upload input[type=file]').setInputFiles({
+    name: 'water.png',
+    mimeType: 'image/png',
+    buffer: uploadPng,
+  })
+  await page.waitForTimeout(700)
+  const uploadTransform = await uploadState(uploadPanels.nth(14))
+  const uploadTransformSrc = await uploadPanels.nth(14).locator('antdwc-image').evaluate(image => image.src.slice(0, 22))
+  console.log('upload transform', JSON.stringify({state: uploadTransform, src: uploadTransformSrc}))
+  if (!uploadTransform.includes('transformed: water.png') || !uploadTransformSrc.startsWith('data:image/png')) {
+    throw new Error(`upload transform did not run beforeUpload: ${uploadTransform}`)
+  }
+
+  await uploadPanels.nth(19).locator('antdwc-upload input[type=file]').setInputFiles({
+    name: 'crop.png',
+    mimeType: 'image/png',
+    buffer: uploadPng,
+  })
+  await page.waitForTimeout(600)
+  const uploadCrop = {
+    state: await uploadState(uploadPanels.nth(19)),
+    src: await uploadPanels.nth(19).locator('antdwc-image').evaluate(image => image.src.slice(0, 22)),
+  }
+  console.log('upload crop', JSON.stringify(uploadCrop))
+  if (!uploadCrop.state.includes('cropped: crop.png') || !uploadCrop.src.startsWith('data:image/png')) {
+    throw new Error(`upload crop did not produce a cropped image: ${JSON.stringify(uploadCrop)}`)
+  }
+
+  const uploadOrderBefore = await uploadState(uploadPanels.nth(18))
+  await uploadPanels.nth(18).locator('antdwc-button').filter({hasText: 'Move first down'}).click()
+  await page.waitForTimeout(300)
+  const uploadOrderAfter = await uploadState(uploadPanels.nth(18))
+  console.log('upload sorting', JSON.stringify({before: uploadOrderBefore, after: uploadOrderAfter}))
+  if (!uploadOrderAfter.startsWith('order: image2.png / image1.png')) {
+    throw new Error(`upload sorting did not reorder fileList: ${uploadOrderAfter}`)
+  }
+
+  const uploadStyle = await uploadPanels.nth(21).locator('antdwc-upload').first().evaluate(host => {
+    const item = host.shadowRoot.querySelector('.ant-upload-list-item')
+    return {backgroundColor: item ? getComputedStyle(item).backgroundColor : null}
+  })
+  const uploadSemantic = await uploadPanels.nth(23).locator('antdwc-upload').evaluate(host => {
+    const names = [...host.shadowRoot.querySelectorAll('.upload-semantic-root, .upload-semantic-list, .upload-semantic-item')]
+    return names.map(node => String(node.className))
+  })
+  console.log('upload style', JSON.stringify({style: uploadStyle, semantic: uploadSemantic.length}))
+  if (uploadStyle.backgroundColor !== 'rgba(5, 5, 5, 0.06)') {
+    throw new Error(`upload styles.item did not reach the row: ${JSON.stringify(uploadStyle)}`)
+  }
+  if (uploadSemantic.length < 5) throw new Error(`upload semantic classes missing: ${uploadSemantic.join(' | ')}`)
+
+  const uploadProgressText = await uploadPanels.nth(20).locator('.ant-upload-list-item').first().evaluate(host => host.textContent)
+  if (!uploadProgressText?.includes('62%')) throw new Error(`upload progress format missing: ${uploadProgressText}`)
+  await uploadPanels.nth(0).screenshot({path: 'docs/build/upload-basic.png'})
+
   await page.goto(`${base}#/components/typography`, {waitUntil: 'networkidle'})
   await page.waitForTimeout(700)
   const typographies = await page.evaluate(() => {

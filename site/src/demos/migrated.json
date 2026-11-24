@@ -951,5 +951,31 @@
     "style-class",
     "custom-select-all-labels",
     "_semantic"
+  ],
+  "upload": [
+    "basic",
+    "avatar",
+    "defaultFileList",
+    "picture-card",
+    "picture-circle",
+    "fileList",
+    "drag",
+    "paste",
+    "directory",
+    "upload-manually",
+    "upload-png-only",
+    "picture-style",
+    "preview-file",
+    "max-count",
+    "transform-file",
+    "upload-with-aliyun-oss",
+    "file-type",
+    "upload-custom-action-icon",
+    "drag-sorting",
+    "crop-image",
+    "customize-progress-bar",
+    "style-class",
+    "component-token",
+    "_semantic"
   ]
 }

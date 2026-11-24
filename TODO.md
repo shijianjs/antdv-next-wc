@@ -58,7 +58,8 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [x] Image 全量：13/13（数据 URI 占位图、PreviewGroup 包装、受控预览、自定义 imageRender/工具栏、三层 Modal、语义样式）
 - [x] Transfer 全量：13/13（受控 change/selectChange、oneWay、pagination、自定义 actions / selectAllLabels、语义 styles/classes、scoped render 降级为字符串）
 - [x] Space 全量：11/11（slot `display: contents` 桥接让 children 成为真正 flex item、Compact/Addon 包装、分隔符与语义样式）
-- [ ] 其余 126 个官方 demo 分批迁移为纯 WC 实现
+- [x] Upload 全量：24/24（Dragger 包装、`beforeUpload` 本地拦截、paste/drop/directory、canvas 裁切与水印、maxCount/受控 fileList、语义 classes/styles）
+- [ ] 其余 102 个官方 demo 分批迁移为纯 WC 实现
 - [ ] 非组件文档页（`/docs/vue/...`）接入站点
 - [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做
 
@@ -76,8 +77,8 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - 上游 `docs/src/pages`：1301 个文件已复制到 `site/reference/upstream/pages`
 - 组件目录：72 个（7 个分组）
 - `<demo>` 条目：947 个
-- 已迁移：821 个（Affix 3 / Alert 14 / Anchor 10 / Avatar 7 / AutoComplete 15 / Badge 15 / BorderBeam 10 / Breadcrumb 9 / Button 15 / Calendar 9 / Carousel 6 / Card 14 / Cascader 21 / Checkbox 9 / Collapse 14 / ColorPicker 16 / DatePicker 27 / Descriptions 10 / Divider 9 / Drawer 14 / Dropdown 17 / Empty 7 / Flex 5 / FloatButton 15 / Grid 13 / Image 13 / Input 24 / InputNumber 17 / Layout 10 / Listy 11 / Masonry 7 / Menu 14 / Mentions 15 / Message 11 / Modal 18 / Notification 14 / Pagination 14 / Popconfirm 10 / Popover 9 / Progress 17 / QRCode 12 / Radio 12 / Rate 9 / Result 10 / Segmented 13 / Select 29 / Icon 5 / Skeleton 8 / Slider 15 / Space 11 / Splitter 12 / Spin 11 / Steps 13 / Statistic 6 / Switch 8 / Tabs 18 / Tag 10 / TimePicker 17 / Timeline 14 / Tooltip 12 / Tour 9 / Transfer 13 / Tree 16 / TreeSelect 14 / Typography 11 / Watermark 5）
-- 未迁移：126 个，页面里折叠列出并链接到上游 `.vue` 源码
+- 已迁移：845 个（Affix 3 / Alert 14 / Anchor 10 / Avatar 7 / AutoComplete 15 / Badge 15 / BorderBeam 10 / Breadcrumb 9 / Button 15 / Calendar 9 / Carousel 6 / Card 14 / Cascader 21 / Checkbox 9 / Collapse 14 / ColorPicker 16 / DatePicker 27 / Descriptions 10 / Divider 9 / Drawer 14 / Dropdown 17 / Empty 7 / Flex 5 / FloatButton 15 / Grid 13 / Image 13 / Input 24 / InputNumber 17 / Layout 10 / Listy 11 / Masonry 7 / Menu 14 / Mentions 15 / Message 11 / Modal 18 / Notification 14 / Pagination 14 / Popconfirm 10 / Popover 9 / Progress 17 / QRCode 12 / Radio 12 / Rate 9 / Result 10 / Segmented 13 / Select 29 / Icon 5 / Skeleton 8 / Slider 15 / Space 11 / Splitter 12 / Spin 11 / Steps 13 / Statistic 6 / Switch 8 / Tabs 18 / Tag 10 / TimePicker 17 / Timeline 14 / Tooltip 12 / Tour 9 / Transfer 13 / Tree 16 / TreeSelect 14 / Typography 11 / Upload 24 / Watermark 5）
+- 未迁移：102 个，页面里折叠列出并链接到上游 `.vue` 源码
 
 ### 注意事项
 

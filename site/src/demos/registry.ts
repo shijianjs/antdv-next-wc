@@ -63,6 +63,7 @@ import { timelineDemos } from './timeline'
 import { tooltipDemos } from './tooltip'
 import { tourDemos } from './tour'
 import { typographyDemos } from './typography'
+import { uploadDemos } from './upload'
 import { watermarkDemos } from './watermark'
 import type { CatalogDemo, CatalogEntry } from '../docs/catalog'
 import type { DemoDefinition } from '../docs/demo/types'
@@ -133,6 +134,7 @@ const demos = [
   ...tooltipDemos,
   ...tourDemos,
   ...typographyDemos,
+  ...uploadDemos,
   ...watermarkDemos,
 ]
 

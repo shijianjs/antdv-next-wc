@@ -376,6 +376,15 @@ flowchart LR
   直接 flex item，而一个 `<slot>` 出口会把全部 light-DOM children 收成一个 item。`space.ts` 通过 `extraStyle`
   注入 `slot, .ant-space-item { display: contents !important }`，让投影子节点提升为真正的 flex item；
   `antdwc-space-compact` 同样处理 `.ant-space-compact-item`。`separator` 命名 slot 仍不生效，分隔符用 light-DOM 节点等价表达。
+7.38 **Upload 的“不发请求”靠 `beforeUpload`，Dragger 的事件必须显式补。** 所有 demo 都写
+  `beforeUpload = () => false`，文件只进本地列表；受控列表从 `antdwc-change` 的 `detail.fileList` 写回
+  `host.fileList`。`antdwc-upload-dragger` 包的是 `dist/upload/Dragger`，它自身没有声明 emits，
+  `upload.ts` 必须 `includeEvents: ['change', 'drop', 'focus', 'update:fileList']`，否则宿主收不到
+  `antdwc-change`。拖拽测试要落在 shadow 内 `.ant-upload-drag-container`，不要派发到 `.ant-upload-drag`
+  外壳。文件选择器在 shadow 内，Playwright 用 `input[type=file]` 的 `setInputFiles`。`iconRender` /
+  `itemRender` / `showUploadList.extra` 这类返回 VNode 的函数穿不过 CE 边界：降级为默认图标或字符串
+  （`downloadIcon: 'Download'`），自定义列表排序用显式按钮改 `fileList`。`classes` 只落在 shadow 内，
+  视觉走 `styles.item` 或宿主 class；`ConfigProvider` 的 Upload token 未暴露。
 
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`

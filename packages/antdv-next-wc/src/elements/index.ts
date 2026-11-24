@@ -87,7 +87,7 @@ export {
   AntdwcTypographyText,
   AntdwcTypographyTitle,
 } from './typography';
-export {AntdwcUpload} from './upload';
+export {AntdwcUpload, AntdwcUploadDragger} from './upload';
 
 import {AntdwcAffix} from './affix';
 import {AntdwcAlert} from './alert';
@@ -163,7 +163,7 @@ import {
   AntdwcTypographyText,
   AntdwcTypographyTitle,
 } from './typography';
-import {AntdwcUpload} from './upload';
+import {AntdwcUpload, AntdwcUploadDragger} from './upload';
 
 /**
  * Every element this package ships, keyed by tag. Each module registers itself
@@ -273,6 +273,7 @@ export const antdwcElements: Record<string, VueElementConstructor> = {
   'antdwc-typography-text': AntdwcTypographyText,
   'antdwc-typography-title': AntdwcTypographyTitle,
   'antdwc-upload': AntdwcUpload,
+  'antdwc-upload-dragger': AntdwcUploadDragger,
 };
 
 /** Defines every element (idempotent). Optional `tags` narrows the set. */
@@ -389,6 +390,7 @@ declare global {
     'antdwc-typography-text': InstanceType<typeof AntdwcTypographyText>;
     'antdwc-typography-title': InstanceType<typeof AntdwcTypographyTitle>;
     'antdwc-upload': InstanceType<typeof AntdwcUpload>;
+    'antdwc-upload-dragger': InstanceType<typeof AntdwcUploadDragger>;
   }
 }
 
@@ -497,5 +499,6 @@ declare module 'vue' {
     'antdwc-typography-text': typeof AntdwcTypographyText;
     'antdwc-typography-title': typeof AntdwcTypographyTitle;
     'antdwc-upload': typeof AntdwcUpload;
+    'antdwc-upload-dragger': typeof AntdwcUploadDragger;
   }
 }
