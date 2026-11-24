@@ -30,12 +30,20 @@ const splitter = create('antdwc-splitter', element => {
   element.styles = styles
   element.append(first, second)
 })
+const percent = sizes => {
+  const total = sizes.reduce((sum, size) => sum + size, 0) || 1
+  return sizes.map(size => Math.round(size / total * 100) + '%').join(' / ')
+}
 splitter.onResize = sizes => {
-  status.textContent = 'Resized: ' + sizes.map(size => Math.round(size) + '%').join(' / ')
+  first.size = sizes[0]
+  second.size = sizes[1]
+  splitter.styles = { ...styles }
+  status.textContent = 'Resized: ' + percent(sizes)
 }
 
 const enabled = create('antdwc-switch', element => { element.checked = true })
 enabled.addEventListener('antdwc-update-checked', event => {
+  enabled.checked = event.detail
   first.resizable = event.detail
   splitter.styles = { ...styles }
 })
@@ -57,12 +65,12 @@ return create('div', element => {
   element.append(splitter, status, controls)
 })`
 
-/** `onResize` is a function prop; reset rewrites panel sizes and forces a re-render. */
+/** `onResize` returns pixels; the callback writes them back to panels and forces a re-render. */
 export const controlSplitterDemo: DemoDefinition = {
   component: 'splitter',
   slug: 'control',
   title: '受控模式',
-  description: 'onResize 回调记录实时尺寸；开关切换第一面板 resizable，Reset 恢复 50/50。',
+  description: 'onResize 返回像素尺寸，回调写回 panel.size；开关切换第一面板 resizable，Reset 恢复 50/50。',
   code,
   render: () => {
     const styles = splitterBox(200)
@@ -76,11 +84,19 @@ export const controlSplitterDemo: DemoDefinition = {
       element.styles = styles
       element.append(first, second)
     })
+    const percent = (sizes: number[]) => {
+      const total = sizes.reduce((sum, size) => sum + size, 0) || 1
+      return sizes.map((size) => `${Math.round((size / total) * 100)}%`).join(' / ')
+    }
     splitter.onResize = (sizes) => {
-      status.textContent = `Resized: ${sizes.map((size) => `${Math.round(size)}%`).join(' / ')}`
+      first.size = sizes[0]
+      second.size = sizes[1]
+      splitter.styles = { ...styles }
+      status.textContent = `Resized: ${percent(sizes)}`
     }
     const enabled = create('antdwc-switch', (element) => { element.checked = true })
     enabled.addEventListener('antdwc-update-checked', (event) => {
+      enabled.checked = (event as CustomEvent).detail
       first.resizable = (event as CustomEvent).detail
       splitter.styles = { ...styles }
     })

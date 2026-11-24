@@ -65,7 +65,10 @@ flowchart LR
 ```
 
 - **正文来自上游 Markdown，页面自己建 DOM。** `marked` 只给 token，渲染器逐 token 建真实节点，
-  禁止 `innerHTML`；`/components/...` 链接改写成 hash 路由。
+  禁止 `innerHTML`；`/components/...` 链接改写成 hash 路由。上游 API 表用 `&lt;` / `&#123;`
+  这类 HTML entity 写字符，text / codespan token 必须先解码再进 text node，否则页面会直接显示
+  `Record&lt;...&gt;`。同页锚点 `#semantic-dom` 要改写成 `#/components/<slug>#semantic-dom`，
+  不能写成裸 `#semantic-dom`，否则会跳出当前 hash 路由。
 - **demo 只写纯 WC / 原生 DOM。** 不复制上游 `.vue`，也不在 Vue SFC 里塞 `antdwc-*`。
   未迁移的 `<demo>` 进折叠列表并链到上游源码，不伪造预览。
 - **DOM 只有一条路径：`create<K extends keyof HTMLElementTagNameMap>(tag, configure?)`。**
@@ -238,7 +241,9 @@ flowchart LR
    会互相触发成死循环。嵌套的 `antdwc-splitter` 是父模型里的不透明节点，内层自己管自己的 `panels`，外层不要读取/复制内层的
    `styles` / `orientation` / `level` / `type`。这样原始节点、事件监听和页面 CSS 都保留，不会出现第二份 DOM。
    `Splitter` 的 `SplitterEmits` 为空：`onResize`、`onDraggerDoubleClick` 都是 **function props**
-   （`splitter.onResize = fn`），不是 `antdwc-resize` 事件。`styles.root.height` 写带 px 的字符串
+   （`splitter.onResize = fn`），不是 `antdwc-resize` 事件。`onResize` / `onResizeEnd` 的参数是
+   **像素数组**：受控面板要把新尺寸写回 `panel.size` 并触发 host 重渲染，显示百分比时按本次尺寸总和
+   换算；只改状态文案、不写回 `size`，下一次渲染就会弹回，表现成“拖不动”。`styles.root.height` 写带 px 的字符串
    （`'200px'`），数字会被语义样式合并丢掉。size-mix 这类「切换桶后重算 defaultSize/min/max」的页面要按
    上游 `:key` 语义重建 Splitter，原地改 panel props 再重放 `styles` 不会重新计算布局；重建还能顺手清掉旧面板状态。
 7.24 **新批次接入 registry 要 import + spread 两步都做。** 只写 `import {switchDemos} from './switch'`
@@ -366,6 +371,15 @@ flowchart LR
    验收用 Playwright 真实鼠标点击（先滚进视口），不要用 `page.evaluate` 里的 `.click()`。
 9.1 **多子项容器用对象字段 / `Content`，不要递归克隆。** Splitter 已迁移到 `panels` + `Content`
    对象模型（见 7.23），原始节点通过原生 slot 投影，节点 identity、事件监听和页面 CSS 都保留。
+   对象字段是上层接口，slot / light-DOM 载体 / `MountedContent` 只是内容通道的实现；不能反过来让
+   slot 出口的形状限制 host API。`Content` 必须自己承担所有权：`attach` 投影、`detach` 只摘 slot、
+   `dispose` 在载体仍属于 host 且节点未被调用方移走时才恢复原位；外部节点只脱离、不强行回填。
+   `.antdwc-content` 载体是透明的，派生时继续向下遍历，不能把载体当新子项，否则
+   `attach → MutationObserver → derive` 会自激。嵌套 host 是不透明节点，内层自己管自己的字段。
+   迁移顺序固定为 **AvatarGroup → Collapse → Carousel → AutoComplete → FloatButtonGroup → BorderBeam**；
+   每项验收通过才删对应的 `cloneDefaultChildren` / `cloneChildComponent` / `cloneProps` 配置。
+   完整规则、各组件约束与完成标准见
+   [docs/development/multi-child-containers.md](docs/development/multi-child-containers.md)。
    Carousel / AvatarGroup / FloatButtonGroup / Collapse / AutoComplete / BorderBeam 仍暂用旧的
    `cloneDefaultChildren` 分支：它们要么需要真实 Vue 子组件上下文，要么需要往子节点内部插层。
    这是待迁移的 legacy 例外，不是新容器的通用方案；新增多子项容器先按 Splitter 的 `childrenModel` +

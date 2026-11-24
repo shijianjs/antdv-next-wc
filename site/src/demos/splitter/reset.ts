@@ -15,7 +15,6 @@ const code = `const panel = (label, props = {}) => {
 }
 
 const defaults = ['30%', '40%', '30%']
-let sizes = [...defaults]
 
 const styles = {
   root: { height: '200px', boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)' },
@@ -32,12 +31,16 @@ const splitter = create('antdwc-splitter', element => {
   element.styles = styles
   element.append(...panels)
 })
+const percent = sizes => {
+  const total = sizes.reduce((sum, size) => sum + size, 0) || 1
+  return sizes.map(size => Math.round(size / total * 100) + '%').join(' / ')
+}
 splitter.onResize = next => {
-  sizes = next
-  status.textContent = 'Resized: ' + next.map(size => Math.round(size) + '%').join(' / ')
+  panels.forEach((item, index) => { item.size = next[index] })
+  splitter.styles = { ...styles }
+  status.textContent = 'Resized: ' + percent(next)
 }
 splitter.onDraggerDoubleClick = () => {
-  sizes = [...defaults]
   panels.forEach((item, index) => { item.size = defaults[index] })
   splitter.styles = { ...styles }
   status.textContent = 'Sizes: ' + defaults.join(' / ')
@@ -48,12 +51,12 @@ return create('div', element => {
   element.append(splitter, status)
 })`
 
-/** Double-click is announced through a function prop, then panel sizes are rewritten. */
+/** Double-click is announced through a function prop; drag sizes are written back first. */
 export const resetSplitterDemo: DemoDefinition = {
   component: 'splitter',
   slug: 'reset',
   title: '双击重置',
-  description: 'onDraggerDoubleClick 把三块面板恢复为 30% / 40% / 30%，并强制重渲染。',
+  description: 'onResize 写回像素尺寸；onDraggerDoubleClick 把三块面板恢复为 30% / 40% / 30%。',
   code,
   render: () => {
     const defaults = ['30%', '40%', '30%']
@@ -67,8 +70,14 @@ export const resetSplitterDemo: DemoDefinition = {
       element.styles = styles
       element.append(...panels)
     })
+    const percent = (sizes: number[]) => {
+      const total = sizes.reduce((sum, size) => sum + size, 0) || 1
+      return sizes.map((size) => `${Math.round((size / total) * 100)}%`).join(' / ')
+    }
     splitter.onResize = (next) => {
-      status.textContent = `Resized: ${next.map((size) => `${Math.round(size)}%`).join(' / ')}`
+      panels.forEach((item, index) => { item.size = next[index] })
+      splitter.styles = { ...styles }
+      status.textContent = `Resized: ${percent(next)}`
     }
     splitter.onDraggerDoubleClick = () => {
       panels.forEach((item, index) => { item.size = defaults[index] })

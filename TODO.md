@@ -14,6 +14,8 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 
 ### 当前待办
 
+- [ ] 多子项容器迁移：`AvatarGroup` / `FloatButtonGroup` / `Collapse` / `Carousel` /
+      `AutoComplete` / `BorderBeam`（`Splitter` 已完成样板）
 - [x] 弹层类：`tooltip` / `popover` / `popconfirm` / `dropdown`
 - [x] 遮罩类：`modal` / `drawer` / `tour`
 - [x] 数据展示：`table` / `calendar` / `image` / `watermark` / `tree` / `tree-select` / `listy` / `masonry` / `border-beam` / `carousel` / `splitter`
@@ -38,6 +40,15 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [ ] 其余 472 个官方 demo 分批迁移为纯 WC 实现
 - [ ] 非组件文档页（`/docs/vue/...`）接入站点
 - [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做
+
+### 多子项容器迁移
+
+- 总计：7
+- 已完成：1（Splitter）
+- 待完成：6（AvatarGroup / FloatButtonGroup / Collapse / Carousel / AutoComplete / BorderBeam）
+- 明确不做：0
+- 详细规则、对象模型、迁移顺序与验收标准：
+  [multi-child-containers.md](docs/development/multi-child-containers.md)
 
 ### 文档站迁移概况
 

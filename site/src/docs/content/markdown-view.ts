@@ -105,7 +105,7 @@ class MarkdownRenderer {
       default:
         target.appendChild(
           create('p', (element) => {
-            element.append((token as Tokens.Text).raw ?? '')
+            element.append(decodeEntities((token as Tokens.Text).raw ?? ''))
           }),
         )
     }
@@ -295,7 +295,7 @@ class MarkdownRenderer {
           ? create('span', (element) => {
               element.append(...this.inlineNodes(tokens))
             })
-          : document.createTextNode((token as Tokens.Text).text)
+          : document.createTextNode(decodeEntities((token as Tokens.Text).text))
       }
       case 'strong':
         return create('strong', (element) => {
@@ -312,7 +312,7 @@ class MarkdownRenderer {
       case 'codespan':
         return create('code', (element) => {
           element.className = 'markdown-inline-code'
-          element.append((token as Tokens.Codespan).text)
+          element.append(decodeEntities((token as Tokens.Codespan).text))
         })
       case 'link':
         return this.inlineLink(token as Tokens.Link)
@@ -325,19 +325,19 @@ class MarkdownRenderer {
       case 'br':
         return create('br')
       case 'escape':
-        return document.createTextNode((token as Tokens.Escape).text)
+        return document.createTextNode(decodeEntities((token as Tokens.Escape).text))
       case 'html': {
         const raw = (token as Tokens.HTML).text
-        return document.createTextNode(raw.replace(/<[^>]+>/g, ''))
+        return document.createTextNode(decodeEntities(raw.replace(/<[^>]+>/g, '')))
       }
       default:
-        return document.createTextNode(token.raw ?? '')
+        return document.createTextNode(decodeEntities(token.raw ?? ''))
     }
   }
 
   private inlineLink(token: Tokens.Link): HTMLElement {
     return create('antdwc-typography-link', (element) => {
-      element.href = rewriteHref(token.href)
+      element.href = rewriteHref(token.href, this.entry.slug)
       element.target = isExternal(token.href) ? '_blank' : undefined
       element.append(...this.inlineNodes(token.tokens))
     })
@@ -381,8 +381,34 @@ function isExternal(href: string): boolean {
   return /^https?:\/\//.test(href)
 }
 
-/** Internal docs links become hash routes; unknown doc sections point upstream. */
-function rewriteHref(href: string): string {
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  apos: "'",
+  gt: '>',
+  lt: '<',
+  nbsp: '\u00a0',
+  quot: '"',
+}
+
+/**
+ * Markdown parsers keep HTML entities in text tokens; a text node would show
+ * `&lt;` literally. Decode only the characters Markdown itself escapes, never
+ * re-parse the result as markup.
+ */
+function decodeEntities(text: string): string {
+  return text.replace(/&(#x?[0-9a-f]+|amp|apos|gt|lt|nbsp|quot);/gi, (match, code: string) => {
+    if (!code.startsWith('#')) return NAMED_ENTITIES[code.toLowerCase()] ?? match
+    const radix = code[1]?.toLowerCase() === 'x' ? 16 : 10
+    const value = Number.parseInt(code.slice(radix === 16 ? 2 : 1), radix)
+    return Number.isFinite(value) && value > 0 && value <= 0x10ffff
+      ? String.fromCodePoint(value)
+      : match
+  })
+}
+
+/** Internal docs links become hash routes; same-page anchors keep the component route. */
+function rewriteHref(href: string, slug: string): string {
+  if (href.startsWith('#')) return `#/components/${slug}${href}`
   if (href.startsWith('/components/')) return `#${href}`
   if (href.startsWith('/docs/')) return `https://antdv-next.com${href}`
   return href

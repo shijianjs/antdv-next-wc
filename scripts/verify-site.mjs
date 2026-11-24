@@ -4355,17 +4355,71 @@ try {
   if (splitterCounts.splitters < 16) throw new Error(`unexpected splitter host count: ${JSON.stringify(splitterCounts)}`)
   if (splitterCounts.styles !== 0) throw new Error('splitter demos leave light-DOM inline styles')
 
+  const splitterApiTable = await page.evaluate(() => {
+    const cells = [...document.querySelectorAll('.markdown-table td')]
+    const cell = cells.find(node => node.textContent?.includes('Record'))
+    const link = cell?.querySelector('antdwc-typography-link')
+    return {
+      text: cell?.textContent ?? '',
+      href: link?.href ?? '',
+      linkText: link?.textContent ?? '',
+    }
+  })
+  console.log('splitter api table', JSON.stringify(splitterApiTable))
+  if (splitterApiTable.text.includes('&lt;') || splitterApiTable.text.includes('&#')) {
+    throw new Error(`API table entities are not decoded: ${splitterApiTable.text}`)
+  }
+  if (!splitterApiTable.text.includes('Record<SemanticDOM, string>') || splitterApiTable.linkText !== 'SemanticDOM') {
+    throw new Error(`API table type is incomplete: ${JSON.stringify(splitterApiTable)}`)
+  }
+  if (!splitterApiTable.href.endsWith('#/components/splitter#semantic-dom')) {
+    throw new Error(`API table anchor lost the route: ${splitterApiTable.href}`)
+  }
+
   const splitterControl = splitterPanels.nth(2)
-  const controlBefore = await splitterControl.evaluate(panel =>
-    panel.querySelector('antdwc-splitter')?.shadowRoot?.querySelector('.ant-splitter-bar-dragger')?.getAttribute('aria-disabled'),
-  )
+  await splitterControl.scrollIntoViewIfNeeded()
+  const controlBefore = await splitterControl.evaluate(panel => {
+    const host = panel.querySelector('antdwc-splitter')
+    const shadow = host?.shadowRoot
+    return {
+      aria: shadow?.querySelector('.ant-splitter-bar-dragger')?.getAttribute('aria-disabled'),
+      widths: [...(shadow?.querySelectorAll('.ant-splitter-panel') ?? [])].map(node => Math.round(node.getBoundingClientRect().width)),
+      status: panel.querySelector('.splitter-status')?.textContent,
+    }
+  })
+  const controlDragStart = await splitterControl.evaluate(panel => {
+    const dragger = panel.querySelector('antdwc-splitter')?.shadowRoot?.querySelector('.ant-splitter-bar-dragger')
+    const box = dragger?.getBoundingClientRect()
+    return box ? {x: box.x + box.width / 2, y: box.y + box.height / 2} : null
+  })
+  if (!controlDragStart) throw new Error('splitter control has no dragger')
+  await page.mouse.move(controlDragStart.x, controlDragStart.y)
+  await page.mouse.down()
+  await page.mouse.move(controlDragStart.x + 120, controlDragStart.y, {steps: 8})
+  await page.mouse.up()
+  await page.waitForTimeout(200)
+  const controlAfterDrag = await splitterControl.evaluate(panel => {
+    const shadow = panel.querySelector('antdwc-splitter')?.shadowRoot
+    return {
+      widths: [...(shadow?.querySelectorAll('.ant-splitter-panel') ?? [])].map(node => Math.round(node.getBoundingClientRect().width)),
+      status: panel.querySelector('.splitter-status')?.textContent ?? '',
+    }
+  })
+  console.log('splitter control drag', JSON.stringify({before: controlBefore, after: controlAfterDrag}))
+  if (!(controlAfterDrag.widths[0] > controlBefore.widths[0] + 80)) {
+    throw new Error(`splitter controlled drag did not write sizes back: ${JSON.stringify({before: controlBefore, after: controlAfterDrag})}`)
+  }
+  if (!/Resized: \d+% \/ \d+%/.test(controlAfterDrag.status)) {
+    throw new Error(`splitter resize status is not a percentage: ${controlAfterDrag.status}`)
+  }
   await splitterControl.locator('antdwc-switch').click()
   await page.waitForTimeout(250)
-  const controlToggle = await splitterControl.evaluate(panel =>
-    panel.querySelector('antdwc-splitter')?.shadowRoot?.querySelector('.ant-splitter-bar-dragger')?.getAttribute('aria-disabled'),
-  )
-  console.log('splitter control', JSON.stringify({before: controlBefore, after: controlToggle}))
-  if (controlBefore !== 'false' || controlToggle !== 'true') {
+  const controlToggle = await splitterControl.evaluate(panel => ({
+    aria: panel.querySelector('antdwc-splitter')?.shadowRoot?.querySelector('.ant-splitter-bar-dragger')?.getAttribute('aria-disabled'),
+    checked: panel.querySelector('antdwc-switch')?.checked,
+  }))
+  console.log('splitter control', JSON.stringify({before: controlBefore.aria, after: controlToggle}))
+  if (controlBefore.aria !== 'false' || controlToggle.aria !== 'true' || controlToggle.checked !== false) {
     throw new Error(`splitter resizable toggle failed: ${JSON.stringify({before: controlBefore, after: controlToggle})}`)
   }
   await splitterControl.evaluate(panel => panel.querySelector('antdwc-splitter')?.onResize?.([60, 40]))

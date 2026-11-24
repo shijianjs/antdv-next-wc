@@ -146,27 +146,13 @@ Carousel / Splitter / AvatarGroup 会按真实 child 数量建索引 / 生成面
 早期的 `cloneDefaultChildren` 解法已证明不可组合：`cloneNode` 递归复制子树，嵌套 Splitter 的克隆会在
 shadow 中再次 upgrade 并再次克隆，代价随深度放大；事件监听、组件状态、页面 CSS 也会一起丢失。
 
-Splitter 已迁移为对象模型，其他容器按同一模式逐步替换：
-
-- host 字段 `panels?: SplitterPanelModel[]`，每项持有 `PanelProps`、`Content` 和稳定 key；host 上还有
-  `addPanel` / `removePanel` / `clearPanels` / `getPanels`。不设置 `panels` 时，每个直接子节点派生一个
-  模型，并按节点 identity 复用。
-- 嵌套的 `antdwc-splitter` 在父模型里是不透明节点，内层自己管自己的 `panels`；外层不读取、不复制内层字段。
-- `Content` 只有两类实现：`SlotContent` 投影原始节点，`MountedContent` 把节点挂进 Vue 管理的容器
-  （Monaco / ECharts 这类命令式 DOM）。投影不是复制；`detach()` 只摘 slot 属性，`dispose()` 才释放载体。
-
-```mermaid
-flowchart LR
-  H["antdwc-splitter 宿主"] -->|"直接子节点 / panels 字段"| M["SplitterPanelModel<br/>props + Content + key"]
-  M --> V["SplitterPanel vnode"]
-  V --> O["SlotOutlet<br/>slot name"]
-  O -->|"浏览器投影"| N["原始 light DOM 节点<br/>唯一实例"]
-  M --> D["detach(): 只去 slot 属性<br/>dispose(): 释放载体"]
-```
+Splitter 已迁移为 `panels` 对象模型 + `Content` 内容通道，原始节点通过原生 slot 或
+`.antdwc-content` 载体投影；其余容器按同样规则逐步替换。完整规则、迁移顺序、各组件约束与
+验收标准见 [multi-child-containers.md](./multi-child-containers.md)。
 
 工厂用 `localProps` 声明只属于宿主、不转发给上游的对象字段（如 `panels`），用 `childrenModel` 从宿主对象模型
-生成 default children。旧的 `cloneDefaultChildren` 仍被 Carousel / AvatarGroup / Collapse / AutoComplete /
-BorderBeam 使用，是待迁移的 legacy 分支，不应再作为新多子项容器的方案。
+生成 default children。旧的 `cloneDefaultChildren` 仍被 Carousel / AvatarGroup / FloatButtonGroup / Collapse /
+AutoComplete / BorderBeam 使用，是待迁移的 legacy 分支，不应再作为新多子项容器的方案。
 
 ### 复用上游运行时 props 表
 
