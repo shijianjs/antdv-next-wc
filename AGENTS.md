@@ -548,7 +548,9 @@ packages/antdv-next-wc/src/
 
 ## Git
 
-- 当前是本地试验阶段：**只 commit，不 push**。用户明确要求自动提交。
+- 日常开发是本地试验阶段：**只 commit，不 push**。用户明确要求自动提交。
+- 例外只有发布：用户明确确认发布、仓库已有 remote 时，才推 `main` 与 `v*` tag；发布前必须先过
+  `pnpm release:check`。
 - 提交信息用 `feat:` / `fix:` / `docs:` / `chore:` 前缀，一次提交一件事。
 - 文本文件 LF；2 空格缩进、单引号、无分号（跟随现有文件）。
 - 注释解释「为什么」，不复述「做了什么」。
