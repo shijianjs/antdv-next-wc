@@ -170,7 +170,8 @@ no `el(tag: string, ...)` overload and no pile of small setters; slots use `slot
 
 937 official demos are migrated, and 69 components have complete demo coverage; 68 components are delivered as custom elements or imperative services. Per-component counts live in
 [docs/development/coverage.md](docs/development/coverage.md) (Chinese). Remaining entries stay listed with a
-“not migrated yet” note and a link to their Vue source. See [site/README.md](site/README.md) for the
+“not migrated yet” note and a link to their Vue source. All 20 non-component guide pages under `/docs/vue`
+are also served at `#/docs/vue/<slug>`. See [site/README.md](site/README.md) for the
 migration workflow and directory conventions.
 
 ## Repository

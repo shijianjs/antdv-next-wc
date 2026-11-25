@@ -404,6 +404,14 @@ flowchart LR
   自定义 `filterDropdown` 用 `h` 返回原生控件；`onRow` 返回的 `draggable` / 事件可穿过 CE；列宽事件名保留
   camel：`antdwc-resizeColumn`（同时挂 `antdwc-resize-column` 兜底）。`title` / `footer` slot 必须在挂载前
   存在：挂载后追加不会重新收集 slot；动态显隐用 `slot.hidden` 加 `styles.title` / `styles.footer` 隐藏外壳。
+7.41 **非组件文档页共用一个 Markdown 渲染器。** 指南页路由是 `#/docs/vue/<slug>`，页目与侧栏顺序在
+  `site/src/docs/docs-catalog.ts`；Markdown 仍由 `import.meta.glob` 懒加载。`markdownView(markdown, options)` 的
+  `routeBase` 决定同页锚点和内部链接，组件页还要传 `entry`，否则 `<demo>` 不会执行。dumi 的
+  `:::info|warning|tip|success|error` 提示块转成 `antdwc-alert`；代码围栏必须原样保留，不能把示例里的
+  `<demo>` 当真实 demo 执行。`<InstallDependencies>` 用 `antdwc-tabs` + VNode `pre`；`<TokenTable>` 用
+  `theme.getDesignToken()` 加 `antdv-next/version/token-meta.json` 还原 Seed / Map / Alias 表。上游相对图片
+  `../../../assets/*` 已复制到 `site/public/assets/`，由 `rewriteAsset` 拼 `BASE_URL`。子元素内部样式进不了
+  shadow：传给 tabs / table 的 VNode 要写内联样式，不能依赖 `markdown-view.css` 的 class。
 
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`

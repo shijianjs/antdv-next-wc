@@ -1,0 +1,15 @@
+.doc-page {
+  min-width: 0;
+}
+
+.doc-page .component-page-header {
+  margin-bottom: 8px;
+}
+
+.doc-page .component-meta {
+  margin-bottom: 24px;
+}
+
+.doc-page .component-meta-row {
+  grid-template-columns: 48px 1fr;
+}

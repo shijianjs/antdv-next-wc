@@ -186,7 +186,8 @@ export const AntdwcSwitch: AntdwcElement<typeof Switch> = element('antdwc-switch
 
 当前已迁移 937 个官方 demo，其中 69 个组件的 demo 全部完成；68 个组件已具备标签包装或命令式服务。逐组件计数见
 [docs/development/coverage.md](docs/development/coverage.md)。其余在上游清单里带「尚未迁移」标记并链到
-Vue 源码。迁移方式与目录约定见 [site/README.md](site/README.md)。
+Vue 源码。`/docs/vue` 下 20 篇非组件指南页也已接入 `#/docs/vue/<slug>`。迁移方式与目录约定见
+[site/README.md](site/README.md)。
 
 ## 仓库
 

@@ -36,7 +36,7 @@ export class ComponentPage {
     const notice = migrationNotice(this.entry, missing)
     this.element.replaceChildren(
       this.header(),
-      markdownView(markdown, this.entry),
+      markdownView(markdown, {routeBase: `/components/${this.entry.slug}`, entry: this.entry}),
       notice ??
         create('antdwc-alert', (element) => {
           element.type = 'success'

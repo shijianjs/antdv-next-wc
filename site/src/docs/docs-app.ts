@@ -1,5 +1,7 @@
 import { catalogBySlug } from './catalog'
 import { ComponentPage } from './component-page/component-page'
+import { DocPage } from './doc-page/doc-page'
+import { docBySlug } from './docs-catalog'
 import { homePage } from './home/home-page'
 import { notFoundPage } from './not-found/not-found-page'
 import { DocsShell } from './shell/shell'
@@ -33,6 +35,15 @@ export class DocsApp {
       this.showComponent(decodeURIComponent(match[1] ?? ''), route.anchor)
       return
     }
+    const docMatch = /^\/docs\/vue\/([^/]+)$/.exec(route.path)
+    if (docMatch) {
+      this.showDoc(decodeURIComponent(docMatch[1] ?? ''), route.anchor)
+      return
+    }
+    if (route.path === '/docs' || route.path === '/docs/vue' || route.path === '/docs/vue/') {
+      this.showDoc('introduce', route.anchor)
+      return
+    }
     this.showNotFound(route.path)
   }
 
@@ -52,7 +63,26 @@ export class DocsApp {
     const token = ++this.request
     const page = new ComponentPage(entry)
     page.showLoading()
-    this.shell.select(slug)
+    this.shell.select(`/components/${entry.slug}`)
+    this.shell.mount(page.element)
+    document.title = `${entry.title} · antdv-next-wc`
+    void page.load().then(() => {
+      if (token !== this.request) return
+      this.shell.refreshToc()
+      this.scrollToAnchor(anchor)
+    })
+  }
+
+  private showDoc(slug: string, anchor: string): void {
+    const entry = docBySlug.get(slug)
+    if (!entry) {
+      this.showNotFound(`/docs/vue/${slug}`)
+      return
+    }
+    const token = ++this.request
+    const page = new DocPage(entry)
+    page.showLoading()
+    this.shell.select(`/docs/vue/${slug}`)
     this.shell.mount(page.element)
     document.title = `${entry.title} · antdv-next-wc`
     void page.load().then(() => {

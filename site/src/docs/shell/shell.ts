@@ -1,5 +1,6 @@
 import { create } from '../../dom'
 import { catalog, catalogGroups, type CatalogEntry } from '../catalog'
+import { docGroups, docRoute, type DocEntry } from '../docs-catalog'
 import { applyPageTheme, persistTheme, readStoredDark } from './theme'
 import './shell.css'
 
@@ -26,7 +27,7 @@ export class DocsShell {
     element.setAttribute('theme', 'light')
   }) as unknown as NavigableMenu
   private readonly search = create('antdwc-input-search', (element) => {
-    element.setAttribute('placeholder', '搜索组件')
+    element.setAttribute('placeholder', '搜索组件或文档')
     element.allowClear = true
   }) as unknown as SearchInput
   private readonly content = create('main', (element) => {
@@ -39,7 +40,7 @@ export class DocsShell {
     element.setAttribute('checked-children', '暗色')
     element.setAttribute('un-checked-children', '亮色')
   }) as unknown as ThemeSwitch
-  private readonly menuItems = catalog.map(menuItem)
+  private readonly menuItems = [...docMenuItems(), ...catalog.map(menuItem)]
 
   constructor() {
     this.element = create('div', (element) => {
@@ -117,8 +118,8 @@ export class DocsShell {
     this.toc.hidden = entries.length === 0
   }
 
-  select(slug: string): void {
-    this.menu.selectedKeys = slug ? [slug] : []
+  select(route: string): void {
+    this.menu.selectedKeys = route ? [route] : []
   }
 
   private header(): HTMLElement {
@@ -193,7 +194,7 @@ export class DocsShell {
     this.menu.addEventListener('antdwc-click', (event) => {
       const key = (event as CustomEvent<{ key?: string } | string>).detail
       const route = typeof key === 'string' ? key : key?.key
-      if (route) this.onNavigate(`/components/${route}`)
+      if (route) this.onNavigate(route)
     })
     this.search.addEventListener('antdwc-update-value', (event) => {
       this.filter((event as CustomEvent<string>).detail)
@@ -229,15 +230,30 @@ export class DocsShell {
 
 function menuItem(entry: CatalogEntry): { key: string; label: string } {
   return {
-    key: entry.slug,
+    key: `/components/${entry.slug}`,
     label: entry.subtitle ? `${entry.title} ${entry.subtitle}` : entry.title,
   }
 }
 
+function docMenuItem(page: DocEntry): { key: string; label: string } {
+  return {key: docRoute(page.slug), label: page.title}
+}
+
+function docMenuItems(): Array<{ key: string; label: string }> {
+  return docGroups().flatMap((group) => group.pages.map(docMenuItem))
+}
+
 function groupedMenuItems(): unknown[] {
-  return catalogGroups().map((group) => ({
-    type: 'group',
-    label: group.name,
-    children: group.entries.map(menuItem),
-  }))
+  return [
+    ...docGroups().map((group) => ({
+      type: 'group',
+      label: group.name,
+      children: group.pages.map(docMenuItem),
+    })),
+    ...catalogGroups().map((group) => ({
+      type: 'group',
+      label: group.name,
+      children: group.entries.map(menuItem),
+    })),
+  ]
 }

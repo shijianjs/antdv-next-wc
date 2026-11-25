@@ -124,8 +124,13 @@ props，并 `Omit` 掉 `HTMLElement` 同名成员，避免 `VueElementConstructo
 上游 72 个组件、947 条 `<demo>`。已迁移 **937** 条，69 个组件的 demo 全部完成；68 个组件已有标签包装或命令式服务。逐组件清单、
 排除项与统计口径以 [coverage.md](../docs/development/coverage.md) 为准，这里不再维护重复表。
 
-剩余 10 条按组件批次推进：每批先补 `<demo>` 的 `render` + `code`，再更新 `migrated.json`，
+剩余 10 条属 `app` / `config-provider` 排除项（跨自定义元素的 `provide/inject` 不可用），页面保留上游链接。
+组件批次流程：先补 `<demo>` 的 `render` + `code`，再更新 `migrated.json`，
 最后跑 `typecheck` / `build` / `verify-site`。完整清单在 `src/docs/catalog.json`。
+
+`/docs/vue` 下 20 篇非组件指南页也已接入，路由为 `#/docs/vue/<slug>`。页目清单与侧栏顺序在
+`src/docs/docs-catalog.ts`，Markdown 复用 `content/markdown-view.ts`；`<InstallDependencies>`、
+`<TokenTable>`、dumi `:::` 提示块和原始 HTML 图片块都在这里转成 WC 元素。
 
 ## 命令
 
@@ -142,8 +147,8 @@ node scripts/verify-site.mjs http://127.0.0.1:5174/
 
 ## 已知取舍
 
-- 路由是 hash，`#/components/<slug>`；这样静态产物不用配置回退规则。
-- 官方 `/components/...` 链接改写成 hash 路由，`/docs/...` 仍指向官方站点。
+- 路由是 hash，组件页 `#/components/<slug>`、指南页 `#/docs/vue/<slug>`；这样静态产物不用配置回退规则。
+- 官方 `/components/...` 与已接入的 `/docs/vue/...` 链接改写成 hash 路由；未接入的官方 docs 页仍指向官方站点。
 - 未迁移 demo 不伪造预览，只显示上游源码链接；迁移进度按组件页展示。
 - 暗色主题在元素构造前读取 localStorage 并 `configureAntdwc`，切换后整页 reload，
   让所有 shadow root 用同一套 token 重建。

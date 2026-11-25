@@ -20,9 +20,21 @@ const browser = await chromium.launch({headless: true, executablePath: cachedChr
 const page = await browser.newPage({viewport: {width: 1440, height: 1000}, deviceScaleFactor: 1})
 const errors = []
 const warnings = []
+const origin = new URL(base).origin
 page.on('pageerror', error => errors.push(String(error)))
+page.on('requestfailed', request => {
+  const failure = request.failure()?.errorText ?? 'unknown'
+  if (request.url().startsWith(origin) && !request.url().includes('favicon.ico')) {
+    errors.push(`request failed: ${failure} @ ${request.url()}`)
+  }
+})
 page.on('console', message => {
-  if (message.type() === 'error') errors.push(`${message.text()} @ ${page.url()}`)
+  // Resource failures are checked through requestfailed, where the URL is known.
+  // A generic browser line only tells the current page and produces false positives
+  // when an external image socket resets after the page has changed.
+  if (message.type() === 'error' && !message.text().startsWith('Failed to load resource:')) {
+    errors.push(`${message.text()} @ ${page.url()}`)
+  }
   if (message.type() === 'warning') warnings.push(message.text())
 })
 
@@ -1430,6 +1442,117 @@ try {
   await tablePanels.nth(0).screenshot({path: 'docs/build/table-basic.png'})
   await tablePanels.nth(7).screenshot({path: 'docs/build/table-auto-height.png'})
   await tablePanels.nth(46).screenshot({path: 'docs/build/table-semantic.png'})
+
+  const docSlugs = [
+    'awesome', 'cli', 'common-props', 'compatible-style', 'contributing', 'customize-theme',
+    'design-md', 'faq', 'for-agents', 'getting-started', 'i18n', 'introduce', 'llms', 'mcp',
+    'migration-antdv-next', 'nuxt', 'secondary-development', 'skills', 'tailwindcss', 'unocss',
+  ]
+  const docFailures = []
+  for (const slug of docSlugs) {
+    await page.goto(`${base}#/docs/vue/${slug}`, {waitUntil: 'domcontentloaded'})
+    await page.waitForTimeout(500)
+    const docPage = await page.evaluate(() => ({
+      h1: document.querySelector('.component-title')?.textContent?.trim() ?? '',
+      markdown: document.querySelectorAll('.markdown-view').length,
+      unsupported: document.querySelectorAll('.markdown-unsupported').length,
+      demos: document.querySelectorAll('.demo-panel').length,
+    }))
+    if (!docPage.h1 || docPage.markdown !== 1 || docPage.unsupported || docPage.demos) {
+      docFailures.push(`${slug}: ${JSON.stringify(docPage)}`)
+    }
+  }
+  console.log('docs pages', JSON.stringify({pages: docSlugs.length, failures: docFailures}))
+  if (docFailures.length) throw new Error(`docs pages failed:\n${docFailures.join('\n')}`)
+
+  await page.goto(`${base}#/docs/vue/introduce`, {waitUntil: 'domcontentloaded'})
+  await page.waitForTimeout(600)
+  const docsIntroduce = await page.evaluate(() => ({
+    title: document.title,
+    h1: document.querySelector('.component-title')?.textContent?.trim() ?? '',
+    headings: document.querySelectorAll('.markdown-heading[id]').length,
+    images: Array.from(document.querySelectorAll('.pic-plus img')).map(image => ({
+      src: image.getAttribute('src') ?? '',
+      loaded: image.naturalWidth > 0,
+    })),
+    rootLink: document.querySelector('.markdown-view antdwc-typography-link[href="#/"]')?.getAttribute('href') ?? '',
+  }))
+  console.log('docs introduce', JSON.stringify(docsIntroduce))
+  if (docsIntroduce.title !== 'Ant Design of Vue · antdv-next-wc' || docsIntroduce.headings < 8) {
+    throw new Error(`docs introduce did not render: ${JSON.stringify(docsIntroduce)}`)
+  }
+  if (docsIntroduce.images.length !== 3 || docsIntroduce.images.some(image => !image.loaded)) {
+    throw new Error(`docs introduce assets missing: ${JSON.stringify(docsIntroduce.images)}`)
+  }
+  if (!docsIntroduce.rootLink) throw new Error('docs root link was not rewritten to #/')
+
+  await page.goto(`${base}#/docs/vue/getting-started`, {waitUntil: 'domcontentloaded'})
+  await page.waitForTimeout(600)
+  const docsGettingStarted = await page.evaluate(() => {
+    const tabs = document.querySelector('antdwc-tabs')
+    const iframe = document.querySelector('.doc-iframe')
+    return {
+      h1: document.querySelector('.component-title')?.textContent?.trim() ?? '',
+      tabs: document.querySelectorAll('antdwc-tabs').length,
+      tabLabels: Array.from(tabs?.shadowRoot?.querySelectorAll('.ant-tabs-tab') ?? []).map(tab => tab.textContent?.trim() ?? ''),
+      iframe: iframe?.getAttribute('src') ?? '',
+      code: document.querySelectorAll('.markdown-code').length,
+    }
+  })
+  console.log('docs getting-started', JSON.stringify(docsGettingStarted))
+  if (docsGettingStarted.tabs !== 2 || docsGettingStarted.tabLabels.join(',') !== 'npm,yarn,pnpm,Bun') {
+    throw new Error(`install tabs missing: ${JSON.stringify(docsGettingStarted)}`)
+  }
+  if (!docsGettingStarted.iframe.includes('stackblitz.com') || docsGettingStarted.code < 2) {
+    throw new Error(`getting-started blocks missing: ${JSON.stringify(docsGettingStarted)}`)
+  }
+
+  await page.goto(`${base}#/docs/vue/customize-theme`, {waitUntil: 'domcontentloaded'})
+  await page.waitForTimeout(900)
+  const docsTheme = await page.evaluate(() => {
+    const tables = [...document.querySelectorAll('antdwc-table')]
+    return {
+      alerts: document.querySelectorAll('antdwc-alert').length,
+      literal: (document.querySelector('.markdown-view')?.textContent ?? '').includes(':::'),
+      tables: tables.length,
+      rows: tables.map(table => table.shadowRoot?.querySelectorAll('.ant-table-row').length ?? -1),
+      firstRow: tables[0]?.shadowRoot?.querySelector('.ant-table-row')?.textContent?.slice(0, 80) ?? '',
+      headings: document.querySelectorAll('.markdown-heading[id]').length,
+    }
+  })
+  console.log('docs theme', JSON.stringify(docsTheme))
+  if (docsTheme.alerts !== 3 || docsTheme.literal || docsTheme.tables !== 3) {
+    throw new Error(`docs theme containers or token tables missing: ${JSON.stringify(docsTheme)}`)
+  }
+  if (JSON.stringify(docsTheme.rows) !== '[47,112,90]' || !docsTheme.firstRow.includes('borderRadius')) {
+    throw new Error(`docs token tables have wrong rows: ${JSON.stringify(docsTheme)}`)
+  }
+  await page.locator('antdwc-table').first().screenshot({path: 'docs/build/docs-token-table.png'})
+
+  await page.goto(`${base}#/docs/vue/secondary-development`, {waitUntil: 'domcontentloaded'})
+  await page.waitForTimeout(500)
+  const docsSecondary = await page.evaluate(() => ({
+    demoPanels: document.querySelectorAll('.demo-panel').length,
+    demoCode: Array.from(document.querySelectorAll('.markdown-code')).some(code =>
+      (code.textContent ?? '').includes('<demo-group>'),
+    ),
+  }))
+  console.log('docs secondary', JSON.stringify(docsSecondary))
+  if (docsSecondary.demoPanels || !docsSecondary.demoCode) {
+    throw new Error(`demo tags inside code fences were executed: ${JSON.stringify(docsSecondary)}`)
+  }
+
+  await page.goto(`${base}#/docs/vue/faq`, {waitUntil: 'domcontentloaded'})
+  await page.waitForTimeout(500)
+  const docsLinks = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.markdown-view antdwc-typography-link'))
+      .map(link => link.getAttribute('href') ?? '')
+      .filter(href => !/^https?:/.test(href)),
+  )
+  console.log('docs links', JSON.stringify(docsLinks.slice(0, 6)))
+  if (!docsLinks.includes('#/components/config-provider#config-provider-demo-locale')) {
+    throw new Error(`docs internal component link was not rewritten: ${JSON.stringify(docsLinks)}`)
+  }
 
   await page.goto(`${base}#/components/typography`, {waitUntil: 'networkidle'})
   await page.waitForTimeout(700)

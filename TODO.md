@@ -62,7 +62,7 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [x] Form 全量：45/45（显式 controller 注册、setFieldsValue 降级为控件事件、动态增删重排 name、字段依赖与动态规则、validateOnly、弹窗表单 `focusable.trap=false`）
 - [x] Table 全量：47/47（`scrollX`/`scrollY` 别名折回 `scroll`、`scrollTo` expose、`EXPAND_COLUMN` / `SELECTION_*` 静态常量、VNode render/插槽、summary `tr`、展开/选择/筛选/拖拽/列宽/虚拟滚动）
 - [x] 剩余 10 个官方 demo 属 `app` / `config-provider` 排除项：跨自定义元素的 `provide/inject` 不可用，页面保留上游链接，不伪造预览
-- [ ] 非组件文档页（`/docs/vue/...`）接入站点
+- [x] 非组件文档页（`/docs/vue/...`）接入站点：20 篇中文文档全量上线，含侧栏分组、锚点、安装命令 tabs、Token 表、dumi `:::` 提示块与原始 HTML 图片块
 - [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做
 
 ### 多子项容器迁移
@@ -81,6 +81,7 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - `<demo>` 条目：947 个
 - 已迁移：937 个（Affix 3 / Alert 14 / Anchor 10 / Avatar 7 / AutoComplete 15 / Badge 15 / BorderBeam 10 / Breadcrumb 9 / Button 15 / Calendar 9 / Carousel 6 / Card 14 / Cascader 21 / Checkbox 9 / Collapse 14 / ColorPicker 16 / DatePicker 27 / Descriptions 10 / Divider 9 / Drawer 14 / Dropdown 17 / Empty 7 / Flex 5 / FloatButton 15 / Form 45 / Grid 13 / Image 13 / Input 24 / InputNumber 17 / Layout 10 / Listy 11 / Masonry 7 / Menu 14 / Mentions 15 / Message 11 / Modal 18 / Notification 14 / Pagination 14 / Popconfirm 10 / Popover 9 / Progress 17 / QRCode 12 / Radio 12 / Rate 9 / Result 10 / Segmented 13 / Select 29 / Icon 5 / Skeleton 8 / Slider 15 / Space 11 / Splitter 12 / Spin 11 / Steps 13 / Statistic 6 / Switch 8 / Tabs 18 / Tag 10 / TimePicker 17 / Timeline 14 / Tooltip 12 / Tour 9 / Transfer 13 / Tree 16 / Table 47 / TreeSelect 14 / Typography 11 / Upload 24 / Watermark 5）
 - 未迁移：10 个，页面里折叠列出并链接到上游 `.vue` 源码
+- `/docs/vue` 指南页：20/20（`site/src/docs/docs-catalog.ts`，侧栏独立分组，`#/docs/vue/<slug>`）
 
 ### 注意事项
 

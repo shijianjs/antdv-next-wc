@@ -39,6 +39,21 @@
 已迁移：`affix` 3/3、`alert` 14/14、`anchor` 10/10、`avatar` 7/7、`auto-complete` 15/15、`badge` 15/15、`border-beam` 10/10、`breadcrumb` 9/9、`button` 15/15、`calendar` 9/9、`carousel` 6/6、`card` 14/14、`cascader` 21/21、`checkbox` 9/9、`collapse` 14/14、`color-picker` 16/16、`date-picker` 27/27、`descriptions` 10/10、`divider` 9/9、`drawer` 14/14、`dropdown` 17/17、`empty` 7/7、`flex` 5/5、`float-button` 15/15、`form` 45/45、`grid` 13/13、`icon` 5/5、`image` 13/13、`input` 24/24、`input-number` 17/17、`layout` 10/10、`listy` 11/11、`masonry` 7/7、`menu` 14/14、`mentions` 15/15、`message` 11/11、`modal` 18/18、`notification` 14/14、`pagination` 14/14、`popconfirm` 10/10、`popover` 9/9、`progress` 17/17、`qrcode` 12/12、`radio` 12/12、`rate` 9/9、`result` 10/10、`segmented` 13/13、`select` 29/29、`skeleton` 8/8、`slider` 15/15、`space` 11/11、`splitter` 12/12、`spin` 11/11、`steps` 13/13、`statistic` 6/6、`switch` 8/8、`table` 47/47、`tabs` 18/18、`tag` 10/10、`time-picker` 17/17、`timeline` 14/14、`tooltip` 12/12、`tour` 9/9、`transfer` 13/13、`tree` 16/16、`tree-select` 14/14、`typography` 11/11、`upload` 24/24、`watermark` 5/5。未迁移条目仍显示在组件页，折叠列出并链接到
 上游 Vue SFC，不伪造预览。迁移流程见 `site/README.md`。
 
+## 非组件文档页
+
+上游 `docs/src/pages/docs/vue/*.zh-CN.md` 的 20 篇指南页全部接入，路由为 `#/docs/vue/<slug>`：
+
+| 项 | 值 |
+|---|---:|
+| 上游中文文档页 | 20 |
+| 已接入 | 20 |
+| 未接入 | 0 |
+
+侧栏分组与上游菜单一致（开始使用 / AI 与工具 / 进阶 / 迁移 / 其他）。Markdown 里的
+`<InstallDependencies>` 渲染成安装命令 tabs，`<TokenTable>` 用 `theme.getDesignToken()` 与
+`antdv-next/version/token-meta.json` 还原 Seed / Map / Alias 三张表；dumi 的 `:::info` 等提示块
+转成 `antdwc-alert`，代码围栏里的 `<demo>` 保持源码，不会执行。
+
 ## 已完成（68）
 
 标签形态（66 个目录 / 100 个标签）：
