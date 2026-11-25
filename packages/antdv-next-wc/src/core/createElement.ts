@@ -530,13 +530,17 @@ export function defineAntdwcElement<C extends Component>(
         }
 
         const forwardedProps: Record<string, unknown> = {...rawProps};
-        for (const name of localPropNames) delete forwardedProps[name];
+        const attrProps = filterAttrs(attrs as Record<string, unknown>);
+        for (const name of localPropNames) {
+          delete forwardedProps[name];
+          delete attrProps[name];
+        }
 
         const merged = mergeProps(
           coerceNumbers(forwardedProps, declared),
           options.deriveProps?.(host) ?? {},
           childModel?.propsFor?.() ?? {},
-          filterAttrs(attrs as Record<string, unknown>),
+          attrProps,
           forwarded,
         );
 

@@ -47,6 +47,7 @@ import { menuDemos } from './menu'
 import { messageDemos } from './message'
 import { modalDemos } from './modal'
 import { notificationDemos } from './notification'
+import { tableDemos } from './table'
 import { tabsDemos } from './tabs'
 import { timePickerDemos } from './time-picker'
 import { treeDemos } from './tree'
@@ -119,6 +120,7 @@ const demos = [
   ...messageDemos,
   ...modalDemos,
   ...notificationDemos,
+  ...tableDemos,
   ...tabsDemos,
   ...timePickerDemos,
   ...treeDemos,

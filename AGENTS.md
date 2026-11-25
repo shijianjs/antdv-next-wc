@@ -394,6 +394,16 @@ flowchart LR
   `field()` 同步 `item.required = true`，否则标签不会出现星号。弹窗表单必须
   `modal.focusable = {trap: false}`，否则焦点被 `.ant-modal-close` 扣住、键盘输入进不去；空
   input/password/textarea 不要写 `value=''`，否则弹窗重渲染会清掉用户输入。
+7.40 **Table 的滚动别名、静态列与 render 契约。** `scroll` 撞 `HTMLElement.scroll`，工厂会丢掉同名属性，
+  所以对外是 `table.scrollX` / `table.scrollY`（`localProps` 无类型声明，`deriveProps` 折回 `scroll: {x, y}`）；
+  内部 props 和 attrs 都要剔除别名，否则 Vue 会对透传的 `scrollX` 报类型警告。`scrollTo` 通过
+  `expose` 转给内部 Table；`EXPAND_COLUMN` / `SELECTION_COLUMN` / `SELECTION_ALL|INVERT|NONE` 挂在
+  `AntdwcTable` 构造器上。`column.render` 必须返回 VNode 或字符串，返回真实 DOM 会显示空白；`summary`
+  回调返回 `tr`（或 `tr[]`），不要返回 `tfoot`（Table 会再包一层，列宽塌到首列）。外部编辑状态改变后
+  要让 `dataSource` 的每个行对象换新（`rows.map(row => ({...row}))`），只换数组外壳不会触发单元格重渲染。
+  自定义 `filterDropdown` 用 `h` 返回原生控件；`onRow` 返回的 `draggable` / 事件可穿过 CE；列宽事件名保留
+  camel：`antdwc-resizeColumn`（同时挂 `antdwc-resize-column` 兜底）。`title` / `footer` slot 必须在挂载前
+  存在：挂载后追加不会重新收集 slot；动态显隐用 `slot.hidden` 加 `styles.title` / `styles.footer` 隐藏外壳。
 
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
    `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`

@@ -1217,6 +1217,220 @@ try {
   await formPanels.nth(21).screenshot({path: 'docs/build/form-complex.png'})
   await formPanels.nth(44).screenshot({path: 'docs/build/form-semantic.png'})
 
+  await page.goto(`${base}#/components/table`, {waitUntil: 'networkidle'})
+  await page.waitForTimeout(900)
+  const tablePage = await page.evaluate(() => ({
+    demos: document.querySelectorAll('antdwc-card.demo-panel').length,
+    hosts: document.querySelectorAll('antdwc-table').length,
+    errors: [...document.querySelectorAll('.demo-code-editor')].flatMap(editor => {
+      try {
+        new Function(editor.value ?? '')
+        return []
+      } catch (error) {
+        return [`${editor.closest('.demo-panel')?.querySelector('.demo-panel-title')?.textContent}: ${error.message}`]
+      }
+    }),
+  }))
+  console.log('table', JSON.stringify(tablePage))
+  if (tablePage.demos !== 47) throw new Error(`expected 47 table demos, got ${tablePage.demos}`)
+  if (tablePage.errors.length) throw new Error(`table demos do not parse:\n${tablePage.errors.join('\n')}`)
+  if (tablePage.hosts < 47) throw new Error(`expected at least 47 table hosts, got ${tablePage.hosts}`)
+
+  const tablePanels = page.locator('antdwc-card.demo-panel')
+  const tableOutput = panel => panel.locator('pre.table-demo-output').last().textContent()
+  const tableRows = (panel, index = 0) =>
+    panel.locator('antdwc-table').nth(index).evaluate(host =>
+      host.shadowRoot?.querySelectorAll('.ant-table-tbody .ant-table-row').length ?? -1,
+    )
+
+  const tableBasic = {
+    rows: await tableRows(tablePanels.nth(0)),
+    headers: await tablePanels.nth(0).locator('antdwc-table').evaluate(host =>
+      host.shadowRoot?.querySelectorAll('.ant-table-thead th').length ?? -1,
+    ),
+  }
+  console.log('table basic', JSON.stringify(tableBasic))
+  if (tableBasic.rows !== 3 || tableBasic.headers !== 5) {
+    throw new Error(`table basic layout mismatch: ${JSON.stringify(tableBasic)}`)
+  }
+
+  const fixedHeader = await tablePanels.nth(6).locator('antdwc-table').evaluate(host => {
+    const box = selector => host.shadowRoot?.querySelector(selector)?.getBoundingClientRect()
+    return {
+      header: box('.ant-table-header')?.height ?? 0,
+      body: box('.ant-table-body')?.height ?? 0,
+      pagination: box('.ant-pagination')?.height ?? 0,
+    }
+  })
+  console.log('table fixed header', JSON.stringify(fixedHeader))
+  if (!fixedHeader.header || !fixedHeader.body || !fixedHeader.pagination || fixedHeader.body <= fixedHeader.header) {
+    throw new Error(`fixed header did not split the table: ${JSON.stringify(fixedHeader)}`)
+  }
+
+  const autoHeight = await tablePanels.nth(7).locator('antdwc-table').evaluate(host => {
+    const box = selector => host.shadowRoot?.querySelector(selector)?.getBoundingClientRect()
+    const header = box('.ant-table-header')?.height ?? 0
+    const body = box('.ant-table-body')?.height ?? 0
+    const pagination = box('.ant-pagination')?.height ?? 0
+    return {header, body, pagination, host: host.getBoundingClientRect().height}
+  })
+  console.log('table auto height', JSON.stringify(autoHeight))
+  if (autoHeight.body < 250 || Math.abs(autoHeight.host - autoHeight.header - autoHeight.body - autoHeight.pagination) > 3) {
+    throw new Error(`auto height did not fit the stage: ${JSON.stringify(autoHeight)}`)
+  }
+
+  const tableSummary = await tablePanels.nth(15).locator('antdwc-table').first().evaluate(host => ({
+    summaries: host.shadowRoot?.querySelectorAll('.ant-table-summary').length ?? 0,
+    text: host.shadowRoot?.querySelector('.ant-table-summary')?.textContent ?? '',
+  }))
+  console.log('table summary', JSON.stringify(tableSummary))
+  if (tableSummary.summaries !== 1 || !tableSummary.text.includes('Total') || !tableSummary.text.includes('Balance')) {
+    throw new Error(`summary footer missing: ${JSON.stringify(tableSummary)}`)
+  }
+
+  const tableExpandPanel = tablePanels.nth(32)
+  await tableExpandPanel.locator('antdwc-table .ant-table-row-expand-icon').first().click()
+  await page.waitForTimeout(300)
+  const tableExpanded = await tableExpandPanel.locator('antdwc-table').evaluate(host => ({
+    rows: host.shadowRoot?.querySelectorAll('.ant-table-expanded-row').length ?? 0,
+    text: host.shadowRoot?.querySelector('.ant-table-expanded-row')?.textContent ?? '',
+  }))
+  console.log('table expand', JSON.stringify(tableExpanded))
+  if (tableExpanded.rows !== 1 || !tableExpanded.text.includes('My name is John Brown')) {
+    throw new Error(`expandable did not open the row: ${JSON.stringify(tableExpanded)}`)
+  }
+
+  const tableSelectionPanel = tablePanels.nth(37)
+  await tableSelectionPanel.locator('antdwc-table .ant-table-tbody .ant-checkbox-input').first().click({force: true})
+  await page.waitForTimeout(300)
+  const tableSelection = await tableOutput(tableSelectionPanel)
+  console.log('table selection', JSON.stringify({state: tableSelection}))
+  if (!tableSelection.includes('selected: 1')) throw new Error(`row selection did not register: ${tableSelection}`)
+
+  const tableFilterPanel = tablePanels.nth(17)
+  const tableFilterHost = tableFilterPanel.locator('antdwc-table')
+  const tableFilterBefore = await tableRows(tableFilterPanel)
+  await tableFilterHost.locator('.ant-table-filter-trigger').first().click()
+  await page.waitForTimeout(250)
+  const tableFilterInput = tableFilterHost.locator('.table-demo-filter-panel input').first()
+  await tableFilterInput.fill('Jim')
+  await tableFilterHost.locator('.table-demo-filter-button').filter({hasText: 'Search'}).click()
+  await page.waitForTimeout(350)
+  const tableFilterAfter = await tableRows(tableFilterPanel)
+  console.log('table filter', JSON.stringify({before: tableFilterBefore, after: tableFilterAfter}))
+  if (!(tableFilterAfter < tableFilterBefore) || tableFilterAfter < 1) {
+    throw new Error(`custom filter did not narrow the rows: ${tableFilterBefore} -> ${tableFilterAfter}`)
+  }
+
+  const tableVirtualPanel = tablePanels.nth(42)
+  await tableVirtualPanel.getByText('Scroll To index 999', {exact: true}).click()
+  await page.waitForTimeout(400)
+  const tableVirtualScroll = await tableVirtualPanel.locator('antdwc-table').evaluate(host =>
+    host.shadowRoot?.querySelector('.ant-table-tbody-virtual-holder')?.scrollTop ?? 0,
+  )
+  if (!(tableVirtualScroll > 0)) throw new Error(`virtual scrollTo did not scroll the body: ${tableVirtualScroll}`)
+  await tableVirtualPanel.getByText('Less', {exact: true}).click()
+  await page.waitForTimeout(350)
+  const tableVirtual = await tableOutput(tableVirtualPanel)
+  console.log('table virtual', JSON.stringify({scrollTop: tableVirtualScroll, state: tableVirtual}))
+  if (!tableVirtual.includes('rows: 4')) throw new Error(`virtual list count did not update: ${tableVirtual}`)
+
+  const tableDynamicPanel = tablePanels.nth(44)
+  await tableDynamicPanel
+    .locator('.table-demo-control')
+    .filter({hasText: 'Title'})
+    .first()
+    .locator('antdwc-switch')
+    .click()
+  await page.waitForTimeout(300)
+  const tableDynamicTitle = await tableDynamicPanel.locator('antdwc-table').evaluate(host => {
+    const wrapper = host.shadowRoot?.querySelector('.ant-table-title')
+    return {
+      light: host.querySelector('[slot=title]')?.textContent ?? '',
+      hidden: host.querySelector('[slot=title]')?.hidden ?? true,
+      display: wrapper ? getComputedStyle(wrapper).display : null,
+    }
+  })
+  console.log('table dynamic', JSON.stringify(tableDynamicTitle))
+  if (tableDynamicTitle.light !== 'Here is title' || tableDynamicTitle.hidden || tableDynamicTitle.display === 'none') {
+    throw new Error(`dynamic title did not mount: ${JSON.stringify(tableDynamicTitle)}`)
+  }
+
+  const tableEditPanel = tablePanels.nth(28)
+  const tableEditHost = tableEditPanel.locator('antdwc-table')
+  await tableEditHost.getByText('Edit', {exact: true}).first().click()
+  await page.waitForTimeout(300)
+  const tableEditInput = tableEditHost.locator('antdwc-input input').first()
+  await tableEditInput.fill('Changed 0')
+  await tableEditHost.getByText('Save', {exact: true}).click()
+  await page.waitForTimeout(350)
+  const tableEdited = {
+    state: await tableOutput(tableEditPanel),
+    first: await tableEditHost.evaluate(host => host.shadowRoot?.querySelector('.ant-table-tbody .ant-table-row td')?.textContent),
+  }
+  console.log('table edit row', JSON.stringify(tableEdited))
+  if (!tableEdited.state.includes('saved row') || tableEdited.first !== 'Changed 0') {
+    throw new Error(`edit row did not save: ${JSON.stringify(tableEdited)}`)
+  }
+
+  const tableRowClickPanel = tablePanels.nth(38)
+  await tableRowClickPanel.locator('antdwc-table .ant-table-tbody .ant-table-row').first().locator('td').nth(1).click()
+  await page.waitForTimeout(300)
+  const tableRowClick = await tableOutput(tableRowClickPanel)
+  console.log('table row click', JSON.stringify({state: tableRowClick}))
+  if (!tableRowClick.includes('selected: 1')) throw new Error(`row click did not select: ${tableRowClick}`)
+
+  const tableDragPanel = tablePanels.nth(25)
+  const tableDragRows = tableDragPanel.locator('antdwc-table .ant-table-tbody .ant-table-row')
+  await tableDragRows.nth(0).dragTo(tableDragRows.nth(2))
+  await page.waitForTimeout(350)
+  const tableDrag = await tableOutput(tableDragPanel)
+  console.log('table drag', JSON.stringify({state: tableDrag.slice(0, 80)}))
+  if (!tableDrag.includes('order: Jim Green')) throw new Error(`drag sorting did not reorder: ${tableDrag}`)
+
+  const tableResizePanel = tablePanels.nth(27)
+  const tableResizeHost = tableResizePanel.locator('antdwc-table')
+  const tableResizeHandle = tableResizeHost.locator('.ant-table-resize-handle').first()
+  await tableResizeHandle.scrollIntoViewIfNeeded()
+  await page.waitForTimeout(200)
+  const tableResizeBox = await tableResizeHandle.boundingBox()
+  const tableWidthBefore = await tableResizeHost.evaluate(host =>
+    host.shadowRoot?.querySelector('.ant-table-thead th')?.getBoundingClientRect().width ?? 0,
+  )
+  await page.mouse.move(tableResizeBox.x + tableResizeBox.width / 2, tableResizeBox.y + tableResizeBox.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(tableResizeBox.x + 100, tableResizeBox.y + tableResizeBox.height / 2, {steps: 10})
+  await page.mouse.up()
+  await page.waitForTimeout(350)
+  const tableResize = {
+    state: await tableOutput(tableResizePanel),
+    width: await tableResizeHost.evaluate(host =>
+      host.shadowRoot?.querySelector('.ant-table-thead th')?.getBoundingClientRect().width ?? 0,
+    ),
+  }
+  console.log('table resize', JSON.stringify({before: tableWidthBefore, ...tableResize}))
+  if (!tableResize.state.includes('resized: date') || !(tableResize.width > tableWidthBefore)) {
+    throw new Error(`column resize did not apply: ${JSON.stringify(tableResize)}`)
+  }
+
+  const tableSemantic = await tablePanels.nth(46).locator('antdwc-table').first().evaluate(host => ({
+    root: host.shadowRoot?.querySelector('.ant-table-wrapper')?.className ?? '',
+    header: host.shadowRoot?.querySelector('.ant-table-thead th')?.className ?? '',
+    body: host.shadowRoot?.querySelector('.ant-table-tbody td')?.className ?? '',
+  }))
+  console.log('table semantic', JSON.stringify({root: tableSemantic.root.includes('table-demo-semantic-root'), header: tableSemantic.header, body: tableSemantic.body}))
+  if (
+    !tableSemantic.root.includes('table-demo-semantic-root') ||
+    !tableSemantic.header.includes('table-demo-semantic-header-cell') ||
+    !tableSemantic.body.includes('table-demo-semantic-body-cell')
+  ) {
+    throw new Error(`semantic classes missing: ${JSON.stringify(tableSemantic)}`)
+  }
+
+  await tablePanels.nth(0).screenshot({path: 'docs/build/table-basic.png'})
+  await tablePanels.nth(7).screenshot({path: 'docs/build/table-auto-height.png'})
+  await tablePanels.nth(46).screenshot({path: 'docs/build/table-semantic.png'})
+
   await page.goto(`${base}#/components/typography`, {waitUntil: 'networkidle'})
   await page.waitForTimeout(700)
   const typographies = await page.evaluate(() => {
