@@ -64,6 +64,11 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [x] 剩余 10 个官方 demo 属 `app` / `config-provider` 排除项：跨自定义元素的 `provide/inject` 不可用，页面保留上游链接，不伪造预览
 - [x] 非组件文档页（`/docs/vue/...`）接入站点：20 篇中文文档全量上线，含侧栏分组、锚点、安装命令 tabs、Token 表、dumi `:::` 提示块与原始 HTML 图片块
 - [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做
+  - [x] npm 包元数据、README、LICENSE、`publishConfig`
+  - [x] 构建产物去掉嵌套 `node_modules`，antd CSS 构建期内联
+  - [x] `pnpm release:check` 校验 tarball、exports、tag 版本
+  - [x] `.github/workflows/publish.yml` + `docs/development/release.md`
+  - [ ] 配置 npm trusted publisher、添加 GitHub remote、推 `v0.1.0` tag 首次发布
 
 ### 多子项容器迁移
 

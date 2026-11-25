@@ -3,11 +3,10 @@ import {defineComponent, defineCustomElement, h, mergeProps, onBeforeUnmount, us
 
 import {StyleProvider, createCache} from '@antdv-next/cssinjs';
 import {ConfigProvider} from 'antdv-next';
-import antdCss from 'antdv-next/dist/antd.css?raw';
-import resetCss from 'antdv-next/dist/reset.css?raw';
 import {getAntdwcConfig} from './config';
 import type {ChildrenModel} from './content';
 import {domToVNode} from './domToVNode';
+import {antdCss, resetCss} from './styles';
 
 /** The prefix every forwarded antd event carries on the DOM. */
 export const EVENT_PREFIX = 'antdwc-';

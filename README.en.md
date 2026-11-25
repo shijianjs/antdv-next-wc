@@ -191,7 +191,11 @@ pnpm typecheck
 pnpm demo        # http://localhost:5173
 pnpm site        # library + docs site → docs/build/site
 pnpm build
+pnpm release:check   # build and inspect the npm tarball without publishing
 ```
+
+Releases run from a tag-triggered GitHub Actions workflow using npm OIDC trusted publishing;
+configuration and rollback rules are in [docs/development/release.md](docs/development/release.md).
 
 Maintainer contracts: [AGENTS.md](AGENTS.md). Progress: [TODO.md](TODO.md).
 

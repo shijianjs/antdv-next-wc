@@ -1,9 +1,21 @@
 {
   "name": "antdv-next-wc",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "type": "module",
   "description": "Ant Design Vue (antdv-next) components packaged as framework-agnostic custom elements.",
+  "keywords": [
+    "ant-design-vue",
+    "antdv-next",
+    "web-components",
+    "custom-elements",
+    "vue"
+  ],
   "license": "MIT",
+  "author": "shijianjs",
+  "homepage": "https://github.com/shijianjs/antdv-next-wc#readme",
+  "bugs": {
+    "url": "https://github.com/shijianjs/antdv-next-wc/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/shijianjs/antdv-next-wc.git",
@@ -15,11 +27,13 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./elements/*": {
       "types": "./dist/elements/*.d.ts",
-      "import": "./dist/elements/*.js"
+      "import": "./dist/elements/*.js",
+      "default": "./dist/elements/*.js"
     },
     "./antdwc.css": "./dist/antdwc.css",
     "./package.json": "./package.json"
@@ -30,12 +44,17 @@
   "files": [
     "dist",
     "README.md",
-    "README.en.md"
+    "LICENSE"
   ],
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "peerDependencies": {
     "@antdv-next/cssinjs": "^1.2.0",

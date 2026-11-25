@@ -535,6 +535,17 @@ packages/antdv-next-wc/src/
 - 统计必须满足 `总数 = 已完成 + 明确不做 + 待完成`；排除项必须写具体理由。
 - 状态以代码和验证结果为准，不凭旧对话标记完成。
 
+## 发布
+
+- 包名 `antdv-next-wc`，发布到 npm 公共 registry；版本在 `packages/antdv-next-wc/package.json`。
+- 发布前只能跑 `pnpm release:check`（本地构建 + tarball 检查）。它会拦住两类回归：
+  `dist/node_modules` 嵌套依赖，以及产物里残留 `?raw` / `?inline` CSS 导入。
+- antdv-next 的 `antd.css` / `reset.css` 由 `vite.config.ts` 的 `inline-antd-styles` 插件在
+  Rollup 之前替换成字符串；不要改回直接 `?raw` 导入，`preserveModules` 会把它们复制到
+  `dist/node_modules`，而 npm 不会打包该目录。
+- 真正发布走 tag 触发的 `.github/workflows/publish.yml`（OIDC trusted publishing，无 token）。
+  当前仓库没有 remote，本地不打 tag、不 push；流程见 `docs/development/release.md`。
+
 ## Git
 
 - 当前是本地试验阶段：**只 commit，不 push**。用户明确要求自动提交。

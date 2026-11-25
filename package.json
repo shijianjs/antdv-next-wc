@@ -15,7 +15,8 @@
     "demo:build": "pnpm --filter @antdv-next-wc/demo build",
     "site:dev": "pnpm --filter @antdv-next-wc/site dev",
     "site:import": "pnpm --filter @antdv-next-wc/site import-docs",
-    "site": "node scripts/build-site.mjs"
+    "site": "node scripts/build-site.mjs",
+    "release:check": "node scripts/check-package.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.1"

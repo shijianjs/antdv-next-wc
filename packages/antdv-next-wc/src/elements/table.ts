@@ -1,6 +1,6 @@
 import Table from 'antdv-next/dist/table/index';
 
-import {element} from './_define';
+import {element, type AntdwcElement} from './_define';
 
 /**
  * `columns` / `dataSource` are DOM properties (arrays cannot be attributes).
@@ -24,7 +24,18 @@ const TableElement = element('antdwc-table', Table, {
   },
 });
 
-export const AntdwcTable = Object.assign(TableElement, {
+type TableComponent = typeof Table;
+
+/** Static sentinels are plain column objects, but their types live on the component. */
+type TableStatics = {
+  EXPAND_COLUMN: TableComponent['EXPAND_COLUMN'];
+  SELECTION_COLUMN: TableComponent['SELECTION_COLUMN'];
+  SELECTION_ALL: TableComponent['SELECTION_ALL'];
+  SELECTION_INVERT: TableComponent['SELECTION_INVERT'];
+  SELECTION_NONE: TableComponent['SELECTION_NONE'];
+};
+
+export const AntdwcTable: AntdwcElement<TableComponent> & TableStatics = Object.assign(TableElement, {
   EXPAND_COLUMN: Table.EXPAND_COLUMN,
   SELECTION_COLUMN: Table.SELECTION_COLUMN,
   SELECTION_ALL: Table.SELECTION_ALL,

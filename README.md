@@ -206,7 +206,11 @@ pnpm typecheck
 pnpm demo        # http://localhost:5173
 pnpm site        # 库 + 文档站，产物 docs/build/site
 pnpm build
+pnpm release:check   # 构建并检查 npm tarball（不发包）
 ```
+
+发布走 tag 触发的 GitHub Actions OIDC，配置与回滚规则见
+[docs/development/release.md](docs/development/release.md)。
 
 维护者约定见 [AGENTS.md](AGENTS.md)；进度见 [TODO.md](TODO.md)。
 
