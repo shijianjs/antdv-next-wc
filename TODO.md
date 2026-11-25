@@ -61,7 +61,7 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
 - [x] Upload 全量：24/24（Dragger 包装、`beforeUpload` 本地拦截、paste/drop/directory、canvas 裁切与水印、maxCount/受控 fileList、语义 classes/styles）
 - [x] Form 全量：45/45（显式 controller 注册、setFieldsValue 降级为控件事件、动态增删重排 name、字段依赖与动态规则、validateOnly、弹窗表单 `focusable.trap=false`）
 - [x] Table 全量：47/47（`scrollX`/`scrollY` 别名折回 `scroll`、`scrollTo` expose、`EXPAND_COLUMN` / `SELECTION_*` 静态常量、VNode render/插槽、summary `tr`、展开/选择/筛选/拖拽/列宽/虚拟滚动）
-- [ ] 其余 10 个官方 demo 分批迁移为纯 WC 实现
+- [x] 剩余 10 个官方 demo 属 `app` / `config-provider` 排除项：跨自定义元素的 `provide/inject` 不可用，页面保留上游链接，不伪造预览
 - [ ] 非组件文档页（`/docs/vue/...`）接入站点
 - [ ] 发布流程（tag + npm trusted publishing），覆盖稳定后再做
 
