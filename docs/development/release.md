@@ -57,8 +57,8 @@ workflow 的 `permissions` 必须有 `id-token: write`；`npm publish --provenan
 
 1. `pnpm release:check` 通过后提交版本改动。
 2. `git tag v0.1.0`（tag 必须与 `packages/antdv-next-wc/package.json` 的 version 一致）。
-3. 仓库目前没有 remote；先 `git remote add origin git@github.com:shijianjs/antdv-next-wc.git`，
-   再 `git push origin main --tags`。
+3. remote 已配置为 `origin`（`https://github.com/shijianjs/antdv-next-wc.git`）；直接
+   `git push origin main --tags`。
 4. tag 推送触发 `Publish`；在 Actions 里确认 `ok` 后，`npm view antdv-next-wc version` 应返回新版本。
 
 ## 回滚与重发

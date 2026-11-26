@@ -68,7 +68,8 @@ pnpm monorepo（`packages/antdv-next-wc` 库 + `demo`），本地试验阶段，
   - [x] 构建产物去掉嵌套 `node_modules`，antd CSS 构建期内联
   - [x] `pnpm release:check` 校验 tarball、exports、tag 版本
   - [x] `.github/workflows/publish.yml` + `docs/development/release.md`
-  - [ ] 配置 npm trusted publisher、添加 GitHub remote、推 `v0.1.0` tag 首次发布
+  - [x] 添加 GitHub remote 并推送 `main`
+  - [ ] 配置 npm trusted publisher、推 `v0.1.0` tag 首次发布
 
 ### 多子项容器迁移
 

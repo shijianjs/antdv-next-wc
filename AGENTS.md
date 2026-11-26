@@ -544,7 +544,8 @@ packages/antdv-next-wc/src/
   Rollup 之前替换成字符串；不要改回直接 `?raw` 导入，`preserveModules` 会把它们复制到
   `dist/node_modules`，而 npm 不会打包该目录。
 - 真正发布走 tag 触发的 `.github/workflows/publish.yml`（OIDC trusted publishing，无 token）。
-  当前仓库没有 remote，本地不打 tag、不 push；流程见 `docs/development/release.md`。
+  仓库已有 `origin`（`shijianjs/antdv-next-wc`）；日常仍不 push，只有用户确认发布后才推
+  `main` / `v*` tag。流程见 `docs/development/release.md`。
 
 ## Git
 
