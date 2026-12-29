@@ -1,5 +1,4 @@
 import type {CalendarMode} from 'antdv-next/dist/calendar/index';
-import type {Dayjs} from 'dayjs';
 import type {VNodeChild, VueElementConstructor} from 'vue';
 
 import Calendar from 'antdv-next/dist/calendar/index';
@@ -10,6 +9,9 @@ import {element, type AntdwcElement} from './_define';
 import {domToVNode} from '../core/domToVNode';
 import type {AntdwcComponentProps} from '../core/createElement';
 
+// Calendar's date type comes from antdv-next's own dayjs dependency; deriving it
+// from the component props avoids an undeclared direct dayjs dependency here.
+type Dayjs = NonNullable<AntdwcComponentProps<typeof Calendar>['value']>;
 type CalendarRenderResult = VNodeChild | HTMLElement | null;
 type CalendarHeaderConfig = {
   value: Dayjs;
