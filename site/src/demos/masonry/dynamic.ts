@@ -15,9 +15,10 @@ let items = [150, 50, 90, 70, 110, 150, 130, 80, 50, 90, 100, 150].map((height, 
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    color: '#fff',
-    fontWeight: 600,
-    background: 'linear-gradient(135deg, #722ed1, #eb2f96)',
+    color: 'rgba(0, 0, 0, 0.88)',
+    fontSize: 14,
+    background: '#fff',
+    border: '1px solid #f0f0f0',
   },
 }))
 
@@ -49,9 +50,10 @@ const add = create('antdwc-button', element => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        color: '#fff',
-        fontWeight: 600,
-        background: 'linear-gradient(135deg, #722ed1, #eb2f96)',
+        color: 'rgba(0, 0, 0, 0.88)',
+        fontSize: 14,
+        background: '#fff',
+        border: '1px solid #f0f0f0',
       },
     }]
     nextKey += 1
@@ -149,9 +151,10 @@ function itemStyle(height: number): CSSProperties {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    color: '#fff',
-    fontWeight: 600,
-    background: 'linear-gradient(135deg, #722ed1, #eb2f96)',
+    color: 'rgba(0, 0, 0, 0.88)',
+    fontSize: 14,
+    background: '#fff',
+    border: '1px solid #f0f0f0',
   }
 }
 

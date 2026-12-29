@@ -1,7 +1,7 @@
 import {h} from 'vue'
 import type {DemoDefinition} from '../../docs/demo/types'
-import {basicSrc, button, controls, cover, fallbackSrc, forestSrc, frame, group, image, labelled, placeholderSrc, previewSrc, stateLine, sunsetSrc} from './shared'
-import {create} from '../../dom'
+import {antdvLogoSrc, basicSrc, button, controls, cover, fallbackSrc, forestSrc, frame, group, image, labelled, photoSrc, placeholderSrc, previewSrc, stateLine, sunsetSrc, vueLogoSrc} from './shared'
+import {create, slot} from '../../dom'
 import './image-demo.css'
 
 const basicCode = `const src = ${JSON.stringify(basicSrc)}
@@ -108,8 +108,8 @@ export const placeholderImageDemo: DemoDefinition = {
   render: renderPlaceholder,
 }
 
-const previewGroupCode = `const first = ${JSON.stringify(basicSrc)}
-const second = ${JSON.stringify(sunsetSrc)}
+const previewGroupCode = `const first = ${JSON.stringify(antdvLogoSrc)}
+const second = ${JSON.stringify(vueLogoSrc)}
 const items = [first, second]
 
 let group
@@ -154,14 +154,14 @@ function renderPreviewGroup(): HTMLElement {
   let applyPreview = (open: boolean, current: number): void => {}
   const openGroup = (index: number): void => applyPreview(true, index)
   const first = image((host) => {
-    host.src = basicSrc
+    host.src = antdvLogoSrc
     host.width = 200
     host.alt = 'svg image'
     host.preview = false
     host.addEventListener('click', () => openGroup(0))
   })
   const second = image((host) => {
-    host.src = sunsetSrc
+    host.src = vueLogoSrc
     host.width = 200
     host.alt = 'svg image'
     host.preview = false
@@ -178,7 +178,7 @@ function renderPreviewGroup(): HTMLElement {
       }
     }
     applyPreview(false, 0)
-    host.items = [basicSrc, sunsetSrc]
+    host.items = [antdvLogoSrc, vueLogoSrc]
     host.append(first, second)
   })
   return gallery
@@ -188,12 +188,12 @@ export const previewGroupImageDemo: DemoDefinition = {
   component: 'image',
   slug: 'preview-group',
   title: '多张图片预览',
-  description: '`antdwc-image-preview-group` 用 `items` 管理相册，缩略图点击后通过 `preview.open` / `preview.current` 打开对应一张。',
+  description: '`antdwc-image-preview-group` 用 `items` 管理相册，点击缩略图通过 `preview.open` / `preview.current` 打开对应一张并左右切换。',
   code: previewGroupCode,
   render: renderPreviewGroup,
 }
 
-const previewGroupVisibleCode = `const items = [${JSON.stringify(basicSrc)}, ${JSON.stringify(sunsetSrc)}, ${JSON.stringify(forestSrc)}]
+const previewGroupVisibleCode = `const items = [${JSON.stringify(photoSrc)}, ${JSON.stringify(sunsetSrc)}, ${JSON.stringify(forestSrc)}]
 
 let group
 let applyPreview = () => {}
@@ -224,7 +224,7 @@ return group
 `
 
 function renderPreviewGroupVisible(): HTMLElement {
-  const items = [basicSrc, sunsetSrc, forestSrc]
+  const items = [photoSrc, sunsetSrc, forestSrc]
   let gallery: HTMLElementTagNameMap['antdwc-image-preview-group']
   let applyPreview = (open: boolean, current: number): void => {}
   const preview = image((host) => {
@@ -255,12 +255,12 @@ export const previewGroupVisibleImageDemo: DemoDefinition = {
   component: 'image',
   slug: 'preview-group-visible',
   title: '相册模式',
-  description: '`preview-group` 的 `items` 提供三张预览图，但页面只放一张缩略图；点开后进入相册。',
+  description: '`preview-group` 的 `items` 提供三张网图，页面只放一张缩略图；点开后进入相册并支持前后切换。',
   code: previewGroupVisibleCode,
   render: renderPreviewGroupVisible,
 }
 
-const previewSrcCode = `const thumb = ${JSON.stringify(basicSrc)}
+const previewSrcCode = `const thumb = ${JSON.stringify(placeholderSrc)}
 const full = ${JSON.stringify(previewSrc)}
 
 const image = create('antdwc-image', element => {
@@ -274,7 +274,7 @@ return image`
 
 function renderPreviewSrc(): HTMLElement {
   return image((host) => {
-    host.src = basicSrc
+    host.src = placeholderSrc
     host.width = 200
     host.alt = 'basic image'
     host.preview = {src: previewSrc}
@@ -285,7 +285,7 @@ export const previewSrcImageDemo: DemoDefinition = {
   component: 'image',
   slug: 'previewSrc',
   title: '自定义预览图片',
-  description: '缩略图是一张蓝色 `Basic`，`preview.src` 指向另一张紫色 `Preview HD`；预览时加载大图。',
+  description: '缩略图用模糊的小图，`preview.src` 指向清晰原图；打开预览时加载大图。',
   code: previewSrcCode,
   render: renderPreviewSrc,
 }
@@ -478,68 +478,79 @@ export const toolbarImageDemo: DemoDefinition = {
 }
 
 const imageRenderCode = `const source = ${JSON.stringify(basicSrc)}
+const videoSrc = 'https://mdn.alipayobjects.com/huamei_iwk9zp/afts/file/A*uYT7SZwhJnUAAAAAAAAAAAAADgCCAQ'
 
-const image = create('antdwc-image', element => {
+const video = () => create('video', element => {
+  element.muted = true
+  element.controls = true
+  element.width = 520
+  element.src = videoSrc
+})
+
+const first = create('antdwc-image', element => {
   element.src = source
   element.width = 200
   element.alt = 'slot image'
+  element.preview = { actionsRender: () => null }
+  element.append(slot('imageRender', video()))
+})
+
+const second = create('antdwc-image', element => {
+  element.src = source
+  element.width = 200
+  element.alt = 'preview image'
   element.preview = {
-    imageRender: () => {
-      const panel = document.createElement('div')
-      panel.textContent = 'VIDEO PREVIEW'
-      panel.style.alignItems = 'center'
-      panel.style.background = 'linear-gradient(135deg, #722ed1, #1677ff)'
-      panel.style.color = '#fff'
-      panel.style.display = 'flex'
-      panel.style.flexDirection = 'column'
-      panel.style.fontSize = '28px'
-      panel.style.height = '320px'
-      panel.style.justifyContent = 'center'
-      panel.style.width = '480px'
-      return panel
-    },
+    imageRender: () => video(),
     actionsRender: () => null,
   }
 })
 
-return image`
+return create('div', element => {
+  element.className = 'image-demo-row'
+  element.append(first, second)
+})`
 
 function renderImageRender(): HTMLElement {
-  return image((host) => {
+  const videoSrc = 'https://mdn.alipayobjects.com/huamei_iwk9zp/afts/file/A*uYT7SZwhJnUAAAAAAAAAAAAADgCCAQ'
+  const video = () => h('video', {muted: true, controls: true, src: videoSrc, width: '100%'})
+  const first = image((host) => {
     host.src = basicSrc
     host.width = 200
     host.alt = 'slot image'
+    host.preview = {actionsRender: () => null}
+    host.append(slot('imageRender', create('video', (node) => {
+      node.muted = true
+      node.controls = true
+      node.width = 520
+      node.src = videoSrc
+    })))
+  })
+  const second = image((host) => {
+    host.src = basicSrc
+    host.width = 200
+    host.alt = 'preview image'
     host.preview = {
-      imageRender: () => h('div', {
-        style: {
-          alignItems: 'center',
-          background: 'linear-gradient(135deg, #722ed1, #1677ff)',
-          color: '#fff',
-          display: 'flex',
-          flexDirection: 'column',
-          fontSize: '28px',
-          height: '320px',
-          justifyContent: 'center',
-          width: '480px',
-        },
-      }, ['VIDEO PREVIEW', h('span', {style: {fontSize: '13px', opacity: 0.7}}, 'imageRender slot')]),
+      imageRender: () => video(),
       actionsRender: () => null,
     }
   })
+  const row = frame('image-demo-row')
+  row.append(first, second)
+  return row
 }
 
 export const imageRenderImageDemo: DemoDefinition = {
   component: 'image',
   slug: 'imageRender',
   title: '自定义预览内容',
-  description: '`preview.imageRender` 返回渐变 `VIDEO PREVIEW` 面板代替图片；`actionsRender` 返回 null 隐藏工具栏。',
+  description: '`imageRender` 槽把预览内容换成 `<video>`，`preview.imageRender` 则返回自定义视频节点；`actionsRender: () => null` 隐藏默认工具栏。',
   code: imageRenderCode,
   render: renderImageRender,
 }
 
 const maskCode = `const first = ${JSON.stringify(basicSrc)}
-const second = ${JSON.stringify(sunsetSrc)}
-const third = ${JSON.stringify(forestSrc)}
+const second = ${JSON.stringify(antdvLogoSrc)}
+const third = ${JSON.stringify(vueLogoSrc)}
 
 function covered(src, label, mask) {
   const image = create('antdwc-image', element => {
@@ -582,8 +593,8 @@ function renderMask(): HTMLElement {
   const row = frame('image-demo-row')
   row.append(
     make(basicSrc, 'Default blur', true),
-    make(sunsetSrc, 'Dimmed mask', {blur: false}),
-    make(forestSrc, 'No mask', false),
+    make(antdvLogoSrc, 'Dimmed mask', {blur: false}),
+    make(vueLogoSrc, 'No mask', false),
   )
   return row
 }

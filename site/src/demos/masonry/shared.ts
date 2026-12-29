@@ -2,49 +2,47 @@ import type {CSSProperties} from 'vue'
 import type {MasonryItemType} from 'antdv-next/dist/masonry/MasonryItem'
 import {create} from '../../dom'
 
-export const photoCode = `const photo = (height, from, to, label) => {
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="523" height="' + height + '">' +
-    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0" stop-color="' + from + '"/><stop offset="1" stop-color="' + to + '"/>' +
-    '</linearGradient></defs><rect width="523" height="' + height + '" fill="url(#g)"/>' +
-    '<text x="28" y="' + Math.round(height / 2) + '" fill="rgba(255,255,255,.92)" ' +
-    'font-family="sans-serif" font-size="34" font-weight="600">' + label + '</text></svg>'
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
-}
-`
+export const basicHeights = [150, 50, 90, 70, 110, 150, 130, 80, 50, 90, 100, 150, 60, 50, 80]
 
-export function photo(height: number, from: string, to: string, label: string): string {
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="523" height="${height}">` +
-    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
-    `<stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/>` +
-    `</linearGradient></defs><rect width="523" height="${height}" fill="url(#g)"/>` +
-    `<text x="28" y="${Math.round(height / 2)}" fill="rgba(255,255,255,.92)" ` +
-    `font-family="sans-serif" font-size="34" font-weight="600">${label}</text></svg>`
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-}
+/** Same Unsplash photos as the upstream antdv-next masonry demos. */
+export const unsplashImages = [
+  'https://images.unsplash.com/photo-1510001618818-4b4e3d86bf0f',
+  'https://images.unsplash.com/photo-1507513319174-e556268bb244',
+  'https://images.unsplash.com/photo-1474181487882-5abf3f0ba6c2',
+  'https://images.unsplash.com/photo-1492778297155-7be4c83960c7',
+  'https://images.unsplash.com/photo-1508062878650-88b52897f298',
+  'https://images.unsplash.com/photo-1506158278516-d720e72406fc',
+  'https://images.unsplash.com/photo-1552203274-e3c7bd771d26',
+  'https://images.unsplash.com/photo-1528163186890-de9b86b54b51',
+  'https://images.unsplash.com/photo-1727423304224-6d2fd99b864c',
+  'https://images.unsplash.com/photo-1675090391405-432434e23595',
+  'https://images.unsplash.com/photo-1554196967-97a8602084d9',
+  'https://images.unsplash.com/photo-1491961865842-98f7befd1a60',
+  'https://images.unsplash.com/photo-1721728613411-d56d2ddda959',
+  'https://images.unsplash.com/photo-1731901245099-20ac7f85dbaa',
+  'https://images.unsplash.com/photo-1617694455303-59af55af7e58',
+  'https://images.unsplash.com/photo-1709198165282-1dab551df890',
+]
 
-export const palette = [
-  ['#364d79', '#1677ff'],
-  ['#1677ff', '#13c2c2'],
-  ['#13c2c2', '#52c41a'],
-  ['#722ed1', '#eb2f96'],
-  ['#fa8c16', '#faad14'],
-] as const
+export const specialPhoto = 'https://images.unsplash.com/photo-1491961865842-98f7befd1a60?w=523&auto=format'
 
-export function tileStyle(height: number, index: number, image = ''): CSSProperties {
-  const [from, to] = palette[index % palette.length]!
-  const base: CSSProperties = {
+/** Upstream renders Ant Design Cards; bounded items only carry inline style, so
+ *  mirror the small-card look (white surface + 1px hairline). */
+export function cardStyle(height: number, extra: CSSProperties = {}): CSSProperties {
+  return {
     height: `${height}px`,
     boxSizing: 'border-box',
     borderRadius: 8,
     padding: 12,
-    overflow: 'hidden',
-    color: '#fff',
-    fontWeight: 600,
-    background: `linear-gradient(135deg, ${from}, ${to})`,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    background: '#ffffff',
+    border: '1px solid #f0f0f0',
+    color: 'rgba(0, 0, 0, 0.88)',
+    fontSize: 14,
+    ...extra,
   }
-  return image ? {...base, backgroundImage: `url("${image}")`, backgroundSize: 'cover', backgroundPosition: 'center'} : base
 }
 
 export function masonryItems(
@@ -56,12 +54,10 @@ export function masonryItems(
     data: height,
     children: String(index + 1),
     style: {
-      ...tileStyle(height, index),
+      ...cardStyle(height),
       ...configure?.(index, height),
     },
   }))
 }
-
-export const basicHeights = [150, 50, 90, 70, 110, 150, 130, 80, 50, 90, 100, 150, 60, 50, 80]
 
 export {create}

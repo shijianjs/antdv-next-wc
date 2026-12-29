@@ -12,9 +12,10 @@ const items = heights.map((height, index) => ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    color: '#fff',
-    fontWeight: 600,
-    background: 'linear-gradient(135deg, #1677ff, #13c2c2)',
+    color: 'rgba(0, 0, 0, 0.88)',
+    fontSize: 14,
+    background: '#fff',
+    border: '1px solid #f0f0f0',
   },
 }))
 
@@ -36,9 +37,10 @@ function render(): HTMLElement {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      color: '#fff',
-      fontWeight: 600,
-      background: 'linear-gradient(135deg, #1677ff, #13c2c2)',
+      color: 'rgba(0, 0, 0, 0.88)',
+      fontSize: 14,
+      background: '#fff',
+      border: '1px solid #f0f0f0',
     },
   }))
 

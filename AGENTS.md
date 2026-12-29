@@ -177,12 +177,15 @@ flowchart LR
    “不显示水印”的弹层就完全不挂。水印本身不建 canvas 元素，而是在 shadow 里写一张
    `data:image/png;base64` 背景图；`image` 水印则写外链 `background-image`，验收判“有背景图”而不是
    只认 data URL。`content` 数组、`font` 对象、`gap` / `offset` 数组都只能走元素属性。
-7.13 **Carousel 的每个 slide 是对象模型，原始节点通过 slot 投影。** `CarouselSlideModel` 持有 `Content`
-   和稳定 key，shadow 里每个 slide 是一个 `.antdwc-carousel-slide` 盒子，盒子里的 `<slot>` 投影原始
+7.13 **Carousel 的每个 slide 是对象模型，原始节点通过 slot 投影。** `CarouselSlideModel` 持有原始节点
+   和稳定 key，shadow 里每个 slide 是一个 `.antdwc-carousel-slide` 盒子，盒子里的 `<slot>` 投影
    light DOM 节点；页面 CSS 与事件监听因此保留，不再要求 demo 把样式编码进 data URL。文本 slide 没有
    `slot` 属性，适配层先包一个 `display:contents` 的 `.antdwc-carousel-slide-source` 再投影。
-   Slick 按 vnode 数量建索引，所以不要退回单个 `<slot>` 出口；`slides` 字段可显式传入，不设时按直接
-   子节点派生。`#root [style]=0` 仍要求幻灯片样式写在页面 class 或 data URL 里，不要写宿主内联样式。
+   Slick 的无限循环会把 slide vnode 克隆一份（`.slick-slide.slick-cloned`），而一个 light DOM 节点只能
+   被一个 `<slot>` 投影，所以克隆实例会在 light DOM 里复制一份带 `data-antdwc-slide-clone` 的副本并
+   分配独立 slot 名；原始节点只交给非克隆实例，否则第 4 张会被前置克隆占走而白屏。`derive()` 必须跳过
+   这些克隆节点，MutationObserver 也要忽略它们的增删以免无限重渲染。`slides` 字段可显式传入，不设时按
+   直接子节点派生。`#root [style]=0` 仍要求幻灯片样式写在页面 class 或 data URL 里，不要写宿主内联样式。
 7.14 **RadioGroup 的事件是 `antdwc-change`，不是 `antdwc-update-value`。** 它只声明
    `onUpdate:value` prop，不产生 `update:value` emit；真正冒泡的 detail 是
    `{target: {value}}`（`RadioChangeEvent`）。写成 `antdwc-update-value` 会让单选组点了没反应。

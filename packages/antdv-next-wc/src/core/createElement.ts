@@ -577,6 +577,9 @@ export function defineAntdwcElement<C extends Component>(
             iconPrefixCls: config.iconPrefixCls,
             locale: config.locale,
             theme: {zeroRuntime: true, ...(config.theme ?? {})},
+            // Components that read the portal target from ConfigProvider (Image
+            // preview is one) must stay inside this shadow root to inherit its CSS.
+            getPopupContainer: popupContainer,
           },
           {default: () => tree},
         );

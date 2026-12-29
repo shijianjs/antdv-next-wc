@@ -10,11 +10,12 @@ const style = `(height, index) => ({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  color: '#fff',
-  fontWeight: 600,
+  color: 'rgba(0, 0, 0, 0.88)',
+  fontSize: 14,
   cursor: 'pointer',
   transition: 'height .3s',
-  background: 'linear-gradient(135deg, #fa8c16, #faad14)',
+  background: '#fff',
+  border: '1px solid #f0f0f0',
 })`
 
 const code = `const heights = [150, 50, 90, 70, 110, 150, 130, 80, 50, 90, 100, 150, 60, 50, 80]
@@ -30,11 +31,12 @@ let items = heights.map((height, index) => ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    color: '#fff',
-    fontWeight: 600,
+    color: 'rgba(0, 0, 0, 0.88)',
+    fontSize: 14,
     cursor: 'pointer',
     transition: 'height .3s',
-    background: 'linear-gradient(135deg, #fa8c16, #faad14)',
+    background: '#fff',
+    border: '1px solid #f0f0f0',
   },
 }))
 
@@ -126,11 +128,12 @@ function itemStyle(height: number): CSSProperties {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    color: '#fff',
-    fontWeight: 600,
+    color: 'rgba(0, 0, 0, 0.88)',
+    fontSize: 14,
     cursor: 'pointer',
     transition: 'height .3s',
-    background: 'linear-gradient(135deg, #fa8c16, #faad14)',
+    background: '#fff',
+    border: '1px solid #f0f0f0',
   }
 }
 

@@ -2294,7 +2294,7 @@ try {
     throw new Error(`masonry did not lay out four columns: ${JSON.stringify({basic: masonry.basicLefts, responsive: masonry.responsiveLefts})}`)
   }
   if (parseFloat(masonry.basicHeight) < 400) throw new Error(`masonry root height is wrong: ${masonry.basicHeight}`)
-  if (masonry.imageBackgrounds.some(value => !value.includes('data:image/svg+xml'))) {
+  if (masonry.imageBackgrounds.some(value => !value.includes('unsplash.com'))) {
     throw new Error(`masonry image backgrounds are wrong: ${JSON.stringify(masonry.imageBackgrounds)}`)
   }
   if (!masonry.dynamicStatus?.startsWith('layoutChange: 0, 1, 2, 3')) {
@@ -7852,13 +7852,13 @@ try {
     return {src: img?.getAttribute('src')?.slice(0, 30), complete: img?.complete, naturalWidth: img?.naturalWidth, width: host.width}
   })
   console.log('image basic', JSON.stringify(basic))
-  if (!basic.complete || basic.naturalWidth !== 640 || basic.width !== 200) {
+  if (!basic.complete || basic.naturalWidth <= 0 || basic.width !== 200) {
     throw new Error(`image basic did not load: ${JSON.stringify(basic)}`)
   }
   await imagePreview(0).locator('antdwc-image').click()
   await page.waitForTimeout(400)
   const basicPreview = await page.evaluate(() => {
-    const previews = Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none')
+    const previews = [...document.querySelectorAll('antdwc-image, antdwc-image-preview-group')].flatMap(host => [...(host.shadowRoot?.querySelectorAll('.ant-image-preview') ?? [])]).filter(element => getComputedStyle(element).display !== 'none')
     return {previews: previews.length, imgs: previews.flatMap(preview => Array.from(preview.querySelectorAll('img'))).length}
   })
   console.log('image preview', JSON.stringify(basicPreview))
@@ -7870,7 +7870,7 @@ try {
     return {src: img?.getAttribute('src')?.slice(0, 30), complete: img?.complete, naturalWidth: img?.naturalWidth}
   })
   console.log('image fallback', JSON.stringify(fallback))
-  if (!fallback.complete || fallback.naturalWidth !== 640) throw new Error(`image fallback did not load: ${JSON.stringify(fallback)}`)
+  if (!fallback.complete || fallback.naturalWidth <= 0) throw new Error(`image fallback did not load: ${JSON.stringify(fallback)}`)
 
   const placeholder = await imagePreview(2).evaluate(panel => {
     const outer = panel.querySelector('antdwc-image')
@@ -7896,7 +7896,7 @@ try {
   await imagePreview(3).locator('antdwc-image').first().click()
   await page.waitForTimeout(400)
   const groupPreview = await page.evaluate(() => {
-    const previews = Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none')
+    const previews = [...document.querySelectorAll('antdwc-image, antdwc-image-preview-group')].flatMap(host => [...(host.shadowRoot?.querySelectorAll('.ant-image-preview') ?? [])]).filter(element => getComputedStyle(element).display !== 'none')
     return {
       previews: previews.length,
       text: previews[0]?.textContent?.replace(/s+/g, ' ').slice(0, 20),
@@ -7912,7 +7912,7 @@ try {
   await imagePreview(4).locator('antdwc-image').click()
   await page.waitForTimeout(400)
   const album = await page.evaluate(() => {
-    const previews = Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none')
+    const previews = [...document.querySelectorAll('antdwc-image, antdwc-image-preview-group')].flatMap(host => [...(host.shadowRoot?.querySelectorAll('.ant-image-preview') ?? [])]).filter(element => getComputedStyle(element).display !== 'none')
     return {
       text: previews[0]?.textContent?.replace(/s+/g, ' ').slice(0, 20),
       imgs: previews.flatMap(preview => Array.from(preview.querySelectorAll('img'))).length,
@@ -7925,11 +7925,11 @@ try {
   await imagePreview(5).locator('antdwc-image').click()
   await page.waitForTimeout(400)
   const previewSrcState = await page.evaluate(() => {
-    const previews = Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none')
+    const previews = [...document.querySelectorAll('antdwc-image, antdwc-image-preview-group')].flatMap(host => [...(host.shadowRoot?.querySelectorAll('.ant-image-preview') ?? [])]).filter(element => getComputedStyle(element).display !== 'none')
     return {srcs: previews.flatMap(preview => Array.from(preview.querySelectorAll('img'))).map(img => decodeURIComponent(img.getAttribute('src') ?? ''))}
   })
   console.log('image previewSrc', JSON.stringify(previewSrcState))
-  if (!previewSrcState.srcs.some(src => src.includes('Preview HD'))) {
+  if (!previewSrcState.srcs.some(src => src.includes('jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png') && !src.includes('x-oss-process'))) {
     throw new Error(`image previewSrc did not switch the preview image: ${JSON.stringify(previewSrcState)}`)
   }
   await closeImagePreview()
@@ -7937,7 +7937,7 @@ try {
   await imagePreview(6).locator('antdwc-button').first().click()
   await page.waitForTimeout(400)
   const controlled = await page.evaluate(() => ({
-    previews: Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none').length,
+    previews: [...document.querySelectorAll('antdwc-image, antdwc-image-preview-group')].flatMap(host => [...(host.shadowRoot?.querySelectorAll('.ant-image-preview') ?? [])]).filter(element => getComputedStyle(element).display !== 'none').length,
     state: Array.from(document.querySelectorAll('.image-demo-state')).map(node => node.textContent).find(text => text?.includes('preview:')),
   }))
   console.log('image controlled', JSON.stringify(controlled))
@@ -7949,7 +7949,7 @@ try {
   await imagePreview(7).locator('antdwc-image').click()
   await page.waitForTimeout(400)
   const toolbar = await page.evaluate(() => {
-    const previews = Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none')
+    const previews = [...document.querySelectorAll('antdwc-image, antdwc-image-preview-group')].flatMap(host => [...(host.shadowRoot?.querySelectorAll('.ant-image-preview') ?? [])]).filter(element => getComputedStyle(element).display !== 'none')
     return {toolbar: previews[0]?.querySelector('[aria-label="custom toolbar"]')?.textContent, text: previews[0]?.textContent?.slice(0, 80)}
   })
   console.log('image toolbar', JSON.stringify(toolbar))
@@ -7959,14 +7959,14 @@ try {
   await imagePreview(8).locator('antdwc-image').click()
   await page.waitForTimeout(400)
   const customRender = await page.evaluate(() => {
-    const previews = Array.from(document.querySelectorAll('.ant-image-preview')).filter(element => getComputedStyle(element).display !== 'none')
+    const previews = [...document.querySelectorAll('antdwc-image, antdwc-image-preview-group')].flatMap(host => [...(host.shadowRoot?.querySelectorAll('.ant-image-preview') ?? [])]).filter(element => getComputedStyle(element).display !== 'none')
     return {
-      text: previews[0]?.textContent?.slice(0, 80),
+      videos: previews.flatMap(preview => Array.from(preview.querySelectorAll('video'))).length,
       imgs: previews.flatMap(preview => Array.from(preview.querySelectorAll('img'))).length,
     }
   })
   console.log('image imageRender', JSON.stringify(customRender))
-  if (!customRender.text?.includes('VIDEO PREVIEW')) throw new Error(`image imageRender is wrong: ${JSON.stringify(customRender)}`)
+  if (customRender.videos < 1) throw new Error(`image imageRender is wrong: ${JSON.stringify(customRender)}`)
   await closeImagePreview()
 
   const mask = await imagePreview(9).evaluate(panel => ({

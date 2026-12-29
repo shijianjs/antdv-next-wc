@@ -1,18 +1,90 @@
 import Carousel from 'antdv-next/dist/carousel/index';
-import {h, markRaw, shallowRef, type VNode, type VueElementConstructor} from 'vue';
+import {
+  defineComponent,
+  h,
+  markRaw,
+  onBeforeUnmount,
+  onMounted,
+  shallowRef,
+  type PropType,
+  type VNode,
+  type VueElementConstructor,
+} from 'vue';
 
 import type {AntdwcComponentProps} from '../core/createElement';
-import {SlotContent, SlotRegistry, type ChildrenModel, type Content} from '../core/content';
+import {SlotRegistry, type ChildrenModel} from '../core/content';
 import {element} from './_define';
 
-/** One slide: the original node plus a shadow-side box Slick can index. */
-export class CarouselSlideModel {
-  private key: string;
-  private readonly node: Node | null;
+let slideSequence = 0;
 
-  constructor(readonly content: Content, key?: string, node?: Node | null) {
-    this.key = key ?? '';
-    this.node = node ?? null;
+/**
+ * Slick clones slide vnodes for its infinite loop, and a light-DOM node can
+ * only be projected into one native <slot>. Real slides (Track keys them
+ * `original…`) project the original node with its listeners and document CSS;
+ * clones get their own light-DOM copy, so they also keep page CSS.
+ */
+const SlideOutlet = defineComponent({
+  name: 'AntdwcCarouselSlideOutlet',
+  props: {
+    host: {type: Object as PropType<HTMLElement>, required: true},
+    node: {type: Object as PropType<Node>, required: true},
+  },
+  setup(props) {
+    const slotName = `antdwc-panel-${++slideSequence}`;
+    let root: HTMLElement | null = null;
+    let assigned: ChildNode | null = null;
+    let primary = false;
+
+    onMounted(() => {
+      // Track wraps slides in `.slick-slide`; loop copies carry `slick-cloned`.
+      const slide = root?.closest('.slick-slide');
+      primary = Boolean(slide && !slide.classList.contains('slick-cloned'));
+      const source = props.node;
+      if (primary) {
+        assigned = source as ChildNode;
+        if (assigned.parentNode !== props.host) props.host.append(assigned);
+      } else {
+        const copy = source instanceof Element
+          ? source.cloneNode(true) as Element
+          : (() => {
+              const carrier = document.createElement('div');
+              carrier.className = 'antdwc-carousel-slide-source';
+              carrier.append(source.cloneNode(true));
+              return carrier;
+            })();
+        copy.setAttribute('data-antdwc-slide-clone', '');
+        assigned = copy;
+        props.host.append(copy);
+      }
+      (assigned as Element).setAttribute('slot', slotName);
+    });
+
+    onBeforeUnmount(() => {
+      if (!assigned) return;
+      if (primary) (assigned as Element).removeAttribute('slot');
+      else assigned.remove();
+      assigned = null;
+    });
+
+    return () => h('div', {
+      class: 'antdwc-carousel-slide',
+      ref: (el: unknown) => {
+        root = el as HTMLElement | null;
+      },
+    }, [h('slot', {name: slotName})]);
+  },
+});
+
+/** One slide: the original node plus its stable key and owning host. */
+export class CarouselSlideModel {
+  private readonly node: Node;
+  private readonly host: HTMLElement;
+  private readonly key: string;
+
+  constructor(node: Node, host: HTMLElement, key: string) {
+    this.node = node;
+    this.host = host;
+    this.key = key;
     markRaw(this);
   }
 
@@ -27,29 +99,27 @@ export class CarouselSlideModel {
       node.replaceWith(source);
       source.append(node);
       return new CarouselSlideModel(
-        new SlotContent([source]),
-        registry.keyFor(source, 'antdwc-carousel-slide'),
         source,
+        registry.host,
+        registry.keyFor(source, 'antdwc-carousel-slide'),
       );
     }
     return new CarouselSlideModel(
-      new SlotContent([node]),
-      registry.keyFor(node, 'antdwc-carousel-slide'),
       node,
+      registry.host,
+      registry.keyFor(node, 'antdwc-carousel-slide'),
     );
   }
 
-  prepare(registry: SlotRegistry): void {
-    this.content.prepare?.(registry);
-    this.key ||= registry.keyFor(this, 'antdwc-carousel-slide');
+  prepare(_registry: SlotRegistry): void {
+    // Key and node are fixed at construction; kept for callers that prepare slides.
   }
 
   render(): VNode {
-    return h('div', {key: this.key, class: 'antdwc-carousel-slide'}, [this.content.render()]);
+    return h(SlideOutlet, {key: this.key, host: this.host, node: this.node});
   }
 
   dispose(): void {
-    this.content.dispose();
     void this.node;
   }
 }
@@ -60,6 +130,16 @@ export interface AntdwcCarouselElement extends HTMLElement {
   removeSlide(slide: CarouselSlideModel): AntdwcCarouselElement;
   clearSlides(): AntdwcCarouselElement;
   getSlides(): CarouselSlideModel[];
+}
+
+function isSlideClone(node: Node): boolean {
+  return node instanceof Element && node.hasAttribute('data-antdwc-slide-clone');
+}
+
+function isExternalMutation(record: MutationRecord, host: HTMLElement): boolean {
+  if (record.target !== host && !host.contains(record.target)) return false;
+  const changed = [...record.addedNodes, ...record.removedNodes];
+  return changed.length === 0 || changed.some(node => !isSlideClone(node));
 }
 
 /**
@@ -77,7 +157,7 @@ export class CarouselChildren implements ChildrenModel {
   constructor(private readonly host: AntdwcCarouselElement) {
     this.registry = new SlotRegistry(host);
     this.observer = new MutationObserver(records => {
-      if (records.some(record => host.contains(record.target))) this.version.value += 1;
+      if (records.some(record => isExternalMutation(record, host))) this.version.value += 1;
     });
     this.observer.observe(host, {childList: true, subtree: true});
     this.installApi();
@@ -179,7 +259,9 @@ export class CarouselChildren implements ChildrenModel {
 
 function isSlideNode(node: ChildNode): boolean {
   if (node.nodeType === Node.ELEMENT_NODE) {
-    return !(node as Element).classList.contains('antdwc-content');
+    const element = node as Element;
+    if (element.hasAttribute('data-antdwc-slide-clone')) return false;
+    return !element.classList.contains('antdwc-content');
   }
   return node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.trim());
 }

@@ -16,25 +16,19 @@ export interface UploadFileModel {
 export type UploadHost = HTMLElementTagNameMap['antdwc-upload'];
 export type UploadDraggerHost = HTMLElementTagNameMap['antdwc-upload-dragger'];
 
-/** Local SVG thumbnails keep every upload demo offline. */
-export function thumb(label: string, background: string, width = 240, height = 160): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-<defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${background}"/><stop offset="1" stop-color="${background}bb"/></linearGradient></defs>
-<rect width="${width}" height="${height}" fill="url(#g)"/>
-<circle cx="${width - 36}" cy="34" r="18" fill="#ffffff" opacity="0.22"/>
-<rect x="18" y="${height - 42}" width="${Math.round(width / 2)}" height="8" rx="4" fill="#ffffff" opacity="0.4"/>
-<text x="18" y="${Math.round(height / 2)}" fill="#ffffff" font-family="sans-serif" font-size="${Math.round(height / 6)}" font-weight="600">${label}</text>
-</svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
+// Same remote photos as the upstream antdv-next upload demos.
+const basicPhoto = 'https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png'
+const photo1 = 'https://gw.alipayobjects.com/zos/antfincdn/LlvErxo8H9/photo-1503185912284-5271ff81b9a8.webp'
+const photo2 = 'https://gw.alipayobjects.com/zos/antfincdn/cV16ZqzMjW/photo-1473091540282-9b846e7965e3.webp'
+const photo3 = 'https://gw.alipayobjects.com/zos/antfincdn/x43I27A55%26/photo-1438109491414-7198515b166b.webp'
 
-export const avatarSrc = thumb('A', '#1677ff', 320, 320);
-export const landscapeSrc = thumb('Image', '#1677ff');
-export const sunsetSrc = thumb('Sunset', '#fa8c16');
-export const forestSrc = thumb('Forest', '#52c41a');
-export const violetSrc = thumb('Violet', '#722ed1');
-export const videoSrc = thumb('VIDEO', '#141414', 320, 180);
-export const cropSrc = thumb('Crop', '#13c2c2');
+export const avatarSrc = basicPhoto
+export const landscapeSrc = basicPhoto
+export const sunsetSrc = photo2
+export const forestSrc = photo3
+export const violetSrc = photo1
+export const videoSrc = basicPhoto
+export const cropSrc = photo1
 
 export const defaultFiles: UploadFileModel[] = [
   {
