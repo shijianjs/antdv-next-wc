@@ -54,8 +54,20 @@
 
 .component-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 1200px) {
+  .component-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .component-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .component-card-link {
@@ -95,12 +107,20 @@
   font-weight: 400;
 }
 
+.component-cover-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 152px;
+}
+
 .component-cover {
   display: block;
-  width: 100%;
-  aspect-ratio: 1.9 / 1;
-  object-fit: contain;
-  background: var(--docs-surface);
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
 }
 
 @media (max-width: 640px) {

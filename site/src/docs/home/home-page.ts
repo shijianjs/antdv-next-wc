@@ -64,6 +64,7 @@ function groupSection(name: string, entries: CatalogEntry[]): HTMLElement {
 function componentCard(entry: CatalogEntry): HTMLElement {
   return create('antdwc-card', (element) => {
     element.className = 'component-card'
+    element.size = 'small'
     element.hoverable = true
     element.append(
       slot(
@@ -84,16 +85,18 @@ function componentCard(entry: CatalogEntry): HTMLElement {
     const cover = dark && entry.coverDark ? entry.coverDark : entry.cover
     if (cover) {
       element.append(
-        slot(
-          'cover',
-          create('img', (image) => {
-            image.className = 'component-cover'
-            image.src = cover
-            image.alt = `${entry.title} 预览`
-            image.loading = 'lazy'
-            image.decoding = 'async'
-          }),
-        ),
+        create('div', (wrap) => {
+          wrap.className = 'component-cover-wrap'
+          wrap.append(
+            create('img', (image) => {
+              image.className = 'component-cover'
+              image.src = cover
+              image.alt = `${entry.title} 预览`
+              image.loading = 'lazy'
+              image.decoding = 'async'
+            }),
+          )
+        }),
       )
     }
   })

@@ -216,11 +216,6 @@ export class DocsShell {
                 }),
                 create('a', (element) => {
                   element.className = 'docs-nav-link'
-                  element.href = '#/components/button'
-                  element.append('Playground')
-                }),
-                create('a', (element) => {
-                  element.className = 'docs-nav-link'
                   element.href = 'https://github.com/antdv-next/antdv-next'
                   element.target = '_blank'
                   element.rel = 'noreferrer'
