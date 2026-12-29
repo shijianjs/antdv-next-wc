@@ -79,11 +79,14 @@ flowchart LR
 - **demo 的 `code` 必须可运行。** 面板用 `new Function('create','slot', code)` 执行，要求返回
   `HTMLElement`；`render` 与 `code` 共用同一套 typed `create`，改一边不要只改另一边。
 - **视觉对齐官方。** 组件页保留 `import { X } from 'antdv-next'` 元信息、GitHub / 编辑 / 更新日志、
-  右侧目录、两列 demo（`demoCols`）；首页用官方 `cover` / `coverDark` 封面卡片。
+  右侧目录、两列 demo（`demoCols`）；两列 demo 用 `column-count` 自由流排布，不要 grid，否则一高一矮
+  的卡片会在同一行留下大片空白；首页用官方 `cover` / `coverDark` 封面卡片。
 - **`reference/upstream/pages` 只读。** 要更新就重跑 `pnpm site:import`，不要在里面改内容。
 - **样式走语义组件与页面 sheet。** 静态外观写在 `app.css` / 页面 `*.css`，不要往 `create()`
-  回调里塞 `style`；结构型 `antdwc-layout-*` 是 `display: contents`，不适合做 sticky 侧栏，外壳用
-  原生 `header / aside / main`，内部仍用 `antdwc-menu` 等组件。
+  回调里塞 `style`；外壳用 `antdwc-layout` / `antdwc-layout-header` / `antdwc-layout-sider` /
+  `antdwc-layout-content`，靠 `styles.root` 给 shadow 内的 `.ant-layout-*` 传 sticky、高度与背景
+  （数值要带单位，Vue 对无单位数字不补 `px`）。这些结构宿主是 `display: contents`，页面 CSS 只作用于
+  宿主内的 light-DOM 容器；`antdwc-menu` / `antdwc-card` 的 `styles` 桥用于去掉多余边框和 body padding。
 - **主题在构造前决定。** `configureAntdwc` 不会更新已构造元素；切换暗色时持久化后 reload，
   保证所有 shadow root 一起换 token。
 - **验收用真实浏览器。** `node scripts/verify-site.mjs <url>` 检查封面卡数量、内联样式、路由、

@@ -68,7 +68,7 @@ export class DocsShell {
                   sider.styles = {
                     root: {
                       position: 'sticky',
-                      top: HEADER_HEIGHT,
+                      top: `${HEADER_HEIGHT}px`,
                       height: `calc(100vh - ${HEADER_HEIGHT}px)`,
                       overflowY: 'auto',
                       background: 'var(--docs-surface)',
@@ -106,6 +106,22 @@ export class DocsShell {
     this.menu.items = groupedMenuItems()
     this.bindEvents()
     this.showTheme(readStoredDark())
+    this.watchResponsiveSider()
+  }
+
+  /** The sider root lives inside a shadow, so its media query is applied via `styles.root`. */
+  private watchResponsiveSider(): void {
+    const sider = this.element.querySelector<HTMLElement & {styles?: Record<string, unknown>}>(
+      'antdwc-layout-sider',
+    )
+    if (!sider) return
+    const base = sider.styles?.root as Record<string, unknown> | undefined
+    const query = window.matchMedia('(max-width: 900px)')
+    const apply = (): void => {
+      sider.styles = {root: query.matches ? {display: 'none'} : {...base}}
+    }
+    apply()
+    query.addEventListener('change', apply)
   }
 
   mount(page: HTMLElement): void {
@@ -160,7 +176,7 @@ export class DocsShell {
           position: 'sticky',
           top: 0,
           zIndex: 20,
-          height: HEADER_HEIGHT,
+          height: `${HEADER_HEIGHT}px`,
           padding: 0,
           lineHeight: `${HEADER_HEIGHT}px`,
           background: 'color-mix(in srgb, var(--docs-surface) 88%, transparent)',

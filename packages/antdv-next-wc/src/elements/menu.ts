@@ -6,7 +6,6 @@ import {element} from './_define';
 
 export interface AntdwcMenuStyles {
   root?: CSSProperties;
-  groupTitle?: CSSProperties;
 }
 
 /** Semantic `styles` bridge so host pages can blend the menu into a sidebar. */

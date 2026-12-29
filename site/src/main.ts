@@ -17,7 +17,17 @@ installDemoGlobals()
 // before the shell creates any antdwc-* tag.
 const dark = readStoredDark()
 applyPageTheme(dark)
-configureAntdwc({ theme: dark ? { algorithm: antdwcTheme.darkAlgorithm } : {} })
+configureAntdwc({
+  theme: {
+    ...(dark ? {algorithm: antdwcTheme.darkAlgorithm} : {}),
+    components: {
+      Menu: {
+        groupTitleFontSize: 12,
+        groupTitleColor: dark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.45)',
+      },
+    },
+  },
+})
 
 const root = document.getElementById('root')
 if (!root) throw new Error('missing #root')

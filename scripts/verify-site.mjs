@@ -5284,7 +5284,11 @@ try {
     }
   })
   console.log('splitter size-mix', JSON.stringify({before: mixBefore, after: mixAfter}))
-  if (mixBefore.value !== 1 || mixAfter.value !== 2 || mixAfter.widths?.[2] <= mixBefore.widths?.[2]) {
+  // Bucket 2 drops the 100px defaultSize on the first panel and sets a 600px
+  // minimum on the third; with a wide demo container the third panel can already
+  // exceed 600px in bucket 1, so check the first panel growth + third panel min.
+  if (mixBefore.value !== 1 || mixAfter.value !== 2 ||
+    mixAfter.widths?.[0] <= mixBefore.widths?.[0] || (mixAfter.widths?.[2] ?? 0) < 600) {
     throw new Error(`splitter size buckets did not remount: ${JSON.stringify({before: mixBefore, after: mixAfter})}`)
   }
 
@@ -7113,7 +7117,9 @@ try {
     .filter({hasText: new RegExp(`^${label}$`)}).first()
   const openCascader = async index => {
     await cascaderFocus(index)
-    await cascaderHost(index).click()
+    // Click the inner select box: the host can be wider than antd's 184px
+    // inline-flex select, so the host centre may fall outside the trigger.
+    await cascaderHost(index).locator('.ant-select-content').first().click()
     await page.waitForTimeout(300)
   }
   const cascaderSelections = index => cascaderHosts(index).evaluateAll(hosts => hosts.map(host =>
@@ -8247,7 +8253,9 @@ try {
     }
   })
   console.log('space wrap', JSON.stringify(spaceWrap))
-  if (spaceWrap.buttons !== 20 || spaceWrap.wrap !== 'wrap' || spaceWrap.height < 90 || spaceWrap.rowGap !== '16px') {
+  // The number of rows depends on the demo card width; require at least two
+  // wrapped rows (> 32px single button height) rather than a hard-coded pixel height.
+  if (spaceWrap.buttons !== 20 || spaceWrap.wrap !== 'wrap' || spaceWrap.height <= 32 || spaceWrap.rowGap !== '16px') {
     throw new Error(`space wrap is wrong: ${JSON.stringify(spaceWrap)}`)
   }
 
