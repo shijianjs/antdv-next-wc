@@ -420,8 +420,15 @@ flowchart LR
   不能依赖 `markdown-view.css` 的 class。
 
 8. **弹层默认留在 shadow。** 组件声明了 `getPopupContainer` 或 `getContainer` 时，工厂注入 shadow 内
-   `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。`getContainer === false`
-   有「就地渲染」语义，不能覆盖。否则弹层到 `body` 后没有 shadow 样式。
+   `div[data-antdwc-popup]`：前者覆盖 Select / Tooltip / Dropdown 等，后者覆盖 Modal / Drawer。
+   `ConfigProvider` 也挂同一个 `getPopupContainer`，让 Image 预览这类只从 context 读容器、props 不声明的
+   弹层同样留在 shadow 内。`getContainer === false` 有「就地渲染」语义，不能覆盖。否则弹层到 `body`
+   后没有 shadow 样式。
+8.1 **Modal / Drawer 关闭上游 focus trap。** `@v-c/util` 的 `useLockFocus` 用
+   `document.activeElement` 判断焦点是否在 panel 内，跨不了 shadow 与 slotted 投影：在抽屉/弹窗里的
+   `antdwc-input` 输入时焦点会被重定向回 dialog host，trap 以为焦点跑丢，把焦点拉回第一个可聚焦元素
+   （关闭按钮），表现为一敲键盘就跳焦点。`modal.ts` 通过 `deriveProps` 把 `focusable.trap` 设为
+   `false`（保留 `focusTriggerAfterClose` 等其余字段）；不要再打开。
 9. **弹层触发器要真实节点。** Tooltip / Popover / Popconfirm / Dropdown 会从 default slot 里挑 child 当 trigger；
    裸 `<slot>` 不行，这四个标签必须设 `wrapDefaultSlot: true`，让 slot 出口包一层 `span.antdwc-slot-trigger`。
    验收用 Playwright 真实鼠标点击（先滚进视口），不要用 `page.evaluate` 里的 `.click()`。
