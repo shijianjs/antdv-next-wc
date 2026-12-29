@@ -1,4 +1,4 @@
-import { create, slot } from '../../dom'
+import { create } from '../../dom'
 import { upstreamDemoUrl, type CatalogDemo, type CatalogEntry } from '../catalog'
 import { highlightedCode } from './highlight'
 import { runDemoCode } from './runner'
@@ -112,36 +112,30 @@ export function demoPanel(entry: CatalogEntry, demo: DemoDefinition): HTMLElemen
 
   const toolbar = create('div', (element) => {
     element.className = 'demo-toolbar'
-    element.append(
-      codeButton,
-      create('div', (spacer) => {
-        spacer.className = 'demo-toolbar-spacer'
-      }),
-      editButton,
-      runButton,
-      resetButton,
-      copyButton,
-    )
+    element.append(codeButton, editButton, runButton, resetButton, copyButton)
   })
 
   return create('antdwc-card', (element) => {
     element.className = 'demo-panel'
+    element.styles = {body: {padding: 0}}
     element.append(
-      slot(
-        'title',
-        create('span', (element) => {
-          element.className = 'demo-panel-title'
-          element.append(demo.title)
-        }),
-      ),
-    )
-    element.append(
-      create('p', (element) => {
-        element.className = 'demo-panel-description'
-        element.append(demo.description)
+      preview,
+      create('div', (meta) => {
+        meta.className = 'demo-panel-meta'
+        meta.append(
+          create('span', (element) => {
+            element.className = 'demo-panel-title'
+            element.append(demo.title)
+          }),
+          create('p', (element) => {
+            element.className = 'demo-panel-description'
+            element.append(demo.description)
+          }),
+        )
       }),
+      toolbar,
+      codePanel,
     )
-    element.append(preview, toolbar, codePanel)
   })
 }
 

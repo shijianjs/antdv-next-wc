@@ -4,9 +4,23 @@ import type {CSSProperties, VueElementConstructor} from 'vue';
 import type {AntdwcComponentProps} from '../core/createElement';
 import {element, type AntdwcElement} from './_define';
 
-export const AntdwcCard: AntdwcElement<typeof Card> = element('antdwc-card', Card, {
+export interface AntdwcCardStyles {
+  root?: CSSProperties;
+  header?: CSSProperties;
+  body?: CSSProperties;
+}
+
+/** Semantic `styles` bridge for consumers that need to tighten Card padding. */
+export const AntdwcCard = element('antdwc-card', Card, {
   slots: ['title', 'extra', 'cover', 'actions', 'tabBarExtraContent'],
-});
+  extraProps: {styles: Object},
+  deriveProps: host => {
+    const styles = (host as typeof host & {styles?: AntdwcCardStyles}).styles;
+    return styles ? {styles} : {};
+  },
+}) as unknown as VueElementConstructor<
+  AntdwcComponentProps<typeof Card> & {styles?: AntdwcCardStyles}
+>;
 
 export interface AntdwcCardMetaStyles {
   root?: CSSProperties;

@@ -17,6 +17,9 @@ interface ThemeSwitch extends HTMLElement {
   checked: boolean
 }
 
+const HEADER_HEIGHT = 64
+const SIDER_WIDTH = 240
+
 /** The docs chrome owns navigation, search and theme; pages only fill content. */
 export class DocsShell {
   readonly element: HTMLElement
@@ -25,8 +28,10 @@ export class DocsShell {
   private readonly menu = create('antdwc-menu', (element) => {
     element.setAttribute('mode', 'inline')
     element.setAttribute('theme', 'light')
+    element.styles = {root: {borderInlineEnd: 'none', background: 'transparent'}}
   }) as unknown as NavigableMenu
   private readonly search = create('antdwc-input-search', (element) => {
+    element.className = 'docs-search'
     element.setAttribute('placeholder', '搜索组件或文档')
     element.allowClear = true
   }) as unknown as SearchInput
@@ -45,31 +50,56 @@ export class DocsShell {
   constructor() {
     this.element = create('div', (element) => {
       element.className = 'docs-shell'
-      element.append(this.header())
       element.append(
-        create('div', (element) => {
-          element.className = 'docs-body'
-          element.append(
-            create('aside', (element) => {
-              element.className = 'docs-sidebar'
-              element.append(
-                create('a', (element) => {
-                  element.className = 'docs-sidebar-home'
-                  element.href = '#/'
-                  element.append('组件总览')
+        create('antdwc-layout', (layout) => {
+          layout.className = 'docs-root'
+          layout.setAttribute('theme', 'light')
+          layout.styles = {root: {minHeight: '100vh'}}
+          layout.append(this.header())
+          layout.append(
+            create('antdwc-layout', (body) => {
+              body.className = 'docs-body'
+              body.setAttribute('theme', 'light')
+              body.append(
+                create('antdwc-layout-sider', (sider) => {
+                  sider.className = 'docs-sidebar'
+                  sider.setAttribute('width', String(SIDER_WIDTH))
+                  sider.setAttribute('theme', 'light')
+                  sider.styles = {
+                    root: {
+                      position: 'sticky',
+                      top: HEADER_HEIGHT,
+                      height: `calc(100vh - ${HEADER_HEIGHT}px)`,
+                      overflowY: 'auto',
+                      background: 'var(--docs-surface)',
+                      borderInlineEnd: '1px solid var(--docs-border)',
+                      scrollbarWidth: 'thin',
+                    },
+                  }
+                  sider.append(
+                    create('a', (element) => {
+                      element.className = 'docs-sidebar-home'
+                      element.href = '#/'
+                      element.append('组件总览')
+                    }),
+                  )
+                  sider.append(this.menu)
                 }),
               )
-              element.append(
-                create('div', (element) => {
-                  element.className = 'docs-sidebar-search'
-                  element.append(this.search)
+              body.append(
+                create('antdwc-layout-content', (content) => {
+                  content.className = 'docs-content-shell'
+                  content.styles = {root: {minWidth: 0, background: 'var(--docs-surface)'}}
+                  content.append(
+                    create('div', (element) => {
+                      element.className = 'docs-main'
+                      element.append(this.content, this.toc)
+                    }),
+                  )
                 }),
               )
-              element.append(this.menu)
             }),
           )
-          element.append(this.content)
-          element.append(this.toc)
         }),
       )
     })
@@ -123,41 +153,44 @@ export class DocsShell {
   }
 
   private header(): HTMLElement {
-    return create('header', (element) => {
+    return create('antdwc-layout-header', (element) => {
       element.className = 'docs-header'
+      element.styles = {
+        root: {
+          position: 'sticky',
+          top: 0,
+          zIndex: 20,
+          height: HEADER_HEIGHT,
+          padding: 0,
+          lineHeight: `${HEADER_HEIGHT}px`,
+          background: 'color-mix(in srgb, var(--docs-surface) 88%, transparent)',
+          backdropFilter: 'blur(8px)',
+          borderBottom: '1px solid var(--docs-border)',
+        },
+      }
       element.append(
-        create('antdwc-flex', (element) => {
+        create('div', (element) => {
           element.className = 'docs-header-inner'
-          element.align = 'center'
-          element.justify = 'space-between'
           element.append(
             create('a', (element) => {
               element.className = 'docs-brand'
               element.href = '#/'
               element.append(
-                create('antdwc-flex', (element) => {
-                  element.gap = 'small'
-                  element.align = 'center'
-                  element.append(
-                    create('antdwc-avatar', (element) => {
-                      element.shape = 'square'
-                      element.size = 32
-                      element.append('W')
-                    }),
-                  )
-                  element.append(
-                    create('span', (element) => {
-                      element.append('antdv-next-wc')
-                    }),
-                  )
+                create('img', (img) => {
+                  img.className = 'docs-brand-logo'
+                  img.src = `${import.meta.env.BASE_URL}assets/antdv-next.svg`
+                  img.alt = ''
+                }),
+              )
+              element.append(
+                create('span', (element) => {
+                  element.append('antdv-next-wc')
                 }),
               )
             }),
           )
           element.append(
-            create('antdwc-flex', (element) => {
-              element.gap = 'middle'
-              element.align = 'center'
+            create('nav', (element) => {
               element.className = 'docs-nav'
               element.append(
                 create('a', (element) => {
@@ -165,15 +198,11 @@ export class DocsShell {
                   element.href = '#/components/button'
                   element.append('组件')
                 }),
-              )
-              element.append(
                 create('a', (element) => {
                   element.className = 'docs-nav-link'
                   element.href = '#/components/button'
                   element.append('Playground')
                 }),
-              )
-              element.append(
                 create('a', (element) => {
                   element.className = 'docs-nav-link'
                   element.href = 'https://github.com/antdv-next/antdv-next'
@@ -182,7 +211,12 @@ export class DocsShell {
                   element.append('上游')
                 }),
               )
-              element.append(this.themeSwitch)
+            }),
+          )
+          element.append(
+            create('div', (element) => {
+              element.className = 'docs-header-actions'
+              element.append(this.search, this.themeSwitch)
             }),
           )
         }),

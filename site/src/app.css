@@ -1,29 +1,31 @@
 :root {
   color-scheme: light;
-  --docs-bg: #f5f6f8;
+  --docs-bg: #ffffff;
   --docs-surface: #ffffff;
-  --docs-surface-muted: #f5f5f5;
-  --docs-border: #e5e7eb;
-  --docs-border-strong: #cbd5e1;
+  --docs-surface-muted: #fafafa;
+  --docs-border: #f0f0f0;
+  --docs-border-strong: #d9d9d9;
   --docs-text: rgba(0, 0, 0, 0.88);
-  --docs-text-secondary: rgba(0, 0, 0, 0.58);
+  --docs-text-secondary: rgba(0, 0, 0, 0.45);
+  --docs-link: #1677ff;
   --docs-table-head: #fafafa;
-  --docs-inline-code: #eef2f7;
-  --docs-quote: #f8fafc;
+  --docs-inline-code: #f5f5f5;
+  --docs-quote: #fafafa;
 }
 
 .docs-dark {
   color-scheme: dark;
-  --docs-bg: #0f1115;
-  --docs-surface: #161a20;
-  --docs-surface-muted: #1c222a;
-  --docs-border: #2a3038;
-  --docs-border-strong: #3b4350;
+  --docs-bg: #141414;
+  --docs-surface: #141414;
+  --docs-surface-muted: #1f1f1f;
+  --docs-border: #303030;
+  --docs-border-strong: #434343;
   --docs-text: rgba(255, 255, 255, 0.88);
-  --docs-text-secondary: rgba(255, 255, 255, 0.58);
-  --docs-table-head: #1c222a;
-  --docs-inline-code: #232a34;
-  --docs-quote: #1a2028;
+  --docs-text-secondary: rgba(255, 255, 255, 0.45);
+  --docs-link: #4096ff;
+  --docs-table-head: #1f1f1f;
+  --docs-inline-code: #232323;
+  --docs-quote: #1a1a1a;
 }
 
 body {
@@ -31,11 +33,16 @@ body {
   background: var(--docs-bg);
   color: var(--docs-text);
   font-family:
-    system-ui,
     -apple-system,
+    BlinkMacSystemFont,
     'Segoe UI',
+    Roboto,
     'Noto Sans SC',
+    'Helvetica Neue',
+    Arial,
     sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 #root {

@@ -1,42 +1,47 @@
 .demo-group {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
   margin: 16px 0 32px;
-  align-items: start;
 }
 
+/* Independent flowing columns (like the upstream demo group) avoid the tall
+   row gaps a CSS grid leaves under shorter cards. */
 .demo-group[data-cols='2'] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-count: 2;
+  column-gap: 16px;
 }
 
 @media (max-width: 900px) {
   .demo-group[data-cols='2'] {
-    grid-template-columns: 1fr;
+    column-count: 1;
   }
 }
 
 .demo-panel {
   display: block;
-  border: 1px solid var(--docs-border);
+  break-inside: avoid;
+  margin: 0 0 16px;
   border-radius: 8px;
   overflow: hidden;
 }
 
-.demo-panel-title {
-  font-size: 14px;
-  font-weight: 600;
-}
-
 .demo-panel-preview {
-  min-height: 96px;
+  min-height: 64px;
   padding: 24px;
   background: var(--docs-surface);
-  border-bottom: 1px solid var(--docs-border);
+}
+
+.demo-panel-meta {
+  padding: 0 24px 12px;
+}
+
+.demo-panel-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
 }
 
 .demo-panel-description {
-  margin: 0 0 12px;
+  margin: 4px 0 0;
   color: var(--docs-text-secondary);
   font-size: 14px;
   line-height: 1.7;
@@ -45,14 +50,11 @@
 .demo-toolbar {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 4px;
   padding: 6px 10px;
+  border-top: 1px solid var(--docs-border);
   background: var(--docs-surface);
-}
-
-.demo-toolbar-spacer {
-  flex: 1;
 }
 
 .demo-toolbar-button {

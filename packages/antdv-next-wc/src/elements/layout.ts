@@ -63,8 +63,9 @@ export const AntdwcLayoutFooter = element('antdwc-layout-footer', LayoutFooter, 
   AntdwcComponentProps<typeof LayoutFooter> & {styles?: AntdwcLayoutStyles}
 >;
 
-export const AntdwcLayoutSider: AntdwcElement<typeof LayoutSider> = element(
-  'antdwc-layout-sider',
-  LayoutSider,
-  {slots: ['trigger']},
-);
+export const AntdwcLayoutSider = element('antdwc-layout-sider', LayoutSider, {
+  ...stylesOption,
+  slots: ['trigger'],
+}) as unknown as VueElementConstructor<
+  AntdwcComponentProps<typeof LayoutSider> & {styles?: AntdwcLayoutStyles}
+>;
