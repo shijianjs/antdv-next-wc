@@ -139,6 +139,9 @@ group = create('antdwc-image-preview-group', element => {
       onOpenChange(next) {
         applyPreview(next, current)
       },
+      onChange(next) {
+        applyPreview(open, next)
+      },
     }
   }
   applyPreview(false, 0)
@@ -174,6 +177,9 @@ function renderPreviewGroup(): HTMLElement {
         current,
         onOpenChange(next) {
           applyPreview(next, current)
+        },
+        onChange(next) {
+          applyPreview(open, next)
         },
       }
     }
@@ -213,6 +219,9 @@ group = create('antdwc-image-preview-group', element => {
       onOpenChange(next) {
         applyPreview(next, current)
       },
+      onChange(next) {
+        applyPreview(open, next)
+      },
     }
   }
   applyPreview(false, 0)
@@ -241,6 +250,9 @@ function renderPreviewGroupVisible(): HTMLElement {
         current,
         onOpenChange(next) {
           applyPreview(next, current)
+        },
+        onChange(next) {
+          applyPreview(open, next)
         },
       }
     }
