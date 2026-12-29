@@ -19,8 +19,6 @@
   display: block;
   break-inside: avoid;
   margin: 0 0 16px;
-  border-radius: 8px;
-  overflow: hidden;
 }
 
 .demo-panel-preview {

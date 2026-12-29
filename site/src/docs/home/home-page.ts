@@ -66,6 +66,7 @@ function componentCard(entry: CatalogEntry): HTMLElement {
     element.className = 'component-card'
     element.size = 'small'
     element.hoverable = true
+    element.styles = {root: {overflow: 'hidden'}}
     element.append(
       slot(
         'title',

@@ -117,7 +117,9 @@ export function demoPanel(entry: CatalogEntry, demo: DemoDefinition): HTMLElemen
 
   return create('antdwc-card', (element) => {
     element.className = 'demo-panel'
-    element.styles = {body: {padding: 0}}
+    // Clip inside the card's own root so the rounded border stays intact
+    // instead of being clipped by the host's border-radius.
+    element.styles = {root: {overflow: 'hidden'}, body: {padding: 0}}
     element.append(
       preview,
       create('div', (meta) => {

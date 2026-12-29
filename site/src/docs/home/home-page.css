@@ -81,17 +81,11 @@
 .component-card {
   flex: 1;
   width: 100%;
-  overflow: hidden;
-  border: 1px solid var(--docs-border);
   border-radius: 8px;
-  background: var(--docs-surface);
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+  transition: box-shadow 0.2s;
 }
 
 .component-card-link:hover antdwc-card {
-  border-color: var(--docs-border-strong);
   box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
 }
 

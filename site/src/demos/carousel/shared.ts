@@ -15,6 +15,7 @@ export const slideCode = `const colors = ['#364d79', '#1677ff', '#13c2c2', '#722
 const slide = index => {
   const image = document.createElement('img')
   image.alt = String(index)
+  image.className = 'carousel-demo-slide'
   const color = colors[index - 1] ?? colors[0]
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="160">'
     + '<rect width="360" height="160" fill="' + color + '"/>'
@@ -30,6 +31,7 @@ export function slide(index: number): HTMLElement {
   const color = colors[index - 1] ?? colors[0]
   const image = document.createElement('img')
   image.alt = String(index)
+  image.className = 'carousel-demo-slide'
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="160">`
     + `<rect width="360" height="160" fill="${color}"/>`
