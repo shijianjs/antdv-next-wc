@@ -128,14 +128,13 @@ props，并 `Omit` 掉 `HTMLElement` 同名成员，避免 `VueElementConstructo
 组件批次流程：先补 `<demo>` 的 `render` + `code`，再更新 `migrated.json`，
 最后跑 `typecheck` / `build` / `verify-site`。完整清单在 `src/docs/catalog.json`。
 
-`/docs/vue` 下 20 篇非组件指南页也已接入，路由为 `#/docs/vue/<slug>`。页目清单与侧栏顺序在
-`src/docs/docs-catalog.ts`，Markdown 复用 `content/markdown-view.ts`；`<InstallDependencies>`、
-`<TokenTable>`、dumi `:::` 提示块和原始 HTML 图片块都在这里转成 WC 元素。
+站点只覆盖组件：上游 `docs/vue/*` 的指南页（快速上手、LLMs.txt、MCP、定制主题等）是 Vue 专属文档，
+与 Web Components 封装无关，不复制也不展示；组件页里指向它们的链接一律跳官方站点。
 
 ## 命令
 
 ```powershell
-pnpm site:import                 # 重新复制上游 pages 并生成 catalog
+pnpm site:import                 # 只复制上游组件页并生成 catalog
 pnpm --filter @antdv-next-wc/site dev    # http://127.0.0.1:5174
 pnpm --filter @antdv-next-wc/site build  # → docs/build/site
 pnpm site                        # 库 build + site build
@@ -147,8 +146,8 @@ node scripts/verify-site.mjs http://127.0.0.1:5174/
 
 ## 已知取舍
 
-- 路由是 hash，组件页 `#/components/<slug>`、指南页 `#/docs/vue/<slug>`；这样静态产物不用配置回退规则。
-- 官方 `/components/...` 与已接入的 `/docs/vue/...` 链接改写成 hash 路由；未接入的官方 docs 页仍指向官方站点。
+- 路由是 hash，只有组件页 `#/components/<slug>`；这样静态产物不用配置回退规则。
+- 官方 `/components/...` 链接改写成 hash 路由；`/docs/...` 指南链接仍指向官方站点。
 - 未迁移 demo 不伪造预览，只显示上游源码链接；迁移进度按组件页展示。
 - 暗色主题在元素构造前读取 localStorage 并 `configureAntdwc`，切换后整页 reload，
   让所有 shadow root 用同一套 token 重建。

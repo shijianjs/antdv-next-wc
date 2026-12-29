@@ -41,18 +41,9 @@
 
 ## 非组件文档页
 
-上游 `docs/src/pages/docs/vue/*.zh-CN.md` 的 20 篇指南页全部接入，路由为 `#/docs/vue/<slug>`：
-
-| 项 | 值 |
-|---|---:|
-| 上游中文文档页 | 20 |
-| 已接入 | 20 |
-| 未接入 | 0 |
-
-侧栏分组与上游菜单一致（开始使用 / AI 与工具 / 进阶 / 迁移 / 其他）。Markdown 里的
-`<InstallDependencies>` 渲染成安装命令 tabs，`<TokenTable>` 用 `theme.getDesignToken()` 与
-`antdv-next/version/token-meta.json` 还原 Seed / Map / Alias 三张表；dumi 的 `:::info` 等提示块
-转成 `antdwc-alert`，代码围栏里的 `<demo>` 保持源码，不会执行。
+不覆盖。上游 `docs/src/pages/docs/vue/*.zh-CN.md` 的 20 篇指南页（Ant Design of Vue、快速上手、
+LLMs.txt、MCP、定制主题等）是 Vue 专属内容，与 Web Components 封装无关；站点只复制
+`docs/src/pages/components`，指南链接一律跳官方站点。
 
 ## 已完成（68）
 

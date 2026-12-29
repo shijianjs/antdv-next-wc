@@ -4,7 +4,6 @@ import tokenMetaJson from 'antdv-next/version/token-meta.json'
 import { Lexer, type Token, type Tokens } from 'marked'
 import { create, slot } from '../../dom'
 import type { CatalogEntry } from '../catalog'
-import { docBySlug } from '../docs-catalog'
 import { demoFor } from '../../demos/registry'
 import { demoPanel } from '../demo/demo-panel'
 import './markdown-view.css'
@@ -877,15 +876,11 @@ function decodeEntities(text: string): string {
   })
 }
 
-/** Internal docs links become hash routes; migrated docs keep their own route. */
+/** Internal component links become hash routes; guide pages stay on the upstream site. */
 function rewriteHref(href: string, routeBase: string): string {
   if (href === '/') return '#/'
   if (href.startsWith('#')) return `#${routeBase}${href}`
   if (href.startsWith('/components/')) return `#${href}`
-  if (href.startsWith('/docs/vue/')) {
-    const slug = href.slice('/docs/vue/'.length).split(/[?#]/, 1)[0] ?? ''
-    return docBySlug.has(slug) ? `#${href}` : `https://antdv-next.com${href}`
-  }
   if (href.startsWith('/docs/')) return `https://antdv-next.com${href}`
   return href
 }

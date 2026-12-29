@@ -1,6 +1,5 @@
 import { create } from '../../dom'
 import { catalog, catalogGroups, type CatalogEntry } from '../catalog'
-import { docGroups, docRoute, type DocEntry } from '../docs-catalog'
 import { applyPageTheme, persistTheme, readStoredDark } from './theme'
 import './shell.css'
 
@@ -45,7 +44,7 @@ export class DocsShell {
     element.setAttribute('checked-children', '暗色')
     element.setAttribute('un-checked-children', '亮色')
   }) as unknown as ThemeSwitch
-  private readonly menuItems = [...docMenuItems(), ...catalog.map(menuItem)]
+  private readonly menuItems = catalog.map(menuItem)
 
   constructor() {
     this.element = create('div', (element) => {
@@ -280,25 +279,10 @@ function menuItem(entry: CatalogEntry): { key: string; label: string } {
   }
 }
 
-function docMenuItem(page: DocEntry): { key: string; label: string } {
-  return {key: docRoute(page.slug), label: page.title}
-}
-
-function docMenuItems(): Array<{ key: string; label: string }> {
-  return docGroups().flatMap((group) => group.pages.map(docMenuItem))
-}
-
 function groupedMenuItems(): unknown[] {
-  return [
-    ...docGroups().map((group) => ({
-      type: 'group',
-      label: group.name,
-      children: group.pages.map(docMenuItem),
-    })),
-    ...catalogGroups().map((group) => ({
-      type: 'group',
-      label: group.name,
-      children: group.entries.map(menuItem),
-    })),
-  ]
+  return catalogGroups().map((group) => ({
+    type: 'group',
+    label: group.name,
+    children: group.entries.map(menuItem),
+  }))
 }

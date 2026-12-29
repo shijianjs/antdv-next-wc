@@ -11,13 +11,15 @@ const catalogPath = join(siteRoot, 'src', 'docs', 'catalog.json');
 const migratedPath = join(siteRoot, 'src', 'demos', 'migrated.json');
 
 /**
- * Copy the upstream page tree verbatim so a migration decision can always be
- * checked against the exact Vue source it came from.
+ * Copy only the upstream component pages verbatim so a migration decision can
+ * always be checked against the exact Vue source it came from. Guide / blog /
+ * home pages are Vue-specific (and belong to antdv-next.com), so the site does
+ * not carry them.
  */
 async function copyUpstream() {
   await rm(referenceRoot, {recursive: true, force: true});
-  await mkdir(dirname(referenceRoot), {recursive: true});
-  await cp(upstreamDocs, referenceRoot, {recursive: true});
+  await mkdir(referenceRoot, {recursive: true});
+  await cp(join(upstreamDocs, 'components'), join(referenceRoot, 'components'), {recursive: true});
 }
 
 const GROUP_ORDER = new Map([

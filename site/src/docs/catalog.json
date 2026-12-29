@@ -118,7 +118,23 @@
       "group": "通用",
       "groupOrder": 1,
       "demoCount": 15,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "type",
+        "shape",
+        "content",
+        "tooltip",
+        "group",
+        "group-menu",
+        "controlled",
+        "placement",
+        "back-top",
+        "progress-ring",
+        "badge",
+        "style-class",
+        "_semantic",
+        "_semantic_group"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -208,7 +224,13 @@
       "group": "通用",
       "groupOrder": 1,
       "demoCount": 5,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "two-tone",
+        "custom",
+        "iconfont",
+        "scriptUrl"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -248,7 +270,19 @@
       "group": "通用",
       "groupOrder": 1,
       "demoCount": 11,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "title",
+        "text",
+        "shimmer",
+        "editable",
+        "copyable",
+        "ellipsis",
+        "ellipsis-controlled",
+        "ellipsis-middle",
+        "suffix",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -434,7 +468,21 @@
       "group": "布局",
       "groupOrder": 2,
       "demoCount": 13,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "gutter",
+        "offset",
+        "sort",
+        "flex",
+        "flex-align",
+        "flex-order",
+        "flex-stretch",
+        "responsive",
+        "responsive-flex",
+        "responsive-more",
+        "playground",
+        "useBreakpoint"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -514,7 +562,18 @@
       "group": "布局",
       "groupOrder": 2,
       "demoCount": 10,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "top",
+        "top-side",
+        "top-side-2",
+        "side",
+        "custom-trigger",
+        "collapsible-overlay",
+        "responsive",
+        "fixed",
+        "fixed-sider"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -579,7 +638,15 @@
       "group": "布局",
       "groupOrder": 2,
       "demoCount": 7,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "responsive",
+        "image",
+        "dynamic",
+        "style-class",
+        "fresh",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -629,7 +696,19 @@
       "group": "布局",
       "groupOrder": 2,
       "demoCount": 11,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "vertical",
+        "size",
+        "align",
+        "wrap",
+        "separator",
+        "compact",
+        "compact-buttons",
+        "compact-button-vertical",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -699,7 +778,20 @@
       "group": "布局",
       "groupOrder": 2,
       "demoCount": 12,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "size",
+        "vertical",
+        "control",
+        "collapsible",
+        "collapsibleIcon",
+        "multiple",
+        "group",
+        "size-mix",
+        "lazy",
+        "reset",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "size",
@@ -774,7 +866,18 @@
       "group": "导航",
       "groupOrder": 3,
       "demoCount": 10,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "horizontal",
+        "static",
+        "onClick",
+        "customizeHighlight",
+        "targetOffset",
+        "onChange",
+        "replace",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -839,7 +942,17 @@
       "group": "导航",
       "groupOrder": 3,
       "demoCount": 9,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "withIcon",
+        "withParams",
+        "separator",
+        "overlay",
+        "separator-component",
+        "sfc",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -899,7 +1012,25 @@
       "group": "导航",
       "groupOrder": 3,
       "demoCount": 17,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "extra",
+        "placement",
+        "arrow",
+        "item",
+        "arrow-center",
+        "trigger",
+        "event",
+        "dropdown-button",
+        "custom-dropdown",
+        "sub-menu",
+        "overlay-open",
+        "context-menu",
+        "loading",
+        "selectable",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -999,7 +1130,22 @@
       "group": "导航",
       "groupOrder": 3,
       "demoCount": 14,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "horizontal",
+        "inline",
+        "inline-collapsed",
+        "tooltip",
+        "sider-current",
+        "vertical",
+        "theme",
+        "submenu-theme",
+        "switch-mode",
+        "sfc",
+        "slot-render",
+        "style-class",
+        "custom-popup-render",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "horizontal",
@@ -1084,7 +1230,22 @@
       "group": "导航",
       "groupOrder": 3,
       "demoCount": 14,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "align",
+        "more",
+        "changer",
+        "jump",
+        "mini",
+        "simple",
+        "controlled",
+        "total",
+        "all",
+        "itemRender",
+        "components",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -1169,7 +1330,21 @@
       "group": "导航",
       "groupOrder": 3,
       "demoCount": 13,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "error",
+        "vertical",
+        "clickable",
+        "panel",
+        "icon",
+        "title-placement",
+        "progress-dot",
+        "nav",
+        "inline",
+        "inline-variant",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -1249,7 +1424,26 @@
       "group": "导航",
       "groupOrder": 3,
       "demoCount": 18,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "disabled",
+        "centered",
+        "icon",
+        "custom-indicator",
+        "scroll-position",
+        "slide",
+        "extra",
+        "size",
+        "placement",
+        "popup-render-search",
+        "card",
+        "editable-card",
+        "custom-add-trigger",
+        "custom-tab-bar",
+        "custom-tab-bar-node",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -1354,7 +1548,23 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 15,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "options",
+        "custom",
+        "non-case-sensitive",
+        "certain-category",
+        "uncertain-category",
+        "status",
+        "variant",
+        "allowClear",
+        "style-class",
+        "customize-clear-debug",
+        "disabled-custom-debug",
+        "filled-custom-debug",
+        "disabled-in-form-debug",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -1444,7 +1654,29 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 21,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "default-value",
+        "custom-trigger",
+        "hover",
+        "disabled-option",
+        "change-on-select",
+        "multiple",
+        "showCheckedStrategy",
+        "size",
+        "custom-render",
+        "search",
+        "lazy",
+        "fields-name",
+        "suffix",
+        "custom-dropdown",
+        "placement",
+        "variant",
+        "status",
+        "style-class",
+        "panel",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -1564,7 +1796,17 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 9,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "disabled",
+        "controller",
+        "group",
+        "check-all",
+        "layout",
+        "style-class",
+        "_semantic",
+        "_semantic_group"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -1624,7 +1866,24 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 16,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "size",
+        "controlled",
+        "line-gradient",
+        "text-render",
+        "disabled",
+        "disabled-alpha",
+        "allow-clear",
+        "trigger",
+        "trigger-event",
+        "format",
+        "value-format",
+        "presets",
+        "panel-render",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -1719,7 +1978,35 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 27,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "range-picker",
+        "multiple",
+        "needConfirm",
+        "switchable",
+        "format",
+        "value-format",
+        "time",
+        "mask",
+        "date-range",
+        "disabled",
+        "disabled-date",
+        "allow-empty",
+        "select-in-range",
+        "preset-ranges",
+        "extra-footer",
+        "size",
+        "cell-render",
+        "components",
+        "external-panel",
+        "buddhist-era",
+        "status",
+        "variant",
+        "style-class",
+        "placement",
+        "suffix",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -1869,7 +2156,53 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 45,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "control-hooks",
+        "use-form",
+        "use-form-name",
+        "use-form-ref",
+        "layout",
+        "layout-multiple",
+        "disabled",
+        "variant",
+        "required-mark",
+        "size",
+        "layout-can-wrap",
+        "warning-only",
+        "useWatch",
+        "validate-trigger",
+        "validate-only",
+        "message-render",
+        "form-zod",
+        "form-item-path",
+        "dynamic-form-item",
+        "dynamic-form-items",
+        "dynamic-form-items-complex",
+        "nest-messages",
+        "complex-form-control",
+        "customized-form-controls",
+        "global-state",
+        "form-context",
+        "inline-login",
+        "login",
+        "register",
+        "advanced-search",
+        "form-in-modal",
+        "time-related-controls",
+        "without-form-create",
+        "validate-static",
+        "dynamic-rule",
+        "form-dependencies",
+        "getValueProps-normalize",
+        "validate-scroll-to-field",
+        "validate-other",
+        "style-class",
+        "col-24-debug",
+        "disabled-input-debug",
+        "label-debug",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -2269,7 +2602,25 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 17,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "size",
+        "disabled",
+        "digit",
+        "formatter",
+        "keyboard",
+        "change-on-wheel",
+        "variant",
+        "spinner",
+        "out-of-range",
+        "presuffix",
+        "allow-clear",
+        "status",
+        "focus",
+        "style-class",
+        "feedback-suffix-debug",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -2369,7 +2720,23 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 15,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "size",
+        "variant",
+        "async",
+        "form",
+        "prefix",
+        "readonly",
+        "placement",
+        "popup-render",
+        "allow-clear",
+        "auto-size",
+        "status",
+        "style-class",
+        "autosize-textarea-debug",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -2459,7 +2826,20 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 12,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "disabled",
+        "radiogroup",
+        "radiogroup-more",
+        "radiogroup-block",
+        "radiogroup-options",
+        "radiobutton",
+        "radiogroup-with-name",
+        "size",
+        "radiobutton-solid",
+        "_semantic",
+        "_semantic_group"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -2534,7 +2914,17 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 9,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "half",
+        "text",
+        "disabled",
+        "clear",
+        "character",
+        "character-function",
+        "size",
+        "component-token"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -2594,7 +2984,37 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 29,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "search",
+        "multiple-fields-search",
+        "search-filter-option",
+        "multiple",
+        "size",
+        "option-render",
+        "search-sorts",
+        "tags",
+        "optgroup",
+        "coordinate",
+        "search-box",
+        "label-in-value",
+        "automatic-tokenization",
+        "search-users",
+        "suffix",
+        "custom-dropdown-menu",
+        "hide-selected",
+        "variant",
+        "clear-suffix-debug",
+        "custom-tag-render",
+        "custom-label-render",
+        "responsive",
+        "big-data",
+        "status",
+        "placement",
+        "maxCount",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -2754,7 +3174,23 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 15,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "input-number",
+        "icon-slider",
+        "tip-formatter",
+        "event",
+        "mark",
+        "vertical",
+        "show-tooltip",
+        "reverse",
+        "draggableTrack",
+        "multiple",
+        "editable",
+        "disabled-handle",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -2844,7 +3280,16 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 8,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "disabled",
+        "text",
+        "size",
+        "loading",
+        "component-token",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -2899,7 +3344,25 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 17,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "value",
+        "value-format",
+        "size",
+        "need-confirm",
+        "disabled",
+        "hide-column",
+        "interval-options",
+        "addon",
+        "12hours",
+        "change-on-scroll",
+        "range-picker",
+        "variant",
+        "status",
+        "suffix",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -2999,7 +3462,21 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 13,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "oneWay",
+        "search",
+        "advanced",
+        "custom-item",
+        "actions",
+        "large-data",
+        "table-transfer",
+        "tree-transfer",
+        "status",
+        "style-class",
+        "custom-select-all-labels",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -3079,7 +3556,22 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 14,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "multiple",
+        "treeData",
+        "checkable",
+        "async",
+        "treeLine",
+        "placement",
+        "variant",
+        "status",
+        "maxCount",
+        "maxCountNoEffect",
+        "suffix",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -3164,7 +3656,32 @@
       "group": "数据录入",
       "groupOrder": 4,
       "demoCount": 24,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "avatar",
+        "defaultFileList",
+        "picture-card",
+        "picture-circle",
+        "fileList",
+        "drag",
+        "paste",
+        "directory",
+        "upload-manually",
+        "upload-png-only",
+        "picture-style",
+        "preview-file",
+        "max-count",
+        "transform-file",
+        "upload-with-aliyun-oss",
+        "file-type",
+        "upload-custom-action-icon",
+        "drag-sorting",
+        "crop-image",
+        "customize-progress-bar",
+        "style-class",
+        "component-token",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -3299,7 +3816,15 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 7,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "type",
+        "dynamic",
+        "badge",
+        "group",
+        "max-count",
+        "responsive"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -3349,7 +3874,23 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 15,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "no-wrapper",
+        "overflow",
+        "dot",
+        "change",
+        "link",
+        "offset",
+        "size",
+        "status",
+        "colorful",
+        "ribbon",
+        "style-class",
+        "title",
+        "_semantic",
+        "_semantic_ribbon"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -3439,7 +3980,17 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 9,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "notice-calendar",
+        "card",
+        "select",
+        "lunar",
+        "week",
+        "customize-header",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -3499,7 +4050,22 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 14,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "border-less",
+        "simple",
+        "flexible-content",
+        "in-column",
+        "loading",
+        "grid-card",
+        "inner",
+        "tabs",
+        "meta",
+        "style-class",
+        "no-body-debug",
+        "button-alignment-debug",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -3584,7 +4150,14 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 6,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "placement",
+        "autoplay",
+        "fade",
+        "arrows",
+        "dot-duration"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -3629,7 +4202,22 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 14,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "size",
+        "accordion",
+        "mix",
+        "borderless",
+        "custom",
+        "icon",
+        "sfc",
+        "noarrow",
+        "extra",
+        "ghost",
+        "collapsible",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -3714,7 +4302,18 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 10,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "border",
+        "size",
+        "responsive",
+        "vertical",
+        "vertical-border",
+        "sfc",
+        "style-class",
+        "block",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -3779,7 +4378,15 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 7,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "simple",
+        "customize",
+        "config-provider",
+        "style-class",
+        "description",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -3829,7 +4436,21 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 13,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "fallback",
+        "placeholder",
+        "preview-group",
+        "preview-group-visible",
+        "previewSrc",
+        "controlled-preview",
+        "toolbarRender",
+        "imageRender",
+        "mask",
+        "style-class",
+        "nested",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -3909,7 +4530,19 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 11,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "row-hoverable-debug",
+        "virtual",
+        "horizontal",
+        "group",
+        "scroll-to",
+        "rich",
+        "drag-sorting",
+        "infinite",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -3979,7 +4612,17 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 9,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "trigger-type",
+        "placement",
+        "arrow",
+        "shift",
+        "control",
+        "hover-with-click",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -4039,7 +4682,20 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 12,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "base",
+        "icon",
+        "status",
+        "customStatusRender",
+        "type",
+        "customSize",
+        "customColor",
+        "download",
+        "errorLevel",
+        "Popover",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "base",
@@ -4114,7 +4770,21 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 13,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "vertical",
+        "block",
+        "shape",
+        "custom",
+        "dynamic",
+        "disabled",
+        "size",
+        "with-icon",
+        "icon-only",
+        "with-name",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -4194,7 +4864,14 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 6,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "unit",
+        "card",
+        "timer",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -4239,7 +4916,55 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 47,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "bordered",
+        "ajax",
+        "pagination",
+        "size",
+        "sticky",
+        "fixed-header",
+        "auto-height",
+        "fixed-columns",
+        "fixed-columns-header",
+        "fixed-gapped-columns",
+        "narrow",
+        "responsive",
+        "grouping-columns",
+        "colspan-rowspan",
+        "summary",
+        "custom-empty",
+        "custom-filter-panel",
+        "custom-filter-close",
+        "filter-search",
+        "filter-in-tree",
+        "head",
+        "multiple-sorter",
+        "order-column",
+        "hidden-columns",
+        "drag-sorting",
+        "drag-sorting-handler",
+        "resizable-column",
+        "edit-row",
+        "edit-cell",
+        "ellipsis",
+        "ellipsis-custom-tooltip",
+        "expand",
+        "expand-all",
+        "expand-sticky",
+        "nested-table",
+        "tree-data",
+        "row-selection",
+        "row-selection-row-click",
+        "row-selection-custom",
+        "row-selection-and-operation",
+        "reset-filter",
+        "virtual-list",
+        "style-class",
+        "dynamic-settings",
+        "cell-slot",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -4489,7 +5214,18 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 10,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "colorful",
+        "control",
+        "checkable",
+        "icon",
+        "status",
+        "customize",
+        "disabled",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -4554,7 +5290,22 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 14,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "variant",
+        "pending",
+        "alternate",
+        "horizontal",
+        "custom",
+        "dot-render",
+        "sfc",
+        "end",
+        "title",
+        "title-span",
+        "style-class",
+        "semantic",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -4639,7 +5390,20 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 12,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "smooth-transition",
+        "placement",
+        "arrow",
+        "shift",
+        "force-align",
+        "colorful",
+        "disabled",
+        "disabled-children",
+        "wrap-custom-component",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -4714,7 +5478,17 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 9,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "non-modal",
+        "placement",
+        "mask",
+        "indicator",
+        "actions-render",
+        "gap",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -4774,7 +5548,24 @@
       "group": "数据展示",
       "groupOrder": 5,
       "demoCount": 16,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "basic-controlled",
+        "draggable",
+        "dynamic",
+        "search",
+        "line",
+        "customized-icon",
+        "directory",
+        "switcher-icon",
+        "virtual-scroll",
+        "scroll-to",
+        "block-node",
+        "big-data",
+        "multiple-line",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -4869,7 +5660,22 @@
       "group": "反馈",
       "groupOrder": 6,
       "demoCount": 14,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "style",
+        "filled",
+        "closable",
+        "description",
+        "icon",
+        "banner",
+        "loop-banner",
+        "smooth-closed",
+        "custom-icon",
+        "action",
+        "component-token",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -4954,7 +5760,22 @@
       "group": "反馈",
       "groupOrder": 6,
       "demoCount": 14,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic-right",
+        "placement",
+        "resizable",
+        "loading",
+        "extra",
+        "render-in-current",
+        "form-in-drawer",
+        "user-profile",
+        "multi-level-drawer",
+        "size",
+        "mask",
+        "closable-placement",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic-right",
@@ -5039,7 +5860,19 @@
       "group": "反馈",
       "groupOrder": 6,
       "demoCount": 11,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "hooks",
+        "other",
+        "duration",
+        "stack",
+        "loading",
+        "thenable",
+        "custom-style",
+        "style-class",
+        "update",
+        "info",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "hooks",
@@ -5109,7 +5942,26 @@
       "group": "反馈",
       "groupOrder": 6,
       "demoCount": 18,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "async",
+        "footer",
+        "mask",
+        "loading",
+        "footer-render",
+        "hooks",
+        "locale",
+        "manual",
+        "position",
+        "button-props",
+        "modal-render",
+        "width",
+        "static-info",
+        "confirm",
+        "confirm-router",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -5214,7 +6066,22 @@
       "group": "反馈",
       "groupOrder": 6,
       "demoCount": 14,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "hooks",
+        "duration",
+        "with-icon",
+        "with-btn",
+        "custom-icon",
+        "placement",
+        "custom-style",
+        "update",
+        "stack",
+        "show-with-progress",
+        "basic",
+        "progress-color",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "hooks",
@@ -5299,7 +6166,18 @@
       "group": "反馈",
       "groupOrder": 6,
       "demoCount": 10,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "locale",
+        "placement",
+        "shift",
+        "dynamic-trigger",
+        "icon",
+        "async",
+        "promise",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -5364,7 +6242,25 @@
       "group": "反馈",
       "groupOrder": 6,
       "demoCount": 17,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "line",
+        "circle",
+        "line-mini",
+        "circle-micro",
+        "circle-mini",
+        "dynamic",
+        "format",
+        "dashboard",
+        "segment",
+        "linecap",
+        "gradient-line",
+        "steps",
+        "circle-steps",
+        "size",
+        "info-position",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "line",
@@ -5464,7 +6360,18 @@
       "group": "反馈",
       "groupOrder": 6,
       "demoCount": 10,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "success",
+        "info",
+        "warning",
+        "403",
+        "404",
+        "500",
+        "error",
+        "customIcon",
+        "style-class",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "success",
@@ -5529,7 +6436,16 @@
       "group": "反馈",
       "groupOrder": 6,
       "demoCount": 8,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "complex",
+        "active",
+        "element",
+        "children",
+        "style-class",
+        "_semantic",
+        "_semantic_element"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -5584,7 +6500,19 @@
       "group": "反馈",
       "groupOrder": 6,
       "demoCount": 11,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "size",
+        "nested",
+        "tip",
+        "delay-and-debounce",
+        "custom-indicator",
+        "percent",
+        "style-class",
+        "fullscreen",
+        "list-debug",
+        "_semantic"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -5654,7 +6582,13 @@
       "group": "反馈",
       "groupOrder": 6,
       "demoCount": 5,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "multi-line",
+        "image",
+        "custom",
+        "portal"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -5708,7 +6642,11 @@
       "group": "其他",
       "groupOrder": 7,
       "demoCount": 3,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "on-change",
+        "target"
+      ],
       "demos": [
         {
           "slug": "basic",
@@ -5763,7 +6701,18 @@
       "group": "其他",
       "groupOrder": 7,
       "demoCount": 10,
-      "migratedDemos": [],
+      "migratedDemos": [
+        "basic",
+        "hover",
+        "count",
+        "custom-container",
+        "customized-color",
+        "duration",
+        "size",
+        "line-width",
+        "non-uniform-radius",
+        "component-token"
+      ],
       "demos": [
         {
           "slug": "basic",
