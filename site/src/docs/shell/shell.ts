@@ -81,6 +81,11 @@ export class DocsShell {
                       element.href = '#/'
                       element.append('组件总览')
                     }),
+                    create('a', (element) => {
+                      element.className = 'docs-sidebar-home'
+                      element.href = '#/development'
+                      element.append('开发指南')
+                    }),
                   )
                   sider.append(this.menu)
                 }),
@@ -212,6 +217,11 @@ export class DocsShell {
                   element.className = 'docs-nav-link docs-nav-link-active'
                   element.href = '#/components/button'
                   element.append('组件')
+                }),
+                create('a', (element) => {
+                  element.className = 'docs-nav-link'
+                  element.href = '#/development'
+                  element.append('开发')
                 }),
                 create('a', (element) => {
                   element.className = 'docs-nav-link'

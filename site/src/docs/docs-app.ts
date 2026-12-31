@@ -1,5 +1,6 @@
 import { catalogBySlug } from './catalog'
 import { ComponentPage } from './component-page/component-page'
+import { developmentPage } from './development/development-page'
 import { homePage } from './home/home-page'
 import { notFoundPage } from './not-found/not-found-page'
 import { DocsShell } from './shell/shell'
@@ -33,6 +34,10 @@ export class DocsApp {
       this.showComponent(decodeURIComponent(match[1] ?? ''), route.anchor)
       return
     }
+    if (route.path === '/development' || route.path === '/development/') {
+      this.showDevelopment()
+      return
+    }
     this.showNotFound(route.path)
   }
 
@@ -60,6 +65,14 @@ export class DocsApp {
       this.shell.refreshToc()
       this.scrollToAnchor(anchor)
     })
+  }
+
+  private showDevelopment(): void {
+    this.request += 1
+    this.shell.select('')
+    this.shell.mount(developmentPage())
+    document.title = '开发指南 · antdv-next-wc'
+    this.shell.refreshToc()
   }
 
   private showNotFound(path: string): void {

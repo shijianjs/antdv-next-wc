@@ -1,0 +1,34 @@
+.development-page {
+  padding-bottom: 48px;
+}
+
+.development-hero {
+  padding: 8px 0 20px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--docs-border);
+}
+
+.development-hero h1 {
+  margin: 0 0 12px;
+  color: var(--docs-text);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.development-hero p {
+  max-width: 980px;
+  margin: 0;
+  color: var(--docs-text);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.development-doc {
+  padding-top: 16px;
+  border-bottom: 1px solid var(--docs-border);
+}
+
+.development-doc:last-child {
+  border-bottom: none;
+}

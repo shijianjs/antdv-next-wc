@@ -4,7 +4,7 @@
 
 | 项 | 值 |
 |---|---|
-| 上游源码 | `S:\workspace\github\antdv-next\antdv-next`（GitHub `antdv-next/antdv-next`） |
+| 上游源码 | GitHub `antdv-next/antdv-next` |
 | 版本 | `antdv-next@1.8.2`（`packages/antdv-next/package.json`） |
 | 源码提交 | `8a1f7f718fb5f1ffde56e8218565e1e6aad381a1`（2026-11-23） |
 | 核对日期 | 2026-11-23 |
